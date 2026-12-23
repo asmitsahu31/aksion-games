@@ -1,0 +1,42 @@
+# AKSION Games
+
+Free browser games by Asmit Kumar Sahu (AKSION GAMING). No download needed.
+
+**Portfolio:** https://asmitsahu31.github.io/aksion-games/
+
+| Game | Play |
+|---|---|
+| Arrow Fury: Stickman Archer | [Play](https://asmitsahu31.github.io/aksion-games/games/arrow-fury/) |
+| Stickman Showdown | [Play](https://asmitsahu31.github.io/aksion-games/games/stickman-showdown/) |
+| Stickman Showdown V2 | [Play](https://asmitsahu31.github.io/aksion-games/games/stickman-showdown-v2/) |
+| Treasurebound: Secrets of the Lost World | [Play](https://asmitsahu31.github.io/aksion-games/games/treasurebound/) |
+| Kindlewick Valley | [Play](https://asmitsahu31.github.io/aksion-games/games/kindlewick-valley/) |
+| Signal Bay | [Play](https://asmitsahu31.github.io/aksion-games/games/signal-bay/) |
+| Aman Express: Do Not Open! | [Play](https://asmitsahu31.github.io/aksion-games/games/aman-express/) |
+| AKSION Stick Adventures | [Play](https://asmitsahu31.github.io/aksion-games/games/stick-adventures/) |
+| Ladaikaro: Kursi Ki Ladai | [Play](https://asmitsahu31.github.io/aksion-games/games/ladaikaro/) |
+| LADAIKARO: Neta vs Neta Fighter (older version) | [Play](https://asmitsahu31.github.io/aksion-games/games/ladaikaro-classic/) |
+| AKSION FIGHT ARENA | [Play](https://asmitsahu31.github.io/aksion-games/games/aksion-fight-arena/) |
+| Scribble Siege | [Play](https://asmitsahu31.github.io/aksion-games/games/scribble-siege/) |
+| Inkvolution | [Play](https://asmitsahu31.github.io/aksion-games/games/inkvolution/) |
+| Scribble Drive | [Play](https://asmitsahu31.github.io/aksion-games/games/scribble-drive/) |
+| AKSION Puzzle Arcade | [Play](https://asmitsahu31.github.io/aksion-games/games/puzzle-arcade/) |
+| Wumpus World | [Play](https://asmitsahu31.github.io/aksion-games/games/wumpus-world/) |
+| IPL Auction Arena | [Play](https://asmitsahu31.github.io/ipl-auction-arena/) |
+
+## Folders
+
+- `index.html`: the portfolio site
+- `games/<name>/`: one folder per game, each starting from its own `index.html`
+
+## Run it locally
+
+```
+python -m http.server 8000
+```
+
+Then open http://localhost:8000
+
+## Credits
+
+Voices in Aman Express were made with ElevenLabs and Kokoro. Voices in Stickman Showdown were made with ElevenLabs.

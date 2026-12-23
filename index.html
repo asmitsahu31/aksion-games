@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AKSION Gaming portfolio</title>
+<meta name="claude:search" content="A game studio portfolio website for an indie browser-game maker, in a loud neo-brutalist retro-arcade style. Visitors play a small archery mini-game, see a featured game, browse a filterable grid of live and upcoming games with play buttons and platform badges, and read how the studio builds games. Thick black outlines, hard shadows, tilted stickers, marquees and a pixel runner on a grid-paper background.">
+<meta name="description" content="AKSION GAMING: free browser games for phone and desktop, made by Asmit Kumar Sahu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ===== Theme: edit these colours to restyle the whole site ===== */
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#f6f3ea,#14121b);
+  --ink:light-dark(#141414,#f3efe6);
+  --card:light-dark(#ffffff,#211e2c);
+  --grid:light-dark(#e5e0d3,#221f2d);
+  --mute:light-dark(#4a4740,#c9c3b6);
+  --vio:light-dark(#5b3bff,#8b75ff);
+  --sun:#ffd23f;
+  --tom:#ff5533;
+  --mint:#1fd19a;
+  --dark:#141414;
+  --disp:"Anton","Impact","Arial Narrow Bold",sans-serif;
+  --mono:"Space Mono",ui-monospace,Menlo,monospace;
+  --body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+/* The page's own dark/bright switch writes data-mode. It carries explicit colours and wins over data-theme. */
+html:root[data-mode=light]{color-scheme:light!important;--bg:#f6f3ea;--ink:#141414;--card:#ffffff;--grid:#e5e0d3;--mute:#4a4740;--vio:#5b3bff}
+html:root[data-mode=dark]{color-scheme:dark!important;--bg:#14121b;--ink:#f3efe6;--card:#211e2c;--grid:#221f2d;--mute:#c9c3b6;--vio:#8b75ff}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--body);overflow-x:clip;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:40px 40px}
+a{color:inherit}
+img,svg{max-width:100%}
+h1,h2,h3{font-family:var(--disp);font-weight:400;line-height:1.02;margin:0;text-transform:uppercase}
+p{margin:0}
+ul{margin:0;padding:0;list-style:none}
+.wrap{max-width:1240px;margin-inline:auto;padding-inline:max(16px,4vw)}
+.band{padding-block:clamp(56px,8vw,110px)}
+.box{border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:10px 26px;font:22px/1 var(--disp);text-transform:uppercase;text-decoration:none;
+  border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);color:var(--dark);background:var(--sun);cursor:pointer;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--ink)}
+.btn:active{transform:translate(4px,4px);box-shadow:2px 2px 0 var(--ink)}
+.btn.alt{background:var(--card);color:var(--ink)}
+.btn.off{background:var(--grid);color:var(--mute);box-shadow:none;cursor:default;transform:none}
+:focus-visible{outline:3px dashed var(--vio);outline-offset:4px}
+.tag{font:700 13px/1 var(--mono);padding:6px 9px;border:2px solid var(--ink);background:var(--card);white-space:nowrap}
+.sticker{position:absolute;font:700 14px/1 var(--mono);padding:10px 14px;border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);z-index:2}
+
+/* ===== Nav ===== */
+header{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:4px solid var(--ink)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:16px;height:76px;position:relative}
+.logo{font:clamp(24px,3vw,36px)/1 var(--disp);text-decoration:none;white-space:nowrap}
+.logo b{font-weight:400;color:var(--tom)}
+.links{display:flex;gap:clamp(14px,3vw,40px);font:700 15px var(--mono)}
+.links a{text-decoration:none;padding:12px 2px}
+.links a:hover{text-decoration:underline wavy var(--tom) 2px;text-underline-offset:6px}
+nav .btn{min-height:44px;font-size:18px;padding:8px 18px;box-shadow:4px 4px 0 var(--ink)}
+.track{position:absolute;left:0;right:0;bottom:0;height:72px;pointer-events:none;contain:strict}
+.track canvas{display:block;width:100%;height:100%;background:transparent}
+@media(max-width:820px){.links{display:none}}
+
+/* ===== Hero ===== */
+.hero{position:relative;padding-block:clamp(48px,6vw,80px) clamp(64px,8vw,110px);overflow:hidden}
+.hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:center}
+.hero h1{font-size:clamp(46px,6vw,86px)}
+.hero h1 span{display:block}
+.hero h1 .l1{color:var(--vio)}
+.hero h1 .l2 i{font-style:normal;display:inline-block;background:var(--ink);color:var(--bg);padding:0 .14em;transform:rotate(-1.5deg);margin-block:.06em}
+.hero h1 .l3{color:var(--tom)}
+.lede{margin-top:26px;max-width:56ch;font-size:clamp(17px,1.6vw,19px);padding:14px 18px;border-left:6px solid var(--sun);background:var(--card)}
+.cta{display:flex;flex-wrap:wrap;gap:18px;margin-top:30px}
+.s1{top:22px;left:max(16px,3vw);background:var(--tom);color:#fff;transform:rotate(-4deg)}
+.s2{top:30px;right:max(16px,3vw);background:var(--card);transform:rotate(5deg);display:flex;gap:8px;align-items:center}
+.s2 i{width:11px;height:11px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 0 var(--mint);animation:pulse 1.6s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px transparent}}
+.tiles{position:absolute;inset:0;pointer-events:none}
+.tile{position:absolute;width:62px;height:62px;display:grid;place-items:center;font:700 13px var(--mono);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);background:var(--card);animation:bob 6s ease-in-out infinite}
+@keyframes bob{50%{translate:0 -12px}}
+.range{background:var(--card);position:relative}
+.range .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;background:var(--vio);color:#fff;font:700 14px var(--mono);border-bottom:3px solid var(--ink)}
+.range .bar span:last-child{background:var(--sun);color:var(--dark);padding:4px 8px;border:2px solid var(--dark)}
+#field{display:block;width:100%;height:auto;cursor:crosshair;touch-action:manipulation}
+.range .foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;border-top:3px solid var(--ink);font:14px var(--mono)}
+.range .foot .btn{min-height:44px;font-size:18px;padding:6px 18px;box-shadow:4px 4px 0 var(--ink)}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.tiles{display:none}.s2{position:static;display:inline-flex;margin-bottom:22px}.s1{position:static;display:inline-block;margin:0 14px 22px 0}}
+
+/* ===== Marquee ===== */
+.marq{position:relative;height:150px;overflow:hidden;margin-block:10px}
+.strip{position:absolute;left:-5%;width:110%;border-block:4px solid var(--ink);padding:14px 0;white-space:nowrap;overflow:hidden}
+.strip div{display:inline-block;font:clamp(26px,3vw,38px)/1 var(--disp);text-transform:uppercase;animation:slide 32s linear infinite}
+.strip.a{top:18px;background:var(--sun);color:var(--dark);transform:rotate(-2.5deg)}
+.strip.b{top:60px;background:var(--vio);color:#fff;transform:rotate(2deg)}
+.strip.b div{animation-direction:reverse}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* ===== Stats ===== */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.stat{padding:22px;background:var(--card)}
+.stat:nth-child(1){background:var(--sun);color:var(--dark);transform:rotate(-1.5deg)}
+.stat:nth-child(2){background:var(--tom);color:#fff;transform:rotate(1.2deg)}
+.stat:nth-child(3){background:var(--vio);color:#fff;transform:rotate(-1deg)}
+.stat:nth-child(4){transform:rotate(1.6deg)}
+.stat b{display:block;font:400 clamp(46px,5vw,68px)/1 var(--disp)}
+.stat span{display:block;margin-top:8px;font:700 14px/1.35 var(--mono)}
+@media(max-width:860px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ===== Section heads ===== */
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:44px}
+.head h2{font-size:clamp(44px,7vw,92px)}
+.head h2 i{font-style:normal;display:inline-block;background:var(--sun);color:var(--dark);padding:0 .14em;border:4px solid var(--ink);box-shadow:6px 6px 0 var(--ink);transform:rotate(-2deg)}
+.head p{max-width:42ch;color:var(--mute)}
+
+/* ===== Featured game ===== */
+.feat{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:var(--card)}
+.feat .shot{background:linear-gradient(#8fd3ff,#d9f1ff);border-right:3px solid var(--ink);position:relative;min-height:320px;overflow:hidden}
+.feat .shot svg{width:100%;height:100%;position:absolute;inset:0}
+.feat .shot .badge{z-index:1}
+.feat .info{padding:clamp(22px,3vw,40px);display:flex;flex-direction:column;gap:16px}
+.feat h3{font-size:clamp(36px,4.4vw,58px)}
+.feat .genre{font:700 14px var(--mono);color:var(--tom)}
+.feat ul{display:grid;gap:10px}
+.feat li{padding-left:28px;position:relative}
+.feat li::before{content:"";position:absolute;left:0;top:.45em;width:14px;height:14px;background:var(--sun);border:2px solid var(--ink)}
+.plats{display:flex;flex-wrap:wrap;gap:14px;margin-top:6px}
+@media(max-width:860px){.feat{grid-template-columns:minmax(0,1fr)}.feat .shot{border-right:0;border-bottom:3px solid var(--ink);min-height:240px}}
+
+/* ===== Game cards ===== */
+.filters{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:30px}
+.filters button{font:700 15px var(--mono);min-height:44px;padding:8px 16px;border:3px solid var(--ink);background:var(--card);color:var(--ink);box-shadow:4px 4px 0 var(--ink);cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:34px}
+.card{background:var(--card);display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+.card:nth-child(3n+1){transform:rotate(-1.2deg)}.card:nth-child(3n+2){transform:rotate(.9deg)}.card:nth-child(3n){transform:rotate(-.5deg)}
+.card:hover{transform:rotate(0) translateY(-6px);box-shadow:10px 10px 0 var(--ink)}
+.art{height:180px;border-bottom:3px solid var(--ink);position:relative;display:grid;place-items:center;overflow:hidden}
+.art svg{width:62%;height:78%}
+.art img{width:100%;height:100%;object-fit:cover}
+.badge{position:absolute;top:12px;right:12px;font:700 12px/1 var(--mono);padding:6px 8px;border:2px solid var(--dark);background:var(--mint);color:var(--dark)}
+.badge.soon{background:var(--sun)}
+.card .in{padding:20px;display:flex;flex-direction:column;gap:12px;flex:1}
+.card .genre{font:700 13px var(--mono);color:var(--tom)}
+.card h3{font-size:30px}
+.card p{font-size:16px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.card .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:auto;padding-top:8px}
+.card .acts .btn{min-height:44px;font-size:17px;padding:6px 14px;box-shadow:4px 4px 0 var(--ink)}
+.card .acts .btn.off{box-shadow:none}
+
+/* ===== Promise band ===== */
+.promise{background:var(--vio);color:#fff;border-block:4px solid var(--ink)}
+.promise .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:40px;align-items:center}
+.promise h2{font-size:clamp(40px,6vw,80px)}
+.promise ul{display:grid;gap:14px}
+.promise li{font:700 16px/1.4 var(--mono);background:#fff;color:var(--dark);border:3px solid var(--dark);box-shadow:5px 5px 0 var(--dark);padding:14px 16px}
+.promise li:nth-child(odd){transform:rotate(-1deg)}.promise li:nth-child(even){transform:rotate(1deg)}
+.promise li b{color:#d43a1a}
+@media(max-width:860px){.promise .wrap{grid-template-columns:minmax(0,1fr)}}
+
+/* ===== How we build ===== */
+.path{position:relative}
+.path svg.line{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.path svg.line path{fill:none;stroke:var(--vio);stroke-width:5;stroke-linecap:round}
+.path svg.line path.dash{stroke:var(--mute);stroke-width:3;stroke-dasharray:2 12;opacity:.5}
+.steps{position:relative;display:grid;gap:34px}
+.step{width:min(100%,470px);padding:22px 24px;background:var(--card)}
+.step:nth-child(even){justify-self:end}
+.step h3{font-size:32px;display:flex;align-items:center;gap:14px}
+.step h3 span{font:700 15px var(--mono);background:var(--sun);color:var(--dark);border:2px solid var(--dark);padding:4px 8px}
+.step p{margin-top:10px;font-family:var(--mono);font-size:15px;color:var(--mute)}
+
+/* ===== Studio ===== */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.founder{background:var(--card);padding:clamp(22px,3vw,34px);display:grid;gap:14px;align-content:start}
+.founder h3{font-size:clamp(32px,3.6vw,46px)}
+.founder .role{font:700 14px var(--mono);color:var(--tom)}
+.founder p{color:var(--mute)}
+.kit{display:grid;gap:22px}
+.kit div{background:var(--card);padding:18px 20px}
+.kit h3{font-size:22px;margin-bottom:12px}
+.kit ul{display:flex;flex-wrap:wrap;gap:8px}
+.kit div:nth-child(1) h3{color:var(--vio)}.kit div:nth-child(2) h3{color:var(--tom)}
+
+/* ===== Footer ===== */
+footer{background:var(--tom);color:#fff;border-top:4px solid var(--ink);position:relative;overflow:hidden}
+footer h2{font-size:clamp(52px,9vw,128px);max-width:12ch}
+footer p.big{font-size:clamp(18px,2vw,22px);margin-top:18px;max-width:50ch}
+footer .cta .btn{box-shadow:6px 6px 0 var(--dark);border-color:var(--dark)}
+footer .cta .btn.alt{background:#fff;color:var(--dark)}
+.base{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:70px;padding-top:20px;border-top:3px solid rgba(255,255,255,.5);font:700 14px var(--mono)}
+.bigtarget{position:absolute;right:-90px;bottom:-90px;width:min(52vw,460px)}
+@media(max-width:700px){.bigtarget{opacity:.25}}
+
+/* ===== Dark / bright switch ===== */
+.navr{display:flex;align-items:center;gap:12px}
+.mode{display:inline-flex;align-items:center;gap:8px;min-height:44px;min-width:44px;padding:6px 12px;font:700 14px/1 var(--mono);text-transform:uppercase;
+  background:var(--card);color:var(--ink);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);cursor:pointer;transition:transform .15s,box-shadow .15s}
+.mode:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.mode:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.mode svg{width:22px;height:22px;flex:none}
+@media(max-width:520px){.mode .ml{display:none}.mode{padding:6px;justify-content:center}nav .btn{padding:8px 12px;font-size:16px}.navr{gap:10px}}
+@media(max-width:360px){.logo{font-size:21px}}
+
+/* ===== Game player (modal) ===== */
+.card{cursor:pointer}
+dialog#player{padding:0;border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink);background:var(--card);color:var(--ink);width:min(780px,94vw);max-height:94vh;overflow:auto}
+#player::backdrop{background:rgba(20,20,20,.65)}
+.pbar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 8px 8px 16px;background:var(--vio);color:#fff;font:700 15px var(--mono);border-bottom:3px solid var(--ink)}
+.pbar button{min-width:44px;min-height:44px;font:700 20px var(--mono);background:var(--sun);color:var(--dark);border:3px solid var(--dark);cursor:pointer}
+#pbody{padding:16px}
+#pbody iframe{width:100%;height:min(70vh,560px);border:3px solid var(--ink);display:block;background:#000}
+
+/* ===== Wumpus World ===== */
+.wz{display:grid;gap:14px}
+.wz .hud{display:flex;flex-wrap:wrap;gap:8px}
+.wz .board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--dark);border:3px solid var(--dark);width:min(100%,440px);margin-inline:auto}
+.wz .cell{aspect-ratio:1;background:#2b2540;border:0;position:relative;display:grid;place-items:center;padding:0;cursor:pointer;color:#141414}
+.wz .cell.seen{background:#f3ead2}
+.wz .cell.adj{box-shadow:inset 0 0 0 3px var(--sun)}
+.wz .cell svg{width:62%;height:62%}
+.wz .marks{position:absolute;left:3px;top:3px;display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+.wz .marks span{font:700 10px/1.2 var(--mono);padding:1px 4px;border:1.5px solid #141414;background:#fff}
+.wz .marks .b{background:#bfe6ff}.wz .marks .s{background:#c9f2b8}.wz .marks .g{background:var(--sun)}
+.wz .msg{font:15px/1.45 var(--mono);padding:10px 12px;border:3px solid var(--ink);background:var(--bg);min-height:52px}
+.wz .pad{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.wz .pad .btn{min-height:44px;font-size:17px;padding:6px 14px;box-shadow:4px 4px 0 var(--ink)}
+.wz .pad .btn.on{background:var(--tom);color:#fff}
+.wz .help{font-size:14px;color:var(--mute);text-align:center}
+.wz .board{width:min(100%,520px)}
+.wz .board.small .marks span{font-size:9px;padding:0 3px}
+.wz .note{background:var(--sun);color:var(--dark);border-color:var(--dark);font-weight:700}
+.wz .note.done{background:var(--tom);color:#fff;font-size:18px;text-align:center;padding:18px}
+.wz .cell.exit{box-shadow:inset 0 0 0 3px #d43a1a}
+.wz .cell.exit.open{box-shadow:inset 0 0 0 3px #39e07f,0 0 14px #39e07f;animation:gate 1.2s ease-in-out infinite;z-index:1}
+@keyframes gate{50%{box-shadow:inset 0 0 0 3px #39e07f,0 0 26px #39e07f}}
+.wz .cell svg.gate{width:78%;height:78%}
+.wz .note.done b{font:28px/1.1 var(--disp)}
+.wz .lv summary{font:700 15px var(--mono);cursor:pointer;min-height:44px;display:flex;align-items:center}
+.lvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px;margin-top:8px}
+.lvgrid button{min-height:44px;cursor:pointer;color:var(--ink)}
+.lvgrid button.cur{background:var(--ink);color:var(--bg)}
+.lvgrid button:disabled{opacity:.45;cursor:not-allowed}
+
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+<script>try{var t=localStorage.getItem("ak-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-mode",t)}catch(e){}</script>
+</head>
+<body>
+
+<header>
+  <nav class="wrap" aria-label="Main">
+    <a class="logo" href="#top">AKSION <b>GAMING</b></a>
+    <div class="links">
+      <a href="#featured">Featured</a>
+      <a href="#games">Games</a>
+      <a href="#process">How we build</a>
+      <a href="#studio">Studio</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <div class="navr">
+      <button type="button" class="mode" id="modeBtn" aria-label="Switch to dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"></svg><span class="ml">Dark</span></button>
+      <a class="btn" href="#featured">Play now</a>
+    </div>
+  </nav>
+  <!-- Original pixel runner that walks and hops along the nav line (drawn on a canvas) -->
+  <div class="track" aria-hidden="true"><canvas id="runcv"></canvas></div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <span class="sticker s1">INDIE BROWSER GAME STUDIO</span>
+  <span class="sticker s2"><i></i>NOW PLAYING: ARROW FURY</span>
+  <div class="tiles" id="tiles" aria-hidden="true"></div>
+  <div class="wrap">
+    <div>
+      <h1>
+        <span class="l1">One tap to play,</span>
+        <span class="l2"><i>one more round,</i></span>
+        <span class="l3">zero downloads</span>
+      </h1>
+      <p class="lede">AKSION GAMING makes free browser games that run on any phone or computer: stickman action, strategy, tycoon and puzzle games, designed and built by ASMIT KUMAR SAHU.</p>
+      <div class="cta">
+        <a class="btn" href="#games">See all games ➜</a>
+        <a class="btn alt" href="#range-title">Try the demo</a>
+      </div>
+    </div>
+
+    <!-- Hero picture: a tiny playable archery demo from Arrow Fury's world -->
+    <div class="range box" aria-labelledby="range-title">
+      <div class="bar"><span id="range-title">ARROW FURY · MINI DEMO</span><span id="score">SCORE 0</span></div>
+      <svg id="field" viewBox="0 0 480 300" role="img" aria-label="Archery mini game. A stickman archer aims at a moving target. Tap or press Shoot to fire.">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3ff"/><stop offset="1" stop-color="#d9f1ff"/></linearGradient>
+        </defs>
+        <rect width="480" height="300" fill="url(#sky)"/>
+        <circle cx="400" cy="58" r="26" fill="#ffd23f" stroke="#141414" stroke-width="3"/>
+        <path d="M0 210 Q80 168 170 200 T340 190 T480 182 V300 H0Z" fill="#9be08a" stroke="#141414" stroke-width="3"/>
+        <path d="M0 236 Q120 214 240 232 T480 224 V300 H0Z" fill="#5cc46a" stroke="#141414" stroke-width="3"/>
+        <ellipse cx="78" cy="252" rx="34" ry="7" fill="#141414" opacity=".25"/>
+        <g stroke="#141414" stroke-width="5" stroke-linecap="round" fill="none">
+          <circle cx="70" cy="150" r="14" fill="#fff"/>
+          <line x1="70" y1="164" x2="70" y2="212"/>
+          <line x1="70" y1="212" x2="54" y2="250"/>
+          <line x1="70" y1="212" x2="88" y2="250"/>
+          <line x1="70" y1="178" x2="104" y2="176"/>
+          <line id="pull" x1="70" y1="178" x2="84" y2="178"/>
+          <path d="M100 140 Q132 176 100 212" stroke="#ff5533" stroke-width="6"/>
+          <line x1="100" y1="140" x2="100" y2="212" stroke-width="2"/>
+        </g>
+        <g id="target" stroke="#141414" stroke-width="3">
+          <line x1="420" y1="40" x2="420" y2="0"/>
+          <ellipse cx="420" cy="0" rx="17" ry="40" fill="#fff"/>
+          <ellipse cx="420" cy="0" rx="12" ry="28" fill="#ff5533"/>
+          <ellipse cx="420" cy="0" rx="7" ry="16" fill="#fff"/>
+          <ellipse cx="420" cy="0" rx="3" ry="6" fill="#ff5533"/>
+        </g>
+        <g id="arrows"></g>
+        <text id="pop" x="300" y="60" font-family="Anton,Impact,sans-serif" font-size="40" fill="#141414" opacity="0"></text>
+      </svg>
+      <div class="foot">
+        <span id="best">Best streak 0 · tap the field</span>
+        <button class="btn" id="shoot" type="button">Shoot</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="marq" aria-hidden="true">
+  <div class="strip a"><div id="m1"></div></div>
+  <div class="strip b"><div id="m2"></div></div>
+</div>
+
+<section class="band" aria-label="Studio numbers">
+  <div class="wrap stats" id="stats"></div>
+</section>
+
+<section class="band" id="featured">
+  <div class="wrap">
+    <div class="head">
+      <h2>Featured <i>game</i></h2>
+      <p>Our flagship stickman archery game, live now and free to play.</p>
+    </div>
+    <article class="feat box" id="feat"></article>
+  </div>
+</section>
+
+<section class="band" id="games">
+  <div class="wrap">
+    <div class="head">
+      <h2>All <i>games</i></h2>
+      <p>Everything we've shipped, plus what's coming next. Every game runs in the browser, on phone and desktop.</p>
+    </div>
+    <div class="filters" id="filters" role="group" aria-label="Filter games"></div>
+    <div class="grid" id="cards"></div>
+  </div>
+</section>
+
+<section class="band promise" aria-labelledby="promise-h">
+  <div class="wrap">
+    <h2 id="promise-h">Our fair-ads promise</h2>
+    <ul>
+      <li><b>No ads</b> in the middle of a run. Ever.</li>
+      <li>Ads only when <b>you</b> choose: to unlock a weapon, revive, or claim a boss reward.</li>
+      <li>Every game is <b>free</b> to play.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="process">
+  <div class="wrap">
+    <div class="head">
+      <h2>How we <i>build</i></h2>
+      <p>Every AKSION game goes through the same four-step loop.</p>
+    </div>
+    <div class="path">
+      <svg class="line" id="pathsvg" aria-hidden="true"></svg>
+      <div class="steps" id="steps"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="studio">
+  <div class="wrap">
+    <div class="head">
+      <h2>The <i>studio</i></h2>
+      <p>A one-person studio with a gamer's itch and a developer's toolbox.</p>
+    </div>
+    <div class="two">
+      <div class="founder box">
+        <span class="role">FOUNDER · DESIGNER · DEVELOPER</span>
+        <h3>ASMIT KUMAR SAHU</h3>
+        <p>I design, code, test and publish every AKSION game myself. I'm a Computer Science student at KIIT (class of 2027), a district-level chess player and a gold medalist in the International Maths and Science Olympiads, which is probably why I love games with a clever hook.</p>
+        <div class="cta" style="margin-top:6px">
+          <a class="btn alt" href="https://www.linkedin.com/in/asmit-kumar-sahu-15528a280" target="_blank" rel="noopener">LinkedIn ↗</a>
+          <a class="btn alt" href="https://github.com/asmitsahu31" target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
+      </div>
+      <div class="kit" id="kit"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer id="contact" class="band">
+  <svg class="bigtarget" viewBox="0 0 200 200" aria-hidden="true">
+    <g stroke="#141414" stroke-width="5"><circle cx="100" cy="100" r="92" fill="#fff"/><circle cx="100" cy="100" r="68" fill="#ffd23f"/><circle cx="100" cy="100" r="44" fill="#fff"/><circle cx="100" cy="100" r="20" fill="#141414"/></g>
+    <g stroke="#141414" stroke-width="5" stroke-linecap="round"><line x1="100" y1="100" x2="10" y2="28"/><path d="M10 28 l-4 18 M10 28 l18 -4" fill="none"/></g>
+  </svg>
+  <div class="wrap" style="position:relative">
+    <h2>Got a portal or a project? Let's talk</h2>
+    <p class="big">Publishers, game portals, collaborators and players: reach out about distribution, sponsorship or a game you'd love to see.</p>
+    <div class="cta">
+      <a class="btn" href="https://www.linkedin.com/in/asmit-kumar-sahu-15528a280" target="_blank" rel="noopener">Message on LinkedIn ➜</a>
+      <a class="btn alt" href="https://github.com/asmitsahu31" target="_blank" rel="noopener">GitHub ➜</a>
+      <!-- To add a studio email, uncomment and put your address:
+      <a class="btn alt" href="mailto:you@example.com">Email ➜</a> -->
+    </div>
+    <div class="base"><span>© 2026 AKSION GAMING · ASMIT KUMAR SAHU</span><span>Made for the browser</span></div>
+  </div>
+</footer>
+
+<dialog id="player" aria-labelledby="ptitle">
+  <div class="pbar"><span id="ptitle">GAME</span><button type="button" id="pclose" aria-label="Close game">✕</button></div>
+  <div id="pbody"></div>
+</dialog>
+
+<script>
+{
+/* ======================================================
+   CONTENT: edit these lists to change the site
+   ------------------------------------------------------
+   GAMES fields:
+     t: title          g: genre line          st: "live" or "soon"
+     d: short description                     tags: small chips
+     links: [{n:"Playgama", u:"https://..."}]   (u:"" shows the button greyed out)
+     img: "thumbs/my-game.png"  (optional: a picture file next to index.html)
+     art: built-in drawing when there's no img (bow, bat, pick, car, puzzle, cave)
+     c: card colour
+     play: "wumpus" plays the built-in game in a pop-up window
+     embed: "games/my-game/index.html" plays your own hosted game in the pop-up window
+     Clicking a card opens its game: play/embed first, otherwise its first link.
+   ====================================================== */
+const GAMES = [
+  {t:"Arrow Fury: Stickman Archer", g:"Action · Archery", st:"live", c:"#ff5533", art:"bow",
+   d:"Aim, pull and fire against waves of stickman enemies. Two versions: Classic, and Arsenal with dozens of arrows and a boss every 50 kills.",
+   tags:["HTML5 Canvas","Portrait + landscape"],
+   embed:"games/arrow-fury/index.html",
+   links:[{n:"Open game",u:"games/arrow-fury/index.html"}]},
+  {t:"IPL AUCTION ARENA", g:"Sports · Strategy", st:"live", c:"#5b3bff", art:"bat",
+   d:"Bid for players in a 3D auction hall, build your squad, then take it into a cricket tournament.",
+   tags:["3D auction hall","Online mode"],
+   embed:"games/ipl-auction-arena/index.html",
+   links:[{n:"Open game",u:"https://asmitsahu31.github.io/ipl-auction-arena/"}]},
+  {t:"AKSION Puzzle Arcade", g:"Puzzle · Collection", st:"live", c:"#ffd23f", art:"puzzle",
+   d:"A hub of bite-size puzzle games in one place. Pick one and play.",
+   tags:["Many games","Casual"],
+   embed:"games/puzzle-arcade/index.html",
+   links:[{n:"Open game",u:"games/puzzle-arcade/index.html"}]},
+  {t:"Scribble Drive", g:"Physics · Casual", st:"live", c:"#1fd19a", art:"car",
+   d:"Draw the road, drive to the flag. Every level is a new drawing puzzle.",
+   tags:["Physics","Touch drawing"],
+   embed:"games/scribble-drive/index.html",
+   links:[{n:"Open game",u:"games/scribble-drive/index.html"}]},
+  {t:"Inkvolution", g:"Strategy · Lane battle", st:"live", c:"#8fd3ff", art:"ink",
+   d:"Spend ink to send doodle creatures into battle on a notebook page, evolve them with DNA and draw ink walls. Two versions: Waves and Caves.",
+   tags:["Evolution","2 versions"],
+   embed:"games/inkvolution/index.html",
+   links:[{n:"Open game",u:"games/inkvolution/index.html"}]},
+  {t:"Scribble Siege", g:"Action · Draw to fight", st:"live", c:"#ff5533", art:"siege",
+   d:"Draw any creature and it comes alive to fight, then smash the enemy cave across 40 arenas in 8 doodled areas, each with its own boss.",
+   tags:["40 arenas","Portrait + landscape"],
+   embed:"games/scribble-siege/index.html",
+   links:[{n:"Open game",u:"games/scribble-siege/index.html"}]},
+  {t:"Treasurebound: Secrets of the Lost World", g:"RPG · Open world", st:"live", c:"#f0b840", art:"chest",
+   d:"Explore 25 pixel-art regions with a metal detector and a shovel. Dig up treasure, meet villagers, build a team, fish, farm, craft and fill your own museum.",
+   tags:["25 regions","Pixel art"],
+   embed:"games/treasurebound/index.html",
+   links:[{n:"Open game",u:"games/treasurebound/index.html"}]},
+  {t:"Aman Express: Do Not Open!", g:"Comedy · Choose your path", st:"live", c:"#ffb4a2", art:"parcel",
+   d:"Aman the delivery boy has to get a talking box to City Bank before nine. You choose what he does at each step, and the choices lead to different endings. Voices made with ElevenLabs and Kokoro.",
+   tags:["Branching story","Voiced"],
+   embed:"games/aman-express/index.html",
+   links:[{n:"Open game",u:"games/aman-express/index.html"}]},
+  {t:"Stickman Showdown", g:"Fighting · 1 vs 1", st:"live", c:"#4d8dff", art:"fight",
+   d:"Pick one of 80 cartoon stickman fighters, each with a super power, change their look and fight best-of-three rounds across 30 arenas. Play against the CPU, with a friend, or in Training. Voices made with ElevenLabs.",
+   tags:["80 fighters","2 players"],
+   embed:"games/stickman-showdown/index.html",
+   links:[{n:"Open game",u:"games/stickman-showdown/index.html"}]},
+  {t:"Wumpus World", g:"Logic · Puzzle", st:"live", c:"#8fd3ff", art:"cave",
+   d:"30 levels: read the breeze and stench clues, shoot the Wumpus, collect the gold and escape through the EXIT gate. Plays right here; the deluxe edition adds a warrior hero, power-ups and menus.",
+   tags:["30 levels","Plays on this site"],
+   play:"wumpus",
+   links:[{n:"Deluxe edition",u:"games/wumpus-world/index.html"}]},
+  {t:"Deep Dig Tycoon", g:"Idle · Tycoon", st:"soon", c:"#ff9f1c", art:"pick",
+   d:"Dig deeper, hire managers and grow a mining empire that keeps earning while you're away. Play in portrait or landscape.",
+   tags:["Idle","Portrait + landscape"],
+   links:[{n:"Coming soon",u:""}]}
+];
+const FEATURED = {
+  i:0, t:"Arrow Fury: Stickman Archer", g:"ACTION · ARCHERY · FREE TO PLAY",
+  d:"A fast stickman archery game: aim, draw your bow and take down every enemy before they reach you.",
+  points:["Plays in portrait or landscape, on phone or desktop","New arrows unlock as your total kills climb","A boss fight every 50 kills in the Arsenal version","Optional rewarded ads only, never mid-run"],
+  links:[{n:"Open game",u:"games/arrow-fury/index.html"}]
+};
+const STATS = [
+  {n:"10", l:"games you can play right now"},
+  {n:"2", l:"game portals carrying Arrow Fury"},
+  {n:"0", l:"ads interrupting your run"},
+  {n:"100%", l:"in the browser, no downloads"}
+];
+const STEPS = [
+  {h:"Find the hook", e:"1", p:"> Every game starts with one action that feels good: pulling a bow, winning a bid, drawing a road."},
+  {h:"Prototype fast", e:"2", p:"> Get the core loop playable in plain JavaScript or Unity before any polish."},
+  {h:"Playtest & tune", e:"3", p:"> Watch real players, then tune difficulty, rewards and controls for both portrait and landscape."},
+  {h:"Ship & grow", e:"4", p:"> Publish to web game portals, read the numbers and keep adding weapons, levels and modes."}
+];
+const KIT = [
+  {h:"Engines & code", i:["JavaScript","TypeScript","HTML5 Canvas","Unity","C++","Java","Python"]},
+  {h:"Web & backend", i:["React","Next.js","Node.js","Tailwind CSS","PostgreSQL","MongoDB","Redis"]},
+  {h:"Publishing", i:["Playgama","CrazyGames","GitHub Pages","Rewarded ads"]}
+];
+const TILES = ["JS","HTML5","UNITY","CANVAS","60FPS","1UP","GG","PLAY","LVL 9"];
+const MARQUEE1 = ["Free to play","No downloads","Phone + desktop","Portrait + landscape","Fair ads only"];
+const MARQUEE2 = ["Action","Strategy","Tycoon","Puzzle","Physics","Made by AKSION"];
+
+/* ====================== RENDER ====================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const linkBtn = (l,i) => l.u
+  ? `<a class="btn ${i?"alt":""}" href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.n)} ↗</a>`
+  : `<span class="btn off" aria-disabled="true">${esc(l.n)}</span>`;
+
+const ART = {
+  bow:'<path d="M30 10 Q90 60 30 110" fill="none" stroke="#141414" stroke-width="7"/><line x1="30" y1="10" x2="30" y2="110" stroke="#141414" stroke-width="3"/><line x1="20" y1="60" x2="110" y2="60" stroke="#141414" stroke-width="6"/><path d="M110 60 l-14 -10 v20z" fill="#141414"/>',
+  bat:'<rect x="52" y="6" width="16" height="30" fill="#141414"/><path d="M48 36 h24 l6 74 q-18 8 -36 0z" fill="#fff" stroke="#141414" stroke-width="5"/><circle cx="96" cy="92" r="12" fill="#ff5533" stroke="#141414" stroke-width="4"/>',
+  pick:'<path d="M14 40 Q60 4 106 40" fill="none" stroke="#141414" stroke-width="10" stroke-linecap="round"/><line x1="60" y1="24" x2="60" y2="112" stroke="#8a5a2b" stroke-width="10"/><path d="M84 96 l10 -12 l10 12 l-10 12z" fill="#8fd3ff" stroke="#141414" stroke-width="3"/>',
+  car:'<path d="M6 100 Q40 60 70 84 T116 60" fill="none" stroke="#141414" stroke-width="6"/><rect x="34" y="42" width="52" height="22" fill="#fff" stroke="#141414" stroke-width="5"/><path d="M44 42 l8 -14 h20 l8 14" fill="#fff" stroke="#141414" stroke-width="5"/><circle cx="46" cy="68" r="8" fill="#141414"/><circle cx="74" cy="68" r="8" fill="#141414"/>',
+  puzzle:'<rect x="10" y="10" width="46" height="46" fill="#fff" stroke="#141414" stroke-width="5"/><rect x="64" y="10" width="46" height="46" fill="#ff5533" stroke="#141414" stroke-width="5"/><rect x="10" y="64" width="46" height="46" fill="#5b3bff" stroke="#141414" stroke-width="5"/><rect x="64" y="64" width="46" height="46" fill="#fff" stroke="#141414" stroke-width="5"/><circle cx="87" cy="87" r="9" fill="#141414"/>',
+  ink:'<path d="M20 100 Q30 60 60 70 T100 40" fill="none" stroke="#141414" stroke-width="6" stroke-linecap="round"/><path d="M84 18 l22 22 l-50 50 l-26 4 l4 -26z" fill="#fff" stroke="#141414" stroke-width="5"/><path d="M30 90 l-6 20 l20 -6" fill="#141414"/><circle cx="34" cy="40" r="12" fill="#ffd23f" stroke="#141414" stroke-width="4"/><circle cx="31" cy="37" r="2.5" fill="#141414"/><circle cx="38" cy="37" r="2.5" fill="#141414"/>',
+  siege:'<path d="M70 110 V50 a26 26 0 0 1 44 0 V110z" fill="#8c877d" stroke="#141414" stroke-width="5"/><path d="M80 110 V66 a12 12 0 0 1 24 0 V110z" fill="#141414"/><circle cx="34" cy="58" r="12" fill="#fff" stroke="#141414" stroke-width="4"/><path d="M34 70 v24 M34 94 l-10 16 M34 94 l10 16 M34 78 l20 -8 M34 78 l-14 8" stroke="#141414" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M54 70 l12 -18" stroke="#ffd23f" stroke-width="5" stroke-linecap="round"/>',
+  chest:'<path d="M14 56 Q14 26 60 26 Q106 26 106 56z" fill="#8a5a2b" stroke="#141414" stroke-width="5"/><rect x="14" y="56" width="92" height="50" fill="#a86b33" stroke="#141414" stroke-width="5"/><path d="M14 72h92" stroke="#141414" stroke-width="4"/><rect x="50" y="50" width="20" height="24" fill="#ffd23f" stroke="#141414" stroke-width="4"/><circle cx="60" cy="62" r="3" fill="#141414"/><path d="M96 20 l4 -10 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4z" fill="#fff" stroke="#141414" stroke-width="3"/>',
+  parcel:'<rect x="22" y="40" width="76" height="62" fill="#d9a05b" stroke="#141414" stroke-width="5"/><path d="M22 40 l14 -18 h48 l14 18" fill="#e8b878" stroke="#141414" stroke-width="5"/><path d="M60 22 v80" stroke="#141414" stroke-width="4"/><circle cx="44" cy="70" r="5" fill="#141414"/><circle cx="76" cy="70" r="5" fill="#141414"/><path d="M48 86 q12 10 24 0" fill="none" stroke="#141414" stroke-width="4" stroke-linecap="round"/><path d="M100 30 l12 -8 M104 42 l14 -2" stroke="#141414" stroke-width="4" stroke-linecap="round"/>',
+  fight:'<circle cx="30" cy="30" r="12" fill="#fff" stroke="#141414" stroke-width="4"/><path d="M30 42 v32 M30 74 l-12 30 M30 74 l12 30 M30 52 l26 6" stroke="#141414" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="90" cy="30" r="12" fill="#fff" stroke="#141414" stroke-width="4"/><path d="M90 42 v32 M90 74 l-12 30 M90 74 l12 30 M90 52 l-26 -2" stroke="#141414" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M60 40 l4 10 l10 -2 l-6 8 l8 6 l-10 2 l0 10 l-6 -8 l-6 8 l0 -10 l-10 -2 l8 -6 l-6 -8 l10 2z" fill="#ffd23f" stroke="#141414" stroke-width="3"/>',
+  cave:'<rect x="8" y="8" width="104" height="104" fill="#fff" stroke="#141414" stroke-width="5"/><path d="M8 43h104M8 77h104M43 8v104M77 8v104" stroke="#141414" stroke-width="3"/><circle cx="94" cy="94" r="9" fill="#141414"/><path d="M20 30 l6 -12 l6 12z" fill="#ffd23f" stroke="#141414" stroke-width="3"/>'
+};
+
+$("cards").innerHTML = GAMES.map(g => `
+  <article class="card box" data-st="${esc(g.st)}">
+    <div class="art" style="background:${esc(g.c)}">
+      <span class="badge ${g.st==="soon"?"soon":""}">${g.st==="soon"?"COMING SOON":"LIVE"}</span>
+      ${g.img ? `<img src="${esc(g.img)}" alt="${esc(g.t)} screenshot">` : `<svg viewBox="0 0 120 120" aria-hidden="true">${ART[g.art]||""}</svg>`}
+    </div>
+    <div class="in">
+      <span class="genre">${esc(g.g)}</span>
+      <h3>${esc(g.t)}</h3>
+      <p>${esc(g.d)}</p>
+      <div class="chips">${g.tags.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</div>
+      <div class="acts" data-i="${GAMES.indexOf(g)}">${g.play?`<button type="button" class="btn" data-open="${GAMES.indexOf(g)}">Play here ▶</button>`:""}${g.links.map((l,i)=>linkBtn(l,i||g.play)).join("")}</div>
+    </div>
+  </article>`).join("");
+
+const FILTERS = [["all","All"],["live","Play now"],["soon","Coming soon"]];
+$("filters").innerHTML = FILTERS.map(([k,l],i)=>`<button type="button" data-f="${k}" aria-pressed="${i===0}">${l}</button>`).join("");
+$("filters").addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b) return;
+  for (const x of $("filters").children) x.setAttribute("aria-pressed", x===b);
+  for (const c of $("cards").children) c.hidden = !(b.dataset.f==="all" || c.dataset.st===b.dataset.f);
+});
+
+$("feat").innerHTML = `
+  <div class="shot"><span class="badge">LIVE</span>
+    <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <path d="M0 220 Q100 180 200 210 T400 196 V300 H0Z" fill="#9be08a" stroke="#141414" stroke-width="3"/>
+      <path d="M0 250 Q120 230 240 246 T400 240 V300 H0Z" fill="#5cc46a" stroke="#141414" stroke-width="3"/>
+      <g stroke="#141414" stroke-width="6" stroke-linecap="round" fill="none">
+        <circle cx="90" cy="140" r="17" fill="#fff"/><line x1="90" y1="157" x2="90" y2="212"/><line x1="90" y1="212" x2="72" y2="252"/><line x1="90" y1="212" x2="110" y2="252"/>
+        <line x1="90" y1="172" x2="130" y2="170"/><path d="M126 128 Q164 172 126 216" stroke="#ff5533" stroke-width="7"/>
+      </g>
+      <g stroke="#141414" stroke-width="6" stroke-linecap="round" fill="none">
+        <circle cx="318" cy="150" r="15" fill="#fff"/><line x1="318" y1="165" x2="318" y2="214"/><line x1="318" y1="214" x2="302" y2="250"/><line x1="318" y1="214" x2="334" y2="250"/>
+        <line x1="318" y1="180" x2="296" y2="196"/><line x1="318" y1="180" x2="338" y2="196"/>
+      </g>
+      <line x1="160" y1="166" x2="290" y2="150" stroke="#141414" stroke-width="4"/>
+      <path d="M296 149 l-14 -6 l2 14z" fill="#141414"/>
+      <text x="200" y="70" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="46" fill="#141414">ARROW FURY</text>
+    </svg>
+  </div>
+  <div class="info">
+    <span class="genre">${esc(FEATURED.g)}</span>
+    <h3>${esc(FEATURED.t)}</h3>
+    <p>${esc(FEATURED.d)}</p>
+    <ul>${FEATURED.points.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>
+    <div class="plats acts" data-i="${FEATURED.i}">${FEATURED.links.map(linkBtn).join("")}</div>
+  </div>`;
+
+/* "Play here" appears only where the game's files sit next to this page (your hosted site),
+   and there the claude.ai "Open game" links are removed. Elsewhere the card's link opens the game in a new tab. */
+document.querySelectorAll(".acts[data-i]").forEach(box=>{
+  const g=GAMES[+box.dataset.i]; if(!g||!g.embed) return;
+  fetch(g.embed,{method:"HEAD"}).then(r=>{ if(!r.ok) return;
+    box.insertAdjacentHTML("afterbegin",`<button type="button" class="btn" data-open="${box.dataset.i}">Play here ▶</button>`);
+    /* Hosted copy: the game plays from the games folder, so drop links to claude.ai pages */
+    box.querySelectorAll("a.btn").forEach(a=>{ if(/^https:\/\/claude\.ai\//.test(a.getAttribute("href")||"")) a.remove(); else a.classList.add("alt"); });
+  }).catch(()=>{});
+});
+$("feat").addEventListener("click",e=>{const ob=e.target.closest("[data-open]"); if(ob) openGame(GAMES[+ob.dataset.open]);});
+
+$("stats").innerHTML = STATS.map(s=>`<div class="stat box"><b>${esc(s.n)}</b><span>${esc(s.l)}</span></div>`).join("");
+$("steps").innerHTML = STEPS.map(s=>`<div class="step box"><h3><span>${esc(s.e)}</span>${esc(s.h)}</h3><p>${esc(s.p)}</p></div>`).join("");
+$("kit").innerHTML = KIT.map(k=>`<div class="box"><h3>${esc(k.h)}</h3><ul>${k.i.map(x=>`<li class="tag">${esc(x)}</li>`).join("")}</ul></div>`).join("");
+const mq = a => { const s = a.map(x=>esc(x)+" &nbsp;//&nbsp; ").join(""); return s+s+s+s; };
+$("m1").innerHTML = mq(MARQUEE1); $("m2").innerHTML = mq(MARQUEE2);
+
+const spots = [[4,30],[10,72],[47,6],[52,88],[93,20],[90,62],[3,90],[60,4],[96,86]];
+$("tiles").innerHTML = TILES.map((t,i)=>{const [x,y]=spots[i%spots.length];const r=(i%2?1:-1)*(6+i*2);
+  return `<span class="tile" style="left:${x}%;top:${y}%;transform:rotate(${r}deg);animation-delay:${-i*0.7}s;${i%3===0?"background:var(--sun);color:#141414":""}">${esc(t)}</span>`}).join("");
+
+/* ===== Game player: cards open their game ===== */
+const dlg=$("player"), pbody=$("pbody");
+function openGame(g){
+  $("ptitle").textContent=g.t.toUpperCase();
+  pbody.textContent="";
+  if(g.play==="wumpus") window.__wz=wumpus(pbody); /* __wz: read-only handle for automated tests */
+  else if(g.embed){const f=document.createElement("iframe");f.src=g.embed;f.title=g.t;f.allow="fullscreen; autoplay";pbody.appendChild(f);}
+  if(dlg.showModal) dlg.showModal(); else dlg.setAttribute("open","");
+}
+$("pclose").addEventListener("click",()=>dlg.close());
+dlg.addEventListener("click",e=>{if(e.target===dlg) dlg.close()});
+dlg.addEventListener("close",()=>{pbody.textContent=""});
+$("cards").addEventListener("click",e=>{
+  const ob=e.target.closest("[data-open]"); if(ob){openGame(GAMES[+ob.dataset.open]);return}
+  if(e.target.closest("a,button,.btn")) return;
+  const card=e.target.closest(".card"); if(!card) return;
+  const first=card.querySelector("[data-open],a.btn"); if(first) first.click();
+});
+
+/* ===== Wumpus World (site edition): 30 levels. Read the clues, grab the gold, escape through the EXIT gate =====
+   Level plan (edit LEVEL below to change it):
+   Cave size: 1-5: 4x4 · 6-10: 5x5 · 11-15: 6x6 · 16-20: 7x7 · 21-25: 8x8 · 26-30: 9x9
+   Wumpus: 1-14: one · 15: two · 16-22: three · 23-29: four · 30: five (one arrow each)
+   Gold needed to open the exit: 1-9: one · 10-19: two · 20-30: three
+   From level 11 the Wumpus moves one step for every two of yours. Progress is saved in this browser. */
+function wumpus(root){
+  const MAXL=30, K=(x,y)=>x+","+y;
+  const LEVEL=l=>({
+    n: l<=5?4 : l<=10?5 : l<=15?6 : l<=20?7 : l<=25?8 : 9,
+    beasts: l<=14?1 : l===15?2 : l<=22?3 : l<=29?4 : 5,
+    gold: l<=9?1 : l<=19?2 : 3,
+    pit: 0.09+l*0.0025,
+    moves: l>=11
+  });
+  const NOTE={1:"Grab the gold, then walk into the EXIT gate.",6:"New: a bigger 5 by 5 cave.",10:"New: you need 2 gold to open the exit.",
+    11:"New: the Wumpus moves now! It takes a step every time you take two. Follow the stench.",15:"New: two Wumpus, two arrows.",16:"New: three Wumpus.",
+    20:"New: you need 3 gold to open the exit.",23:"New: four Wumpus.",26:"New: 9 by 9 caves, the deepest yet.",30:"Final level: five Wumpus. Good luck."};
+  let unlocked=1; try{unlocked=Math.min(MAXL,Math.max(1,+localStorage.getItem("wz-site-level")||+localStorage.getItem("wz-level")||1))}catch(e){}
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  /* sound effects: made on the fly with Web Audio, no files needed */
+  let soundOn=true; try{soundOn=localStorage.getItem("wz-site-sound")!=="off"}catch(e){}
+  let AC=null;
+  const ac=()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC};
+  const tone=(f,d,type,v,slide,delay)=>{const a=soundOn&&ac();if(!a)return;const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type=type||"square";o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)};
+  const noise=(d,v,freq,delay)=>{const a=soundOn&&ac();if(!a)return;const t=a.currentTime+(delay||0),b=a.createBuffer(1,Math.floor(a.sampleRate*d),a.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(1-i/x.length);const n=a.createBufferSource();n.buffer=b;const f=a.createBiquadFilter();f.type="bandpass";f.frequency.value=freq||1200;const g=a.createGain();g.gain.value=v||.08;n.connect(f).connect(g).connect(a.destination);n.start(t)};
+  const SND={
+    step:()=>{tone(150+Math.random()*30,.05,"triangle",.05);noise(.05,.03,500)},
+    bump:()=>tone(85,.1,"square",.06),
+    gold:()=>{tone(988,.07,"square",.045);tone(1318,.14,"square",.045,0,.07)},
+    unlock:()=>[392,523,659,784,1046].forEach((f,i)=>tone(f,.12,"square",.045,0,i*.07)),
+    locked:()=>{tone(200,.1,"square",.05);tone(160,.14,"square",.05,0,.1)},
+    aim:()=>tone(520,.05,"triangle",.04),
+    shoot:()=>noise(.22,.1,2600),
+    scream:()=>{tone(620,.55,"sawtooth",.06,-480,.15);tone(410,.5,"sawtooth",.04,-300,.2)},
+    miss:()=>tone(300,.14,"triangle",.035,-150,.15),
+    pit:()=>{tone(420,.7,"sine",.08,-380);noise(.4,.05,300,.2)},
+    eaten:()=>{tone(70,.4,"sawtooth",.08,20);noise(.35,.06,180);tone(110,.3,"sawtooth",.06,-50,.3)},
+    growl:()=>{tone(65,.3,"sawtooth",.035,15);noise(.25,.025,170)},
+    win:()=>[523,659,784,1046,1318].forEach((f,i)=>tone(f,.18,"triangle",.06,0,i*.09)),
+    final:()=>[523,659,784,1046,784,1046,1318,1568].forEach((f,i)=>tone(f,.22,"triangle",.06,0,i*.12))
+  };
+  const sfx=k=>{try{SND[k]&&SND[k]()}catch(e){}};
+  const HERO=sprite(F1,""), BEAST='<svg viewBox="0 0 40 40"><path d="M6 34 Q4 12 20 8 Q36 12 34 34 Z" fill="#7a4fd6" stroke="#141414" stroke-width="2.5"/><path d="M10 12 l-4 -8 l8 5 M30 12 l4 -8 l-8 5" fill="#ffd23f" stroke="#141414" stroke-width="2"/><circle cx="20" cy="19" r="6" fill="#fff" stroke="#141414" stroke-width="2"/><circle cx="21" cy="19" r="2.5" fill="#141414"/><path d="M12 28 h16 l-2 4 l-2 -3 l-2 3 l-2 -3 l-2 3 l-2 -3 l-2 3z" fill="#fff" stroke="#141414" stroke-width="1.5"/></svg>',
+        DEAD='<svg viewBox="0 0 40 40"><path d="M6 34 Q4 18 20 16 Q36 18 34 34 Z" fill="#9a8fb0" stroke="#141414" stroke-width="2.5"/><path d="M15 22 l4 4 M19 22 l-4 4 M23 22 l4 4 M27 22 l-4 4" stroke="#141414" stroke-width="2"/></svg>',
+        PIT='<svg viewBox="0 0 40 40"><ellipse cx="20" cy="22" rx="16" ry="11" fill="#141414"/><ellipse cx="20" cy="22" rx="10" ry="6" fill="#000" stroke="#4a4060" stroke-width="2"/></svg>',
+        GOLD='<svg viewBox="0 0 40 40"><path d="M8 16 L14 8 H26 L32 16 L20 34 Z" fill="#ffd23f" stroke="#141414" stroke-width="2.5"/><path d="M8 16 H32 M14 8 L20 34 L26 8" fill="none" stroke="#141414" stroke-width="1.5"/></svg>',
+        EXIT=open=>`<svg viewBox="0 0 40 40" class="gate ${open?"open":""}"><path d="M7 37 V17 a13 13 0 0 1 26 0 V37 Z" fill="#8c877d" stroke="#141414" stroke-width="2.5"/><path d="M12 37 V19 a8 8 0 0 1 16 0 V37 Z" fill="${open?"#39e07f":"#1b1d22"}" stroke="#141414" stroke-width="2"/>${open?'<circle cx="20" cy="25" r="5" fill="none" stroke="#e9fff1" stroke-width="2"/>':'<rect x="16" y="24" width="8" height="7" rx="1" fill="#ffd23f" stroke="#141414" stroke-width="1.5"/><path d="M17.5 24 v-2 a2.5 2.5 0 0 1 5 0 v2" fill="none" stroke="#141414" stroke-width="1.5"/>'}<text x="20" y="9" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="8" fill="${open?"#1b9e52":"#d43a1a"}">EXIT</text></svg>`;
+  let S, N=4;
+  root.innerHTML=`<div class="wz">
+    <div class="hud"><span class="tag" id="wzl"></span><span class="tag" id="wzs"></span><span class="tag" id="wza"></span><span class="tag" id="wzw"></span><span class="tag" id="wzg"></span><span class="tag" id="wze"></span></div>
+    <div class="msg note" id="wzn" hidden></div>
+    <div class="board" id="wzb" role="grid"></div>
+    <div class="msg" id="wzm" role="status" aria-live="polite"></div>
+    <div class="pad">
+      <button type="button" class="btn alt" data-d="0,1">▲ Up</button>
+      <button type="button" class="btn alt" data-d="-1,0">◀ Left</button>
+      <button type="button" class="btn alt" data-d="1,0">Right ▶</button>
+      <button type="button" class="btn alt" data-d="0,-1">▼ Down</button>
+    </div>
+    <div class="pad">
+      <button type="button" class="btn" id="wzaim">Aim arrow</button>
+      <button type="button" class="btn tom" id="wznext" hidden>Next level ▶</button>
+      <button type="button" class="btn alt" id="wznew">Restart level</button>
+      <button type="button" class="btn alt" id="wzsnd" aria-pressed="true">Sound on</button>
+    </div>
+    <details class="lv"><summary>Levels</summary><div class="lvgrid" id="wzlv"></div></details>
+    <p class="help">Tap a glowing square or use the arrow keys. A breeze means a pit is next door, a stench means a Wumpus is. Collect the gold, then walk into the EXIT gate. Space aims your arrow, M turns sound on or off.</p>
+  </div>`;
+  const $$=sel=>root.querySelector(sel), B=$$("#wzb"), M=$$("#wzm");
+  const say=t=>{M.textContent=t};
+  const nb=(x,y)=>[[x+1,y],[x-1,y],[x,y+1],[x,y-1]].filter(([a,b])=>a>=0&&b>=0&&a<N&&b<N);
+  const liveBeasts=()=>S.beasts.filter(b=>b.alive);
+  const beastAt=k=>S.beasts.find(b=>K(...b.p)===k);
+  const goldAt=k=>S.golds.find(g=>!g.taken&&K(...g.p)===k);
+  const isExit=k=>K(...S.exit)===k;
+  const open=()=>S.got>=S.cfg.gold;
+  function gen(cfg){
+    const all=[];for(let x=0;x<N;x++)for(let y=0;y<N;y++)all.push([x,y]);
+    for(let tries=0;;tries++){
+      const rate=tries>300?cfg.pit*0.5:cfg.pit;
+      const pits=new Set(all.filter(([x,y])=>(x+y)>1&&Math.random()<rate).map(([x,y])=>K(x,y)));
+      const used=new Set([...pits,"0,0","1,0","0,1"]);
+      const free=f=>all.filter(c=>!used.has(K(...c))&&(!f||f(c)));
+      const take=c=>{used.add(K(...c));return c};
+      const bs=[];for(let i=0;i<cfg.beasts;i++){const c=pick(free(([x,y])=>x+y>=Math.min(3,N-1)));if(!c)break;bs.push(take(c))}
+      if(bs.length<cfg.beasts)continue;
+      let ex=free(([x,y])=>x+y>=N);if(!ex.length)ex=free(([x,y])=>x+y>=N-1);if(!ex.length)continue;const exit=take(pick(ex));
+      const golds=[];for(let i=0;i<cfg.gold;i++){const c=pick(free(([x,y])=>x+y>=2));if(!c)break;golds.push(take(c))}
+      if(golds.length<cfg.gold)continue;
+      const block=new Set([...pits,...bs.map(b=>K(...b))]), seen=new Set([K(0,0)]), q=[[0,0]];
+      while(q.length){const [x,y]=q.shift();for(const [a,b] of nb(x,y)){const k=K(a,b);if(!seen.has(k)&&!block.has(k)){seen.add(k);q.push([a,b])}}}
+      if(seen.has(K(...exit))&&golds.every(g=>seen.has(K(...g))))
+        return {pits,exit,beasts:bs.map(p=>({p,alive:true})),golds:golds.map(p=>({p,taken:false}))};
+    }
+  }
+  function senses(){
+    const [x,y]=S.p, n=nb(x,y).map(c=>K(...c)), out=[];
+    if(n.some(k=>S.pits.has(k))) out.push("You feel a breeze. A pit is next to you.");
+    if(S.beasts.some(b=>b.alive&&n.includes(K(...b.p)))) out.push("Something stinks. A Wumpus is next to you.");
+    return out.length?out.join(" "):"Quiet. Nothing next to you.";
+  }
+  function exitSeen(){const [ex,ey]=S.exit;return S.over||[...S.seen].some(k=>{const [x,y]=k.split(",").map(Number);return Math.abs(x-ex)+Math.abs(y-ey)<=1})}
+  function draw(){
+    const ok=open();
+    $$("#wzl").textContent=`LEVEL ${S.level}/${MAXL}`;
+    $$("#wzs").textContent=`${N}×${N}`;
+    $$("#wza").textContent="ARROWS "+S.arrows;
+    $$("#wzw").textContent="WUMPUS "+liveBeasts().length;
+    $$("#wzg").textContent=`GOLD ${S.got}/${S.cfg.gold}`;
+    const ee=$$("#wze");ee.textContent=ok?"EXIT UNLOCKED":"EXIT LOCKED";ee.style.background=ok?"var(--mint)":"";ee.style.color=ok?"#141414":"";
+    $$("#wzaim").classList.toggle("on",S.aim);
+    $$("#wzaim").textContent=S.aim?"Pick a direction":"Aim arrow";
+    $$("#wznext").hidden=!(S.won&&S.level<MAXL);
+    B.style.gridTemplateColumns=`repeat(${N},minmax(0,1fr))`;
+    B.classList.toggle("small",N>=6);
+    B.setAttribute("aria-label",`Cave map, ${N} by ${N}`);
+    const near=new Set(nb(...S.p).map(c=>K(...c))), short=N>=6, eSeen=exitSeen();
+    let h="";
+    for(let y=N-1;y>=0;y--)for(let x=0;x<N;x++){
+      const k=K(x,y), visited=S.seen.has(k), show=visited||S.over, here=K(...S.p)===k, b=beastAt(k);
+      let icon="", marks="";
+      if(show){
+        if(S.pits.has(k)) icon=PIT;
+        else if(b) icon=b.alive?BEAST:DEAD;
+        else if(goldAt(k)) icon=GOLD;
+      }
+      if(isExit(k)&&(eSeen||visited)&&!here) icon=EXIT(ok);
+      if(visited){const n=nb(x,y).map(c=>K(...c));
+        if(n.some(j=>S.pits.has(j))) marks+=`<span class="b">${short?"B":"breeze"}</span>`;
+        if(S.beasts.some(bb=>bb.alive&&n.includes(K(...bb.p)))) marks+=`<span class="s">${short?"S":"stench"}</span>`;}
+      if(here&&S.alive) icon=HERO;
+      const label=(here?"You are here":isExit(k)&&eSeen?(ok?"Exit gate, unlocked":"Exit gate, locked"):visited?"Explored square":"Unexplored square")+`, column ${x+1}, row ${y+1}`;
+      h+=`<button type="button" role="gridcell" class="cell ${visited?"seen":""} ${isExit(k)&&eSeen?"exit "+(ok?"open":""):""} ${near.has(k)&&!S.over?"adj":""}" data-x="${x}" data-y="${y}" aria-label="${label}"><span class="marks">${marks}</span>${icon}</button>`;
+    }
+    B.innerHTML=h;
+    $$("#wzlv").innerHTML=Array.from({length:MAXL},(_,i)=>i+1).map(l=>`<button type="button" class="tag ${l===S.level?"cur":""}" data-l="${l}" ${l>unlocked?"disabled":""} aria-label="Level ${l}${l>unlocked?", locked":""}">${l>unlocked?"🔒":l}</button>`).join("");
+  }
+  function end(t){S.over=true;say(t);draw();}
+  function beastsMove(){
+    if(!S.cfg.moves||S.over) return;
+    S.steps++; if(S.steps%2) return;
+    const taken=new Set(S.beasts.map(b=>K(...b.p)));
+    for(const b of liveBeasts()){
+      /* a Wumpus never walks onto you, the exit or gold, so you always get a fair warning from the stench */
+      const opts=nb(...b.p).filter(([x,y])=>{const k=K(x,y);return (x+y)>1&&!S.pits.has(k)&&!taken.has(k)&&k!==K(...S.p)&&!isExit(k)&&!goldAt(k)});
+      if(!opts.length||Math.random()<0.25) continue;
+      taken.delete(K(...b.p)); b.p=pick(opts); taken.add(K(...b.p));
+    }
+  }
+  function step(dx,dy){
+    if(S.over) return;
+    if(S.aim) return shoot(dx,dy);
+    const nx=S.p[0]+dx, ny=S.p[1]+dy;
+    if(nx<0||ny<0||nx>=N||ny>=N){sfx("bump");say("Bump! That's the cave wall. "+senses());return}
+    S.p=[nx,ny]; S.moves++; const k=K(nx,ny); S.seen.add(k);
+    if(S.pits.has(k)){S.alive=false;sfx("pit");return end("You fell into a pit. Tap Restart level to try again.")}
+    const b=beastAt(k); if(b&&b.alive){S.alive=false;sfx("eaten");return end("A Wumpus got you. Tap Restart level to try again.")}
+    sfx("step");
+    let pre="";
+    const g=goldAt(k);
+    if(g){g.taken=true;S.got++;sfx(open()?"unlock":"gold");pre=open()?"You grabbed the gold! EXIT UNLOCKED! Escape the cave! ":`You grabbed gold! ${S.got}/${S.cfg.gold}. `}
+    if(isExit(k)){
+      if(open()) return win();
+      pre+="Collect all required gold before escaping! ";sfx("locked");
+    }
+    beastsMove(); if(S.over) return;
+    if(S.beasts.some(bb=>bb.alive&&Math.abs(bb.p[0]-S.p[0])+Math.abs(bb.p[1]-S.p[1])===1))setTimeout(()=>sfx("growl"),120);
+    say(pre+senses()); draw();
+  }
+  function shoot(dx,dy){
+    S.aim=false; S.arrows--; sfx("shoot");
+    let [x,y]=S.p, hit=null;
+    while(true){x+=dx;y+=dy;if(x<0||y<0||x>=N||y>=N)break;const b=beastAt(K(x,y));if(b&&b.alive){hit=b;break}}
+    if(hit){hit.alive=false;sfx("scream");say(liveBeasts().length?"You hear a scream! One Wumpus down.":"You hear a scream! No Wumpus left alive.")}else{sfx("miss");say("Your arrow flies off into the dark. Missed.")}
+    beastsMove(); if(!S.over) draw();
+  }
+  function win(){
+    S.won=true;sfx(S.level>=MAXL?"final":"win");
+    if(S.level>=unlocked&&S.level<MAXL){unlocked=S.level+1;try{localStorage.setItem("wz-site-level",unlocked)}catch(e){}}
+    if(S.level>=MAXL){const nEl=$$("#wzn");nEl.hidden=false;nEl.classList.add("done");nEl.innerHTML="<b>CONGRATULATIONS! YOU HAVE CONQUERED THE WUMPUS WORLD!</b><br>NEW LEVELS COMING SOON";}
+    end(S.level<MAXL?`Level ${S.level} cleared in ${S.moves} moves! Tap Next level.`:"You escaped the final cave!");
+  }
+  function start(l){
+    const cfg=LEVEL(l); N=cfg.n;
+    S={...gen(cfg),cfg,level:l,p:[0,0],seen:new Set([K(0,0)]),alive:true,got:0,arrows:cfg.beasts,aim:false,over:false,won:false,moves:0,steps:0};
+    const note=NOTE[l]; const nEl=$$("#wzn"); nEl.classList.remove("done"); nEl.hidden=!note; nEl.textContent=note?`Level ${l}: ${note}`:"";
+    say("You climb down into the cave. "+senses()); draw();
+  }
+  B.addEventListener("click",e=>{const c=e.target.closest(".cell");if(!c)return;const dx=+c.dataset.x-S.p[0],dy=+c.dataset.y-S.p[1];if(Math.abs(dx)+Math.abs(dy)===1)step(dx,dy);});
+  root.querySelectorAll("[data-d]").forEach(b=>b.addEventListener("click",()=>{const [dx,dy]=b.dataset.d.split(",").map(Number);step(dx,dy)}));
+  $$("#wzaim").addEventListener("click",()=>{if(S.over)return;if(!S.arrows){say("You're out of arrows.");return}S.aim=!S.aim;sfx("aim");say(S.aim?"Arrow ready. Pick a direction to shoot.":senses());draw();});
+  $$("#wznext").addEventListener("click",()=>start(S.level+1));
+  const sndBtn=$$("#wzsnd"),showSnd=()=>{sndBtn.textContent=soundOn?"Sound on":"Sound off";sndBtn.setAttribute("aria-pressed",soundOn)};showSnd();
+  sndBtn.addEventListener("click",()=>{soundOn=!soundOn;try{localStorage.setItem("wz-site-sound",soundOn?"on":"off")}catch(e){}showSnd();if(soundOn)sfx("gold")});
+  $$("#wznew").addEventListener("click",()=>start(S.level));
+  $$("#wzlv").addEventListener("click",e=>{const b=e.target.closest("[data-l]");if(b&&!b.disabled)start(+b.dataset.l)});
+  root.addEventListener("keydown",e=>{
+    if(e.target.closest("summary,.lvgrid")) return;
+    const m={ArrowUp:[0,1],ArrowDown:[0,-1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,1],s:[0,-1],a:[-1,0],d:[1,0]}[e.key];
+    if(m){e.preventDefault();step(...m)} else if(e.key===" "){e.preventDefault();$$("#wzaim").click()} else if(e.key==="m"||e.key==="M"){sndBtn.click()}
+  });
+  root.tabIndex=-1; start(Math.min(unlocked,MAXL)); setTimeout(()=>root.focus(),50);
+  return {get S(){return S},start,step,shoot:(dx,dy)=>{S.aim=true;step(dx,dy)}}; /* handle used by automated tests */
+}
+
+/* ===== Dark / bright switch =====
+   The visitor's choice lives in data-mode (and in the variable below), separate from data-theme,
+   which a host page may set. With no choice made, the page follows data-theme if present, else the device. */
+const root=document.documentElement;
+const sysDark=matchMedia("(prefers-color-scheme: dark)");
+let chosen=null;
+try{const t=localStorage.getItem("ak-theme"); if(t==="light"||t==="dark") chosen=t}catch(e){}
+function autoDark(){const t=root.getAttribute("data-theme"); return t==="dark"?true:t==="light"?false:!!sysDark.matches}
+function isDark(){return chosen?chosen==="dark":autoDark()}
+const ICON_SUN='<circle cx="12" cy="12" r="5" fill="#ffd23f" stroke="currentColor" stroke-width="2"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>';
+const ICON_MOON='<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="#8b75ff" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>';
+function applyMode(){const d=isDark(), want=d?"dark":"light";
+  if(root.getAttribute("data-mode")!==want) root.setAttribute("data-mode",want);
+  const b=$("modeBtn"); b.querySelector("svg").innerHTML=d?ICON_SUN:ICON_MOON;
+  b.querySelector(".ml").textContent=d?"Bright":"Dark";
+  const lab=d?"Switch to bright mode":"Switch to dark mode"; b.setAttribute("aria-label",lab); b.title=lab;}
+$("modeBtn").addEventListener("click",()=>{chosen=isDark()?"light":"dark"; try{localStorage.setItem("ak-theme",chosen)}catch(e){} applyMode();});
+if(sysDark.addEventListener) sysDark.addEventListener("change",applyMode);
+new MutationObserver(applyMode).observe(root,{attributes:true,attributeFilter:["data-theme","data-mode"]});
+applyMode();
+
+/* ===== Original pixel runner: a hoodie kid in AKSION colours who walks and hops =====
+   Drawn on a transparent canvas that is fully cleared every frame, so nothing trails behind it. */
+const F1=["....kkkk....","...kkkkkk...","...kssssk...","...ssksss...","....ssss....","...vvvvvv...","..vvyvvvvv..","..s.vvvv.s..","....vvvv....","....dd.dd...","...dd...dd..","..rr.....rr."];
+const F2=["....kkkk....","...kkkkkk...","...kssssk...","...ssksss...","....ssss....","...vvvvvv...","..vvyvvvvv..","..s.vvvv.s..","....vvvv....","....dddd....","....d..d....","....rr.rr..."];
+const F3=["....kkkk....","...kkkkkk...","...kssssk...","...ssksss...","..s.ssss.s..","..svvvvvvs..","...vyvvvv...","....vvvv....","....vvvv....","...dd..dd...","...rr..rr...","............"];
+const pal={k:"#141414",s:"#ffd7a8",v:"#5b3bff",y:"#ffd23f",d:"#1f2a44",r:"#ff5533"};
+const sprite=(f,cls)=>`<svg class="${cls}" viewBox="0 0 12 12" shape-rendering="crispEdges">${f.flatMap((row,y)=>[...row].map((c,x)=>c==="."?"":`<rect x="${x}" y="${y}" width="1" height="1" fill="${pal[c]}"/>`)).join("")}</svg>`;
+const cv=$("runcv"), cx=cv.getContext("2d"), PX=3, SW=12*PX;
+let cw=0, ch=0;
+const fit=()=>{const r=cv.getBoundingClientRect(), dpr=devicePixelRatio||1; cw=r.width; ch=r.height;
+  cv.width=Math.round(cw*dpr); cv.height=Math.round(ch*dpr); cx.setTransform(dpr,0,0,dpr,0,0); cx.imageSmoothingEnabled=false;};
+const runObs=new ResizeObserver(fit); runObs.observe(cv); fit();
+const drawSprite=(f,x,y,flip)=>{for(let j=0;j<12;j++){const row=f[j];for(let i=0;i<12;i++){const c=row[i];if(c===".")continue;
+  cx.fillStyle=pal[c]; cx.fillRect(Math.round(x+(flip?11-i:i)*PX), Math.round(y+j*PX), PX, PX);}}};
+const drawHalo=(f,x,y,flip)=>{cx.fillStyle="#f3efe6";for(let j=0;j<12;j++){const row=f[j];for(let i=0;i<12;i++){if(row[i]===".")continue;
+  const px=Math.round(x+(flip?11-i:i)*PX), py=Math.round(y+j*PX); cx.fillRect(px-1,py-1,PX+2,PX+2);}}};
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let rx=0, dir=1, step=false, last=0, jt=-1, nextJump=performance.now()+1500;
+const walk=now=>{
+  const max=Math.max(0,cw-SW);
+  let lift=0, fr=step?F2:F1;
+  if(!still){
+    rx+=dir*1.3; if(rx>=max){rx=max;dir=-1} if(rx<=0){rx=0;dir=1}
+    if(jt<0 && now>nextJump) jt=now;
+    if(jt>=0){const p=(now-jt)/520; if(p>=1){jt=-1;nextJump=now+1800+Math.random()*2200} else {lift=4*p*(1-p)*26; fr=F3}}
+    if(now-last>160){step=!step;last=now}
+  }
+  cx.clearRect(0,0,cw,ch);
+  if(isDark()) drawHalo(fr, rx, ch-SW-lift, dir<0);
+  drawSprite(fr, rx, ch-SW-lift, dir<0);
+  if(!still) requestAnimationFrame(walk);
+};
+requestAnimationFrame(walk);
+
+/* ===== "How we build" winding line, drawn to fit the step boxes ===== */
+const svgp=$("pathsvg");
+function drawPath(){
+  const box=svgp.getBoundingClientRect(); const pts=[...$("steps").children].map(el=>{const r=el.getBoundingClientRect();return [r.left-box.left+r.width/2, r.top-box.top+r.height/2]});
+  if(pts.length<2) return;
+  let d=`M${pts[0][0]} ${pts[0][1]}`;
+  for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i];const my=(y0+y1)/2;d+=` C${x0} ${my} ${x1} ${my} ${x1} ${y1}`;}
+  svgp.setAttribute("viewBox",`0 0 ${box.width} ${box.height}`);
+  svgp.innerHTML=`<path class="dash" d="${d}"/><path id="pp" d="${d}"/>`;
+  const pp=$("pp"), L=pp.getTotalLength(); pp.style.strokeDasharray=L; pp.dataset.l=L; progress();
+}
+function progress(){
+  const pp=$("pp"); if(!pp) return; const L=+pp.dataset.l; const r=svgp.getBoundingClientRect();
+  const f=Math.min(1,Math.max(0,(innerHeight*0.75-r.top)/r.height)); pp.style.strokeDashoffset=L*(1-f);
+}
+const pathObs=new ResizeObserver(drawPath); pathObs.observe($("steps"));
+addEventListener("scroll",progress,{passive:true});
+
+/* ================= Archery mini demo ================= */
+const NS="http://www.w3.org/2000/svg", tgt=$("target"), arrowsG=$("arrows"), pop=$("pop");
+let ty=150, t0=performance.now(), score=0, streak=0, best=0, flying=null;
+try{best=+localStorage.getItem("ak-best")||0}catch(e){}
+$("best").textContent=`Best streak ${best} · tap the field`;
+function frame(now){
+  const t=(now-t0)/1000; ty=150+Math.sin(t*1.7)*78+Math.sin(t*0.6)*14;
+  tgt.setAttribute("transform",`translate(0 ${ty})`);
+  if(flying){
+    flying.x+=11; flying.y+=flying.vy; flying.vy+=0.04;
+    flying.el.setAttribute("transform",`translate(${flying.x} ${flying.y})`);
+    if(flying.x>=404){
+      const off=Math.abs(flying.y-ty);
+      if(off<40){ const pts=off<6?10:off<16?5:off<28?3:1; score+=pts; streak++;
+        if(streak>best){best=streak;try{localStorage.setItem("ak-best",best)}catch(e){}}
+        flying.el.setAttribute("transform",`translate(404 ${flying.y-ty})`); tgt.appendChild(flying.el);
+        say(pts===10?"BULLSEYE!":"+"+pts, pts===10?"#ff5533":"#141414");
+        while(tgt.querySelectorAll(".ar").length>6) tgt.querySelector(".ar").remove();
+      } else { streak=0; say("MISS","#5b3bff"); flying.el.remove(); }
+      $("score").textContent=`SCORE ${score}`; $("best").textContent=`Streak ${streak} · best ${best}`;
+      flying=null; $("pull").setAttribute("x2","84");
+    }
+  }
+  requestAnimationFrame(frame);
+}
+function say(txt,col){pop.textContent=txt;pop.setAttribute("fill",col);pop.animate([{opacity:1,transform:"translateY(0)"},{opacity:0,transform:"translateY(-24px)"}],{duration:900,easing:"ease-out"});}
+function shoot(){
+  if(flying) return;
+  const g=document.createElementNS(NS,"g"); g.setAttribute("class","ar");
+  g.innerHTML='<line x1="-40" y1="0" x2="0" y2="0" stroke="#141414" stroke-width="4"/><path d="M0 0 l-10 -6 v12z" fill="#141414"/><path d="M-40 0 l-8 -6 M-40 0 l-8 6" stroke="#ff5533" stroke-width="3"/>';
+  arrowsG.appendChild(g); flying={el:g,x:104,y:176,vy:-1.2};
+  $("pull").setAttribute("x2","70");
+}
+$("field").addEventListener("pointerdown",shoot);
+$("shoot").addEventListener("click",shoot);
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

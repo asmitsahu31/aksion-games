@@ -1,0 +1,38 @@
+Aman Express: lines voiced with Kokoro (free, open source), 32 of 73
+
+These clips can be replaced by ElevenLabs clips later: save the new clip under the same file name and it plays instead. No code change is needed.
+Voices: Mr. Moochh and Shadow Baba use Kokoro hm_psi, Mechanic Mintu and Captain Crusher use hm_omega, Cyber Maya uses hf_alpha (with a light echo). Speed and pitch tell them apart.
+
+file	character	kokoro_voice	speed	pitch
+in08.mp3	Shadow Baba	hm_psi	0.82	0.76
+c1s1.mp3	Mechanic Mintu	hm_omega	1.1	1.08
+c2b.mp3	Mechanic Mintu	hm_omega	1.012	1.08
+c3m1.mp3	Mechanic Mintu	hm_omega	1.1	1.08
+c3k1.mp3	Mechanic Mintu	hm_omega	1.1	1.08
+m1a.mp3	Mechanic Mintu	hm_omega	1.188	1.08
+m1s1.mp3	Mechanic Mintu	hm_omega	1.1	1.08
+m1f2.mp3	Mechanic Mintu	hm_omega	1.1	1.08
+k1s2.mp3	Captain Crusher	hm_omega	0.85	0.82
+k1f1.mp3	Mechanic Mintu	hm_omega	1.188	1.08
+k1f2.mp3	Captain Crusher	hm_omega	0.85	0.82
+k1f3.mp3	Captain Crusher	hm_omega	0.85	0.82
+v1b.mp3	Cyber Maya	hf_alpha	0.98	1.0
+v1s2.mp3	Cyber Maya	hf_alpha	0.98	1.0
+v1f2.mp3	Cyber Maya	hf_alpha	0.98	1.0
+v1f4.mp3	Cyber Maya	hf_alpha	0.98	1.0
+v2a.mp3	Mr. Moochh	hm_psi	0.95	0.92
+v2b.mp3	Shadow Baba	hm_psi	0.754	0.76
+v2c.mp3	Mr. Moochh	hm_psi	0.95	0.92
+v2d.mp3	Shadow Baba	hm_psi	0.82	0.76
+v2e.mp3	Mr. Moochh	hm_psi	0.95	0.92
+v2f1.mp3	Mr. Moochh	hm_psi	0.95	0.92
+eA1.mp3	Cyber Maya	hf_alpha	0.98	1.0
+eA2.mp3	Mr. Moochh	hm_psi	0.95	0.92
+eA3.mp3	Mechanic Mintu	hm_omega	1.1	1.08
+eB2.mp3	Mr. Moochh	hm_psi	0.95	0.92
+eB4.mp3	Captain Crusher	hm_omega	0.85	0.82
+eC2.mp3	Mr. Moochh	hm_psi	0.95	0.92
+eD2.mp3	Mr. Moochh	hm_psi	0.95	0.92
+eD3.mp3	Captain Crusher	hm_omega	0.85	0.82
+eX2.mp3	Shadow Baba	hm_psi	0.82	0.76
+slow1.mp3	Mr. Moochh	hm_psi	0.95	0.92

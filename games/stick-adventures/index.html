@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AKSION Stick Adventures</title>
+<meta name="claude:search" content="AKSION Stick Adventures is a choose-your-path stickman cartoon adventure game by AKSION GAMING, in four chapters: an escape, a heist, a chase and a final operation. Players pick from illustrated choices that pop up mid-scene; wrong picks play slapstick fail animations with a retry, right picks continue the story to several endings. Plain stickman art, voice-over with subtitles, achievements, collection, chapter select and saves. Similar to branching point-and-pick stickman escape and heist games.">
+<meta name="description" content="A choose-your-path stickman cartoon adventure by AKSION GAMING.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="grunge"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 1.55" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></svg>
+<div id="app">
+  <div id="stage">
+    <div id="box">
+      <canvas id="cv" aria-label="Game scene. Tap to skip a line."></canvas>
+      <div id="hud" hidden>
+        <button class="hb" id="muteB" aria-pressed="true" aria-label="Sound on or off (M)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+        <button class="hb skip" id="skipB" hidden aria-label="Skip line">Skip <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 5l9 7-9 7zM14 5l9 7-9 7z"/></svg></button>
+        <button class="hb" id="pauseB" aria-label="Pause (Esc)"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+      </div>
+      <div id="sub" hidden><b id="who"></b><span id="say"></span></div>
+      <div id="choice" class="ov" hidden>
+        <div id="q"><div id="tbar"><i id="tfill"></i></div><b id="qt"></b></div>
+        <div id="copts"></div>
+        <div id="strip"><button id="stripMenu">Menu</button><button id="stripFails">Fails</button><button id="stripAch">Achievements</button></div>
+      </div>
+      <div id="stamp" class="ov" hidden>
+        <div class="count" id="failN"></div>
+        <h2>FAIL</h2>
+        <p class="cap" id="failT"></p>
+        <p class="quip" id="failQ"></p>
+        <div class="new" id="failNew">New fail unlocked!</div>
+        <div class="row"><button class="retry" id="again" aria-label="Retry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M3 4v5h5"/></svg><span>Retry</span></button><button class="big alt" id="failColl">Fails</button></div>
+      </div>
+      <div id="card" class="ov" hidden><div class="kick" id="cardN"></div><h2 id="cardT"></h2><p id="cardS"></p></div>
+      <div id="panel" class="ov panel" hidden></div>
+      <div id="toast" hidden><small>Achievement unlocked</small><b id="toastT"></b><span id="toastD"></span></div>
+    </div>
+  </div>
+</div>
+<script src="js/engine.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ch1.js"></script>
+<script src="js/ch2.js"></script>
+<script src="js/ch3.js"></script>
+<script src="js/ch4.js"></script>
+<script>
+  window.claude?.hot?.ready?window.claude.hot.ready(()=>AK.boot()):AK.boot();
+</script>
+</body>
+</html>
