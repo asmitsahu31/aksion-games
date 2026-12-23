@@ -1,0 +1,12 @@
+{
+  "advertisement": {
+    "interstitial": {
+      "placementFallback": "match_end",
+      "placements": [
+        { "id": "auction_end" },
+        { "id": "match_end" },
+        { "id": "season_end" }
+      ]
+    }
+  }
+}

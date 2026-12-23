@@ -1,0 +1,15 @@
+Arrow Fury: Stickman Archer - by AKSION (AKSION AI STUDIO)
+
+Music: "Assault on Mist Castle" by Tanner Helland - https://github.com/tannerhelland/free-music
+Licensed under Creative Commons Attribution 4.0 (CC BY 4.0). Re-encoded to mono ogg.
+
+Sound effects: made from Kenney sound assets (kenney.nl), edited (pitch, mix, level):
+- Kenney Interface Sounds (CC0)
+- Kenney Starter Kit FPS / 3D Platformer / City Builder / Racing sounds
+  (c) Kenney, MIT License: Permission is hereby granted, free of charge, to any person obtaining
+  a copy of this software and associated documentation files, to deal in the Software without
+  restriction... The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY.
+
+Font: Rye by Nicole Fally - SIL Open Font License 1.1.
+Playgama Bridge SDK - Playgama.

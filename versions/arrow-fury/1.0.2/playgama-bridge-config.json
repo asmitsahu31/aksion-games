@@ -1,0 +1,25 @@
+{
+  "advertisement": {
+    "interstitial": {
+      "placements": [
+        {
+          "id": "boss"
+        }
+      ]
+    },
+    "rewarded": {
+      "placementFallback": "revive",
+      "placements": [
+        {
+          "id": "arrow_unlock"
+        },
+        {
+          "id": "bow_unlock"
+        },
+        {
+          "id": "revive"
+        }
+      ]
+    }
+  }
+}

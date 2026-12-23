@@ -1,0 +1,28 @@
+{
+  "advertisement": {
+    "interstitial": {
+      "placements": [
+        {
+          "id": "stage_clear"
+        },
+        {
+          "id": "game_over"
+        },
+        {
+          "id": "menu"
+        }
+      ]
+    },
+    "rewarded": {
+      "placementFallback": "revive",
+      "placements": [
+        {
+          "id": "arrow_unlock"
+        },
+        {
+          "id": "revive"
+        }
+      ]
+    }
+  }
+}

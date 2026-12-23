@@ -24,10 +24,23 @@ Free browser games by Asmit Kumar Sahu (AKSION GAMING). No download needed.
 | Wumpus World | [Play](https://asmitsahu31.github.io/aksion-games/games/wumpus-world/) |
 | IPL Auction Arena | [Play](https://asmitsahu31.github.io/ipl-auction-arena/) |
 
+## Older versions
+
+| Game | Version | Play |
+|---|---|---|
+| Arrow Fury | playgama-first-build | [Play](https://asmitsahu31.github.io/aksion-games/versions/arrow-fury/playgama-first-build/) |
+| Arrow Fury | 1.0.0 | [Play](https://asmitsahu31.github.io/aksion-games/versions/arrow-fury/1.0.0/) |
+| Arrow Fury | 1.0.2 | [Play](https://asmitsahu31.github.io/aksion-games/versions/arrow-fury/1.0.2/) |
+| Arrow Fury | 1.0.4 | [Play](https://asmitsahu31.github.io/aksion-games/versions/arrow-fury/1.0.4/) |
+| Arrow Fury | crazygames-1.0.0 | [Play](https://asmitsahu31.github.io/aksion-games/versions/arrow-fury/crazygames-1.0.0/) |
+| IPL Auction Arena | first-build | [Play](https://asmitsahu31.github.io/aksion-games/versions/ipl-auction-arena/first-build/) |
+| IPL Auction Arena | playgama | [Play](https://asmitsahu31.github.io/aksion-games/versions/ipl-auction-arena/playgama/) |
+
 ## Folders
 
 - `index.html`: the portfolio site
 - `games/<name>/`: one folder per game, each starting from its own `index.html`
+- `versions/<name>/`: older builds, kept for reference
 
 ## Run it locally
 
