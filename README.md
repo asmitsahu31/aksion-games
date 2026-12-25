@@ -53,4 +53,4 @@ Then open http://localhost:8000
 
 ## Credits
 
-Voices in Aman Express were made with ElevenLabs and Kokoro. Voices in Stickman Showdown were made with ElevenLabs.
+Voices in Tin Tantrum were made with Kokoro. Voices in Aman Express were made with ElevenLabs and Kokoro. Voices in Stickman Showdown were made with ElevenLabs.
