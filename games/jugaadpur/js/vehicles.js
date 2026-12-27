@@ -1,0 +1,83 @@
+// Vehicles: models, drawing (one draw call per kind), and how they drive.
+import * as THREE from '../lib/three.module.min.js';
+import {G,settings,b64,clamp,lerp,sat,damp,wrap,smooth,TAU,R} from './core.js';
+import {scene,loadImg,U,q} from './render.js';
+import * as City from './city.js';
+import {blob} from './people.js';
+// top speed m/s, pull, grip, steering, weight, health, half width, circle radius, driver shown (pose + seat)
+export const SPEC={
+  auto:{n:'Auto Rickshaw',max:17,acc:5.2,grip:6.5,st:.62,wb:1.85,m:.6,hp:90,hw:.62,len:2.6,pose:'auto',seat:[0,.74,.20],eng:'auto',price:40},
+  hatch:{n:'Chhotu Hatchback',max:33,acc:8.5,grip:8,st:.55,wb:2.38,m:1,hp:120,hw:.80,len:3.8,eng:'car',price:120},
+  sedan:{n:'Maharani Sedan',max:32,acc:7.4,grip:7,st:.52,wb:2.57,m:1.2,hp:150,hw:.86,len:4.3,eng:'car',price:140},
+  taxi:{n:'Kaali Peeli Taxi',max:32,acc:7.8,grip:7.2,st:.54,wb:2.57,m:1.2,hp:150,hw:.86,len:4.3,eng:'car',price:140},
+  suv:{n:'Dabdaba SUV',max:37,acc:9.2,grip:7.4,st:.50,wb:2.72,m:1.7,hp:210,hw:.90,len:4.5,eng:'big',price:260},
+  police:{n:'Police Gaadi',max:38,acc:10.5,grip:8.4,st:.54,wb:2.72,m:1.7,hp:210,hw:.90,len:4.5,eng:'big',price:0},
+  sports:{n:'Raftaar GT',max:52,acc:15.5,grip:10.5,st:.50,wb:2.66,m:1.2,hp:140,hw:.95,len:4.5,eng:'sport',price:600},
+  truck:{n:'Horn OK Truck',max:24,acc:4.8,grip:6,st:.46,wb:4.5,m:4.5,hp:420,hw:1.18,len:7.4,eng:'truck',price:320},
+  djtruck:{n:'DJ Dholak Truck',max:23,acc:5,grip:6,st:.48,wb:4.6,m:4.2,hp:420,hw:1.18,len:7.4,eng:'truck',price:0},
+  bus:{n:'420 Number Bus',max:25,acc:4.6,grip:6,st:.50,wb:5.8,m:5.5,hp:480,hw:1.25,len:10,eng:'truck',price:0},
+  tempo:{n:'Papa Ki Pari Tempo',max:23,acc:5.8,grip:6.6,st:.56,wb:2.6,m:1.2,hp:130,hw:.76,len:4,eng:'auto',price:110},
+  ambulance:{n:'Ambulance',max:36,acc:9,grip:7.4,st:.52,wb:3,m:1.8,hp:190,hw:.95,len:4.8,eng:'big',price:0},
+  bike:{n:'Gadgadahat 350',max:41,acc:11.5,grip:8.6,st:.60,wb:1.3,m:.3,hp:80,hw:.34,len:2,pose:'bike',seat:[0,.92,-.26],bike:1,eng:'bike',price:180},
+  scooter:{n:'Chetna Scooter',max:23,acc:7,grip:8,st:.66,wb:1.18,m:.25,hp:70,hw:.30,len:1.8,pose:'scooter',seat:[0,.88,-.26],bike:1,eng:'auto',price:70},
+  jcb:{n:'Bulldozer Baba',max:14.5,acc:5,grip:7,st:.60,wb:2.5,m:7,hp:900,hw:1.12,len:6.8,eng:'truck',price:0},
+  boat:{n:'Machhli Motor Boat',max:24,acc:7.5,grip:1.6,st:.5,wb:3.4,m:1.4,hp:200,hw:.95,len:5,pose:'car',seat:[0,1.10,-.35],boat:1,eng:'big',price:0},
+  loco:{n:'Engine',max:0,acc:0,grip:9,st:0,wb:9,m:90,hp:9999,hw:1.4,len:14,rail:1},wagon:{n:'Wagon',max:0,acc:0,grip:9,st:0,wb:9,m:90,hp:9999,hw:1.4,len:11,rail:1}};
+for(const k in SPEC){const s=SPEC[k];s.r=s.hw*1.02;const n=Math.max(2,Math.round(s.len/(s.hw*1.7)));s.cs=[];for(let i=0;i<n;i++)s.cs.push(lerp(-s.len/2+s.r*.98,s.len/2-s.r*.98,i/(n-1)))}
+export const PAINT=[0xe8e6e0,0xd9d9da,0x9aa0a6,0x3a3d42,0xa81c1c,0x1f3f73,0x5a1a1a,0xc9b68c,0x2f5d46,0xe08a1e,0x7ba7c7];
+const kinds={},MAX={hatch:44,sedan:34,taxi:26,suv:30,auto:40,bike:40,scooter:30,police:14,bus:8,truck:12,tempo:20,ambulance:6,sports:10,djtruck:3,jcb:3,boat:8,loco:2,wagon:8};
+export const cars=[];
+export async function loadVehicles(progress){let k=0;const names=Object.keys(SPEC);await Promise.all(names.map(async n=>{const[d,img]=await Promise.all([fetch('assets/veh/'+n+'.json').then(r=>r.json()),loadImg('assets/veh/'+n+'.webp')]);const g=new THREE.InstancedBufferGeometry(),P=new Int16Array(b64(d.p).buffer),p=new Float32Array(P.length);for(let i=0;i<P.length;i++)p[i]=P[i]/32767*d.s;g.setAttribute('position',new THREE.BufferAttribute(p,3));const N0=new Int8Array(b64(d.n).buffer),N=new Int8Array(d.nv*4);for(let i=0;i<d.nv;i++){N[i*4]=N0[i*3];N[i*4+1]=N0[i*3+1];N[i*4+2]=N0[i*3+2]}g.setAttribute('normal',new THREE.BufferAttribute(N,4,true));g.setAttribute('uv',new THREE.BufferAttribute(new Uint16Array(b64(d.u).buffer),2,true));
+    const M=b64(d.m),W=new Float32Array(d.nv*4);for(let i=0;i<d.nv;i++){const w=M[i*4+3]&15;if(w){const q=d.wheels[w-1];W[i*4]=q[1];W[i*4+1]=q[2];W[i*4+2]=q[0];W[i*4+3]=q[4]?2:1}M[i*4+3]=M[i*4+3]>>4}g.setAttribute('aM',new THREE.BufferAttribute(M,4));g.setAttribute('aW',new THREE.BufferAttribute(W,4));const I=b64(d.i);g.setIndex(new THREE.BufferAttribute(new Uint16Array(I.buffer),1));
+    const cap=MAX[n]||8,t=new THREE.Texture(img);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;t.needsUpdate=true;const mat=new THREE.MeshStandardMaterial({map:t});const im=new THREE.InstancedMesh(g,mat,cap);im.frustumCulled=false;im.castShadow=im.receiveShadow=true;const col=new THREE.InstancedBufferAttribute(new Float32Array(cap*3),3),st=new THREE.InstancedBufferAttribute(new Float32Array(cap*4),4);col.setUsage(THREE.DynamicDrawUsage);st.setUsage(THREE.DynamicDrawUsage);im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);g.setAttribute('iC',col);g.setAttribute('iS',st);
+    const VS='attribute vec4 aM,aW,iS;attribute vec3 iC;varying vec4 vM;varying vec3 vP;varying vec4 vS;\n',BV='#include <begin_vertex>\nif(aW.w>.5){vec3 o=vec3(aW.z,aW.x,aW.y);transformed-=o;float a=iS.x;transformed.yz=mat2(cos(a),sin(a),-sin(a),cos(a))*transformed.yz;if(aW.w>1.5){float s=iS.y;transformed.xz=mat2(cos(s),-sin(s),sin(s),cos(s))*transformed.xz;}transformed+=o;}\n';
+    mat.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader=VS+s.vertexShader.replace('#include <begin_vertex>',BV+'vM=vec4(aM.xyz/255.,aM.w);vP=iC;vS=iS;').replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nif(aW.w>.5){float a=iS.x;objectNormal.yz=mat2(cos(a),sin(a),-sin(a),cos(a))*objectNormal.yz;if(aW.w>1.5){float s=iS.y;objectNormal.xz=mat2(cos(s),-sin(s),sin(s),cos(s))*objectNormal.xz;}}');
+      s.fragmentShader='varying vec4 vM;varying vec3 vP;varying vec4 vS;uniform float uNight,uTime,uWet;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb*=mix(vec3(1.),vP,vM.z);float em=floor(vM.w+.5);if(em>6.5)diffuseColor.rgb=vec3(.012);float dm=vS.w;diffuseColor.rgb*=1.-.75*dm*step(em,.5);')
+       .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(vM.x+.5*vS.w-.12*uWet,.05,1.);').replace('#include <metalnessmap_fragment>','float metalnessFactor=vM.y;')
+       .replace('#include <emissivemap_fragment>',`{float fl=floor(vS.z+.5);float br=mod(fl,2.),si=mod(floor(fl/2.),2.),hl=mod(floor(fl/4.),2.),bl=mod(floor(fl/8.),2.);vec3 e=vec3(0.);if(em==1.)e=vec3(1.,.93,.78)*(hl*2.6);else if(em==2.)e=vec3(1.,.06,.03)*(hl*.5+br*2.2);else if(em==3.)e=vec3(1.,.45,.05)*bl*step(.5,fract(uTime*1.5))*2.;else if(em==4.)e=vec3(1.,.05,.05)*si*step(.5,fract(uTime*2.6))*5.;else if(em==5.)e=vec3(.08,.2,1.)*si*step(fract(uTime*2.6),.5)*5.;else if(em==6.)e=.5+.5*cos(uTime*3.+vec3(0.,2.1,4.2));totalEmissiveRadiance+=e*(1.-vS.w);}`)};mat.customProgramCacheKey=()=>'veh';
+    const dm=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});dm.onBeforeCompile=s=>{s.vertexShader='attribute vec4 aW,iS;\n'+s.vertexShader.replace('#include <begin_vertex>',BV)};im.customDepthMaterial=dm;scene.add(im);kinds[n]={im,col,st,cap,d};progress&&progress(++k/names.length)}));
+  makeBeams()}
+export const dims=n=>kinds[n].d;
+// headlight glow on the road, one sheet for all vehicles
+let beams,beamN=0;const m4=new THREE.Matrix4(),qt=new THREE.Quaternion(),eu=new THREE.Euler(),v1=new THREE.Vector3(),v2=new THREE.Vector3(1,1,1),col=new THREE.Color();
+function makeBeams(){const c=document.createElement('canvas');c.width=64;c.height=128;const x=c.getContext('2d');for(let y=0;y<128;y++){const t=1-y/128,w=8+t*24,a=Math.pow(1-t,1.5)*.85*Math.min(1,t*12);const g=x.createLinearGradient(32-w,0,32+w,0);g.addColorStop(0,'rgba(255,240,205,0)');g.addColorStop(.5,`rgba(255,240,205,${a})`);g.addColorStop(1,'rgba(255,240,205,0)');x.fillStyle=g;x.fillRect(0,y,64,1)}const t=new THREE.CanvasTexture(c);beams=new THREE.InstancedMesh(new THREE.PlaneGeometry(6,13).rotateX(-Math.PI/2).rotateY(Math.PI).translate(0,.07,6.6),new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:.42,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),40);beams.frustumCulled=false;beams.renderOrder=2;scene.add(beams)}
+let uid=1;
+export class Car{constructor(type,x,z,yaw=0,o={}){const s=SPEC[type];this.id=uid++;this.type=type;this.s=s;this.x=x;this.z=z;this.yaw=yaw;this.y=s.boat?City.SEA+.12:City.groundAt(x,z,o.y??2);this.vx=0;this.vz=0;this.vy=0;this.w=0;this.steer=0;this.spin=0;this.pitch=0;this.roll=0;this.pp=0;this.pr=0;this.hp=s.hp;this.dead=false;this.air=false;this.thr=0;this.brk=0;this.hb=false;this.inS=0;this.color=o.color??(type==='taxi'?0x141416:type==='police'?0xf2f2f2:type==='ambulance'?0xf6f6f4:R.pick(PAINT));this.siren=false;this.lights=null;this.driver=null;this.riders=null;this.parked=!!o.parked;this.sleep=!!o.parked;this.name=s.n;this.boost=0;this.t=0;this.visible=true;this.hitCd=0;this.own=o.own;this.keep=o.keep;this.skid=0;this.smoke=0;cars.push(this)}
+  get speed(){return Math.hypot(this.vx,this.vz)}get fwd(){return this.vx*Math.sin(this.yaw)+this.vz*Math.cos(this.yaw)}
+  remove(){const i=cars.indexOf(this);if(i>=0)cars.splice(i,1);this.gone=true}
+  damage(d,by){if(this.dead||this.god)return;this.hp-=d;if(by)this.lastBy=by;if(this.hp<=0){this.hp=0;this.dead=true;this.siren=false;G.onWreck&&G.onWreck(this)}}
+  step(dt){const s=this.s;if(this.sleep){if(this.speed<.02){return}this.sleep=false}
+    const sn=Math.sin(this.yaw),cs=Math.cos(this.yaw);let f=this.vx*sn+this.vz*cs,l=this.vx*cs-this.vz*sn;const af=Math.abs(f);
+    const max=s.max*(this.up||1)*(this.boost>0?1.5:1),acc=s.acc*(this.up||1)*(this.boost>0?2.2:1);if(this.boost>0)this.boost-=dt;let thr=this.dead?0:this.thr,brk=this.brk;
+    if(!this.air){if(thr>0){if(f<-.5)f+=acc*1.8*dt;else f+=acc*thr*(1-Math.pow(sat(f/max),1.6))*dt*(f<4?1.15:1)}else if(thr<0){if(f>.6)f-=(s.m>3?9:15)*dt*-thr;else f+=acc*.62*thr*(1-sat(-f/(max*.34)))*dt}
+      if(brk>0){const b=17*brk*dt;f=Math.abs(f)<b?0:f-Math.sign(f)*b}const drag=(thr===0?1.5:.12)+af*af*.0009;const dd=drag*dt;f=Math.abs(f)<dd?(thr===0?0:f):f-Math.sign(f)*dd}
+    const mx=s.st/(1+af*(s.bike?.042:.034));this.steer=damp(this.steer,this.inS*mx,s.m>3?5:9,dt);
+    const slip=this.hb&&af>5;const wet=1-.25*G.wet;let grip=s.grip*wet*(slip?.22:1);if(this.air)grip=0;
+    const turn=this.air?0:(s.boat&&thr?(f<-.5?-1:1)*Math.max(af,4.5*Math.abs(thr)):f)/s.wb*Math.tan(this.steer)*(slip?1.45:1);const lim=(s.grip*2.1*wet+4)/Math.max(3,af);this.w=damp(this.w,clamp(turn,-lim,lim)*(slip?1.35:1),slip?6:12,dt);if(!this.air)this.yaw+=this.w*dt;
+    // sideways friction makes it slide when pushed
+    const l0=l;l*=Math.exp(-grip*dt);if(s.boat)l*=Math.exp(-.4*dt);this.skid=this.air?0:sat((Math.abs(l0)-2.2)/5)*(af>4?1:0)+(this.brk>.6&&af>9?.6:0);if(slip&&af>7)f-=2.2*dt;
+    const s2=Math.sin(this.yaw),c2=Math.cos(this.yaw);if(!this.air){this.vx=f*sn+l*cs;this.vz=f*cs-l*sn;// carry most of the speed round the corner
+      const k=1-Math.exp(-grip*dt*1.0),ff=this.vx*s2+this.vz*c2,ll=this.vx*c2-this.vz*s2;this.vx=ff*s2+ll*c2*(1-k*.6);this.vz=ff*c2-ll*s2*(1-k*.6)}
+    this.x+=this.vx*dt;this.z+=this.vz*dt;const fs=f;this.spin=(this.spin+fs*dt/(s.boat?1:.33))%TAU;
+    // walls
+    if(s.boat){this.keepAfloat()}else if(!s.rail)for(const o of s.cs){const p={x:this.x+s2*o,z:this.z+c2*o},ox=p.x,oz=p.z;const h=City.pushOut(p,s.r,this.y+.25,1.5,.35);if(h){this.x+=p.x-ox;this.z+=p.z-oz;const vn=this.vx*h.nx+this.vz*h.nz;if(vn<0){const im=-vn;if(h.s.stall&&im>4&&this.s.m>.5){City.unsolid(h.s);G.onSmash&&G.onSmash(h.s,this);this.vx*=.9;this.vz*=.9;continue}this.vx-=h.nx*vn*1.25;this.vz-=h.nz*vn*1.25;const tx=-h.nz,tz=h.nx,vt=this.vx*tx+this.vz*tz;this.vx-=tx*vt*.06;this.vz-=tz*vt*.06;const lev=o*(h.nx*c2-h.nz*s2);this.w+=clamp(lev*im*.05,-1.4,1.4);this.yaw+=clamp(lev*im*.006,-.05,.05);if(im>3&&this.hitCd<=0){this.hitCd=.25;this.damage(im*im*.07*(this.armor??1),'wall');G.onCrash&&G.onCrash(this,im,p.x,p.z)}}}}
+    this.hitCd-=dt;if(s.rail){this.y=.32;return}this.x=clamp(this.x,-436,436);this.z=clamp(this.z,-432,s.boat?620:400);
+    // ground, slopes and jumps
+    if(s.boat){this.t+=dt;const b=Math.sin(this.t*1.6+this.x*.2)*.06;this.y=City.SEA+.10+b;this.pp=damp(this.pp,-sat(f/20)*.13+Math.sin(this.t*1.2)*.02,3,dt);this.pr=damp(this.pr,-this.w*.25+Math.sin(this.t*1.45)*.03,3,dt);return}
+    if(s.rail){this.y=.32;return}
+    const h=s.wb*.5,ga=City.groundAt(this.x+s2*h,this.z+c2*h,this.y,.75),gb=City.groundAt(this.x-s2*h,this.z-c2*h,this.y,.75),g=(ga+gb)/2,sl=Math.atan2(ga-gb,s.wb);
+    if(this.air){this.vy-=17*dt;this.y+=this.vy*dt;this.airT=(this.airT||0)+dt;if(this.y<=g){this.y=g;const im=-this.vy;this.air=false;G.onLand&&G.onLand(this,this.airT,im);if(im>9)this.damage((im-9)*3,'fall');this.vy=0;this.pop=-clamp(im*.02,0,.18);this.airT=0}else{this.pp=damp(this.pp,-Math.atan2(this.vy,Math.max(6,af))*.6,2,dt)}}
+    else{const rise=(this.lastG!=null)?(g-this.lastG)/dt:0;if(g<this.y-.22&&(this.climb||0)>-1){this.air=true;this.vy=Math.max(0,Math.min(this.climb||0,11));this.airT=0}else{this.y=damp(this.y,g,26,dt);this.climb=damp(this.climb||0,clamp(rise,-14,14),18,dt)}this.pp=damp(this.pp,-sl,14,dt)}
+    this.lastG=g;this.pop=damp(this.pop||0,0,7,dt);
+    const la=clamp(f*this.w,-14,14),lo=clamp((f-(this.lf||0))/Math.max(dt,.001),-16,16);this.lf=f;this.loS=damp(this.loS||0,lo,8,dt);if(s.bike){this.pr=damp(this.pr,clamp(-Math.atan2(f*this.w,10)*.92,-.85,.85)+(this.speed<.4&&!this.driver?.16:0),8,dt)}else{const soft=s.m>3?.007:s.hw<.7?.0105:.0058;this.pr=damp(this.pr,la*soft,7,dt)}this.lp=damp(this.lp||0,s.bike?-this.loS*.004:-this.loS*.0052,8,dt)}
+  keepAfloat(){for(const dz of[0]){const h=City.baseH(this.x,this.z);if(h>City.SEA-.7||City.groundAt(this.x,this.z,1)>City.SEA+.3){const c=this.lastSea;if(c){this.x=c[0];this.z=c[1];this.vx*=-.35;this.vz*=-.35;this.damage(4,'shore')}}else this.lastSea=[this.x,this.z]}}
+}
+// bumping into each other
+export function collide(dt,onHit){const n=cars.length;for(let i=0;i<n;i++){const a=cars[i];if(!a||a.gone)continue;for(let j=i+1;j<n;j++){const b=cars[j];if(!b||b.gone)continue;if(a.sleep&&b.sleep||a.s.rail&&b.s.rail)continue;const dx=b.x-a.x,dz=b.z-a.z,R0=(a.s.len+b.s.len)/2+.3;if(dx*dx+dz*dz>R0*R0||Math.abs(a.y-b.y)>2.2)continue;const as=Math.sin(a.yaw),ac=Math.cos(a.yaw),bs=Math.sin(b.yaw),bc=Math.cos(b.yaw);
+    for(const u of a.s.cs)for(const v of b.s.cs){let ex=(b.x+bs*v)-(a.x+as*u),ez=(b.z+bc*v)-(a.z+ac*u);const rr=a.s.r+b.s.r,d2=ex*ex+ez*ez;if(d2>=rr*rr)continue;const d=Math.sqrt(d2)||.01;ex/=d;ez/=d;const pen=rr-d,ma=a.s.rail?1e5:a.s.m,mb=b.s.rail?1e5:b.s.m,t=ma+mb;a.x-=ex*pen*mb/t;a.z-=ez*pen*mb/t;b.x+=ex*pen*ma/t;b.z+=ez*pen*ma/t;const rv=(b.vx-a.vx)*ex+(b.vz-a.vz)*ez;if(rv<0){const J=-1.3*rv/(1/ma+1/mb);a.vx-=ex*J/ma;a.vz-=ez*J/ma;b.vx+=ex*J/mb;b.vz+=ez*J/mb;a.sleep=b.sleep=false;const im=-rv;a.w+=clamp((u*(ex*ac-ez*as))*-im*.05*mb/t,-1.6,1.6);b.w+=clamp((v*(ex*bc-ez*bs))*im*.05*ma/t,-1.6,1.6);if(im>2.5){if(a.hitCd<=0||b.hitCd<=0){a.damage(im*im*.065*mb/t*(a.armor??1),b);b.damage(im*im*.065*ma/t*(b.armor??1),a);a.hitCd=b.hitCd=.22;onHit&&onHit(a,b,im,a.x+as*u+ex*a.s.r,a.z+ac*u+ez*a.s.r)}}}}}}}
+export function drawCars(cx,cz,view){const cnt={};beamN=0;const nt=G.night>.25||G.rain>.5;for(const n in kinds)cnt[n]=0;
+  for(const c of cars){const dx=c.x-cx,dz=c.z-cz,d2=dx*dx+dz*dz;if(!c.visible||d2>view*view)continue;const k=kinds[c.type],i=cnt[c.type];if(i>=k.cap)continue;cnt[c.type]++;eu.set(c.pp+(c.lp||0)+(c.pitch||0),c.yaw,c.pr+(c.roll||0),'YXZ');qt.setFromEuler(eu);v1.set(c.x,c.y+(c.pop||0),c.z);if(c.s.bike)v1.y+=Math.abs(Math.sin(c.pr))*.02;m4.compose(v1,qt,v2);k.im.setMatrixAt(i,m4);col.setHex(c.color);k.col.setXYZ(i,col.r,col.g,col.b);const on=c.lights??(nt&&(!c.parked||c.driver)&&!c.dead);const br=(c.brk>.1||c.thr<0&&c.fwd>.5)&&!c.dead?1:0;k.st.setXYZW(i,c.spin,c.steer*1.0,br+(c.siren?2:0)+(on?4:0)+(c.blink?8:0),c.dead?.85:c.hp<c.s.hp*.3?.25:0);
+    if(!c.s.boat&&!c.s.rail)blob(c.x,c.air?c.lastG||0:c.y,c.z,c.s.hw*2.9,c.s.len*1.22,c.yaw);if(on&&nt&&beamN<40&&d2<9000&&!c.air){v1.set(c.x+Math.sin(c.yaw)*c.s.len*.45,c.y,c.z+Math.cos(c.yaw)*c.s.len*.45);m4.compose(v1,qt,v2);beams.setMatrixAt(beamN++,m4)}}
+  for(const n in kinds){const k=kinds[n];k.im.count=cnt[n];k.im.visible=cnt[n]>0;if(cnt[n]){k.im.instanceMatrix.needsUpdate=true;k.col.needsUpdate=true;k.st.needsUpdate=true}}beams.count=beamN;beams.visible=beamN>0;beams.instanceMatrix.needsUpdate=true;beams.material.opacity=.36*Math.max(G.night,(G.rain||0)*.4)}
+// world position of a point fixed to a car
+export function carPoint(c,lx,ly,lz,o){eu.set(c.pp+(c.lp||0),c.yaw,c.pr,'YXZ');qt.setFromEuler(eu);o.set(lx,ly,lz).applyQuaternion(qt);o.x+=c.x;o.y+=c.y;o.z+=c.z;return o}

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<title>Jugaadpur</title>
+<meta name="claude:search" content="Jugaadpur, a 3D open world crime comedy game set in an Indian city, with story missions, side missions, driving, traffic and police">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#170a1c">
+<style>
+@font-face{font-family:"Khand";font-weight:500;src:url(fonts/khand-latin-500-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Khand";font-weight:700;src:url(fonts/khand-latin-700-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Baloo 2";font-weight:500;src:url(fonts/baloo-2-latin-500-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Baloo 2";font-weight:700;src:url(fonts/baloo-2-latin-700-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Yatra One";font-weight:400;src:url(fonts/yatra-one-latin-400-normal.woff2) format("woff2");font-display:swap}
+html,body{margin:0;height:100%;overflow:hidden;background:#170a1c;color:#fff4dc;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font-family:"Baloo 2",sans-serif}
+#wrap{position:fixed;left:0;top:0;width:100vw;height:100vh;transform-origin:0 0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#safe{position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(120% 90% at 50% 110%,#7a1c4e 0,#3a1238 45%,#170a1c 100%);transition:opacity .6s;z-index:5;text-align:center;padding:20px;box-sizing:border-box}
+#load h1{margin:0;font:400 clamp(38px,11vw,84px)/1 "Yatra One",serif;color:#ffb81c;text-shadow:0 3px 0 #8a1048,0 6px 0 #5a0a34}
+#load p{margin:0;font-size:17px;max-width:32em}
+#bar{width:min(320px,74vw);height:12px;border-radius:8px;background:rgba(255,244,220,.15);overflow:hidden}
+#lb{height:100%;width:2%;border-radius:8px;background:linear-gradient(90deg,#ff3d7f,#ffb81c);transition:width .25s}
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="gl"></canvas><canvas id="hud" tabindex="0" aria-label="Jugaadpur game"></canvas></div>
+<div id="safe"></div>
+<div id="load"><h1>Jugaadpur</h1><div id="bar"><div id="lb"></div></div><p id="lt">Sheher jaag raha hai...</p></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
