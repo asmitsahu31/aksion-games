@@ -16,6 +16,7 @@ const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}ca
 export const store={load:()=>read(KEY),save:s=>write(KEY,s),wipe:()=>{try{localStorage.removeItem(KEY)}catch(e){}}};
 const touch=typeof navigator!=='undefined'&&(navigator.maxTouchPoints>0||/Android|iPhone|iPad/i.test(navigator.userAgent||''));
 export const settings=Object.assign({quality:touch?'medium':'high',sound:.8,music:.5,sens:1,invertY:false,rotate:false,subs:true,aimAssist:true,leftHanded:false,voice:'mumble',autoQ:true},read(SKEY)||{});
+if(settings.rotate){settings.screen??='land';settings.rotate=false}if(settings.voice==='mumble'&&!settings.v2)settings.voice='real';settings.v2=1;settings.voice??='real';
 export const saveSettings=()=>write(SKEY,settings);
 export const isTouch=touch;
 // Shared mutable game state; filled in by the other modules at start.

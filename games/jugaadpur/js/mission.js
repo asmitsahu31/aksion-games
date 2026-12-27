@@ -1,4 +1,5 @@
 // The mission engine: steps written as plain async stories, talk, short films, checkpoints, retries and clean-up.
+import {play,dur,hushVoice,prefetch} from './voice.js';
 import * as THREE from '../lib/three.module.min.js';
 import {G,settings,clamp,lerp,sat,damp,wrap,dist2,fmt,mmss,TAU,R} from './core.js';
 import {cars,Car,SPEC} from './vehicles.js';
@@ -53,11 +54,11 @@ export class Ctx{
   // leaves something to drive at the kerb when there is nothing close by
   transport(type='auto',r=26){const p=this.p;if(p.car&&!p.car.s.boat)return p.car;const n=p.nearCar(r);if(n&&!n.ai&&n.type!=='police')return n;let b=null,bd=1e9;for(const v of City.VX){for(const s of[-1,1]){const x=v+s*5,z=clamp(p.z,-262,232);const d=Math.hypot(x-p.x,z-p.z);if(d<bd&&!cars.some(c=>Math.hypot(c.x-x,c.z-z)<4.5)){bd=d;b=[x,z,s<0?0:Math.PI]}}}for(const v of City.HZ){if(v===-70&&p.x>-200&&p.x<210)continue;for(const s of[-1,1]){const z=v+s*5,x=clamp(p.x,-322,322);const d=Math.hypot(x-p.x,z-p.z);if(d<bd&&!cars.some(c=>Math.hypot(c.x-x,c.z-z)<4.5)){bd=d;b=[x,z,s<0?-Math.PI/2:Math.PI/2]}}}return this.car(type,b[0],b[1],b[2])}
   // ---- talk
-  async say(who,text,o={}){const n=who==='aman'?this.p:this.actors[who];const t=o.t||lineTime(text);G.sub={who:o.voice||who,text,t:t+.25,name:o.name};G.talking=true;const pp=n&&(n.p||n);if(pp)pp.talk=t*.9;speak(o.voice||who,text,t);let k=t;this.nextLine=false;await this.until(dt=>(k-=dt)<=0||this.nextLine);if(this.nextLine)hush();G.sub=null;G.talking=false;if(pp)pp.talk=0;await this.wait(o.gap??.12)}
+  async say(who,text,o={}){const n=who==='aman'?this.p:this.actors[who];const vd=dur(o.voice||who,text),t=vd?Math.max(vd+.12,o.t||0):o.t||lineTime(text);G.sub={who:o.voice||who,text,t:t+.25,name:o.name};G.talking=true;const pp=n&&(n.p||n);const vo=speak(o.voice||who,text,t,play);if(pp){pp.talk=t*.9;pp.vo=vo&&vo.level?vo:null}let k=t;this.nextLine=false;await this.until(dt=>(k-=dt)<=0||this.nextLine);if(this.nextLine){hush();hushVoice()}G.sub=null;G.talking=false;if(pp)pp.talk=0;await this.wait(o.gap??.12)}
   async talk(L){for(const l of L)await this.say(l[0],l[1],l[2])}
   // talk that does not hold up the play
   chat(L){this.chatId=(this.chatId||0)+1;const id=this.chatId;(async()=>{for(const l of L){if(this.chatId!==id||this.dead||this.run!==M.seq)return;await this.say(l[0],l[1],l[2])}})();}
-  hushChat(){this.chatId=(this.chatId||0)+1}
+  hushChat(){this.chatId=(this.chatId||0)+1;hushVoice()}
   async phone(L,who){sfx('phone');await this.wait(1.1);const p=this.p,h=!p.car;if(h){p.p.play('phone')}this.chat(L);const id=this.chatId;this.until(()=>this.chatId!==id||!G.sub&&!G.talking&&G.time-(this._ph=G.sub?G.time:(this._ph||G.time))>.6).then(()=>{if(h&&p.p.act==='phone')p.p.play(null)})}
   // ---- short films
   async scene(fn,o={}){const p=this.p;this.hushChat();if(p.car&&!o.car){p.car.brk=1}const run=this.run;resetTouch();G.mode='scene';G.sceneT=0;G.canSkip=o.skip!==false;p.freeze=true;p.p.aim=0;p.p.guard=0;p.p.crouch=0;const was=G.noCops;G.noCops=true;let fin=false;const sc=new Film(this);G.sceneTap=()=>{this.nextLine=true};const skip=new Promise(r=>{G.skipScene=()=>{sc.skipped=true;r('skip')}});

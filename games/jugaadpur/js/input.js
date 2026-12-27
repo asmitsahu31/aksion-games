@@ -3,7 +3,7 @@ import {G,settings,clamp} from './core.js';
 export const I={mx:0,my:0,lx:0,ly:0,down:{},hit:{},pointers:new Map(),ptr:{x:0,y:0,click:false,down:false,seen:0},kind:'key',lock:false,wheel:0};
 const KEY={KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'down',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',Space:'jump',ShiftLeft:'run',ShiftRight:'run',KeyF:'enter',KeyE:'act',KeyQ:'swap',KeyR:'reload',KeyC:'crouch',ControlLeft:'crouch',KeyH:'horn',KeyM:'map',Escape:'pause',KeyP:'pause',KeyT:'radio',KeyV:'cam',KeyG:'bomb',Enter:'ok',Digit1:'w0',Digit2:'w1',Digit3:'w2',Digit4:'w3',Digit5:'w4',KeyX:'look',Backspace:'back',KeyL:'mission'};
 export const press=k=>{if(!I.down[k])I.hit[k]=true;I.down[k]=true};export const release=k=>{I.down[k]=false};
-export function init(el,ui){const pos=e=>{const r=el.getBoundingClientRect();let x=e.clientX-r.left,y=e.clientY-r.top;if(G.rot){const X=y,Y=r.width-x;return[X,Y]}return[x,y]};
+export function init(el,ui){const pos=e=>{const r=el.getBoundingClientRect();let x=e.clientX-r.left,y=e.clientY-r.top;if(G.rot===1)return[y,r.width-x];if(G.rot===-1)return[r.height-y,x];return[x,y]};
   window.addEventListener('keydown',e=>{const k=KEY[e.code];if(k){if(!e.repeat)press(k);I.kind='key';e.preventDefault()}G.anyInput&&G.anyInput()});window.addEventListener('keyup',e=>{const k=KEY[e.code];if(k)release(k)});window.addEventListener('blur',()=>{I.down={}});
   el.addEventListener('contextmenu',e=>e.preventDefault());el.addEventListener('wheel',e=>{I.wheel+=Math.sign(e.deltaY);e.preventDefault()},{passive:false});
   document.addEventListener('pointerlockchange',()=>{const was=I.lock;I.lock=document.pointerLockElement===el;if(was&&!I.lock&&G.mode==='play'&&!G.noLockPause)G.wantPause=true});

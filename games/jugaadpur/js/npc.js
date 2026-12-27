@@ -7,33 +7,33 @@ import {scene,camera} from './render.js';
 import * as City from './city.js';
 import * as FX from './fx.js';
 import {sfx} from './audio.js';
+import {npcFight,npcMelee} from './fight.js';
+import {bark} from './voice.js';
+import {BUMP,SCARE,HITL,CALM,PAIN} from './barks.js';
 export const WEAPONS={fist:{n:'Haath Pair',i:'fist',melee:1,dmg:17,rate:.40,range:1.5},bat:{n:'Cricket Bat',i:'bat',melee:1,dmg:36,rate:.60,range:2.0,hold:'bat'},pistol:{n:'Desi Pistol',i:'pistol',dmg:26,rate:.30,range:70,spread:.018,clip:10,rel:1.2,hold:'pistol',snd:'pistol'},smg:{n:'Dhadadhad Gun',i:'smg',dmg:16,rate:.095,range:75,spread:.034,clip:30,rel:1.7,two:1,auto:1,hold:'smg',snd:'smg'},bomb:{n:'Sutli Bomb',i:'bomb',thrown:1,dmg:95,rate:.9,range:22,hold:'bomb'}};
 export const WLIST=['fist','bat','pistol','smg','bomb'];
 const hg={};export function heldMesh(k){if(!k)return null;const M=(c,r=.5,m=0)=>hg['m'+c]??=new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});const g=new THREE.Group();const add=(ge,ma,x,y,z,rx=0,ry=0,rz=0)=>{const m=new THREE.Mesh(ge,ma);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;g.add(m)};const B=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
   if(k==='pistol'){add(B(.032,.19,.042),M(0x2a2c30,.35,.8),0,-.15,.075);add(B(.03,.05,.11),M(0x5a3620,.7),0,-.075,.03)}else if(k==='smg'){add(B(.05,.42,.075),M(0x26282c,.4,.7),0,-.20,.07);add(B(.035,.05,.18),M(0x1c1d20,.5,.5),0,-.20,-.03);add(B(.03,.20,.05),M(0x5a3620,.7),0,.08,.05);add(B(.02,.16,.02),M(0x3a3c40,.3,.9),0,-.48,.075)}else if(k==='bat'){add(new THREE.CylinderGeometry(.017,.017,.26,7),M(0xb02a2a,.8),0,-.10,.10,1.35);add(B(.105,.56,.042),M(0xe0c08a,.6),0,-.02,.50,1.35)}else if(k==='bomb'){add(new THREE.SphereGeometry(.055,8,6),M(0x3f7d2f,.9),0,-.11,.05)}else if(k==='phone'){add(B(.07,.14,.012),M(0x15161a,.2,.3),0,-.10,.06)}else if(k==='cup'){add(new THREE.CylinderGeometry(.032,.024,.075,8),M(0xb8703a,.8),0,-.10,.05)}else if(k==='camera'){add(B(.13,.09,.08),M(0x1a1a1e,.4),0,-.12,.06)}return g}
 export const npcs=[];let id=1;
-const BUMP=['Andha hai kya?','Arre dekh ke chal!','Bhai sahab, thoda side!','Hatt! Shirt nayi hai!','Oye hero, picture chal rahi hai kya?','Kidhar bhaage jaa rahe ho?','Ma ki aankh... meri chai gir gayi!','Aaj subah subah kaun mila!'];
-const SCARE=['Bachao!','Bhaago re bhaago!','Police ko bulao!','Main toh sabzi lene aaya tha!','Mummy!','Arre baap re!','Video banao, video!'];
-const HITL=['Aaah! Meri kamar!','Arre maar daala!','Abbe chhod na bhai!','Main kal dekh lunga tujhe!','Haddi toot gayi!','Ye fair nahi hai!'];
-const CALM=['Aaj garmi bahut hai.','Is baar baarish pakka late.','Onion phir mehenga ho gaya.','Beta, shaadi kab kar rahe ho?','Bijli phir gayi.','Metro aayegi 2050 mein.','Sharma ji ke bete ko dekho.','Match dekha kal ka?','Ye road pichle mahine bani thi.','Bhaiya, thoda aur mirchi.'];
-export const say=(n,t,d=2.6)=>{n.bub=t;n.bubT=d;n.p.talk=Math.min(d,1.6);n.voice?.()};
+export const say=(n,t,d=2.6)=>{n.bub=t;n.bubT=d;n.p.talk=Math.min(d,1.6);bark(n,t)};
 export class NPC{constructor(kind,x,z,o={}){this.id=id++;this.kind=kind;this.p=new Person(kind,{x,z,y:o.y??City.groundAt(x,z,o.y??2),yaw:o.yaw??R()*TAU,tint:o.tint,scale:o.scale});this.team=o.team||'civ';this.hp=o.hp||45;this.maxHp=this.hp;this.weapon=o.weapon||'fist';this.state=o.state||'walk';this.home={x,z};this.goal=null;this.cd=R.r(.3,1.2);this.t=0;this.vy=0;this.keep=!!o.keep;this.name=o.name;this.boss=o.boss;this.bub='';this.bubT=0;this.down=0;this.dead=false;this.stuck=0;this.speedK=o.speedK||1;this.acc=o.acc??1;this.see=o.see||45;this.car=null;this.dmgK=o.dmgK||1;this.block=o.block;this.dirn=R()<.5?1:-1;this.ragT=0;this.vx=this.vz=0;if(this.team!=='civ')this.setWeapon(this.weapon);if(o.act)this.p.play(o.act,o.actO);npcs.push(this)}
   get x(){return this.p.x}set x(v){this.p.x=v}get z(){return this.p.z}set z(v){this.p.z=v}get y(){return this.p.y}
   setWeapon(w){this.weapon=w;this.p.two=!!WEAPONS[w].two;this.p.hold(WEAPONS[w].hold?heldMesh(WEAPONS[w].hold):null)}
   remove(){if(this.gone)return;this.gone=true;this.p.dispose();const i=npcs.indexOf(this);if(i>=0)npcs.splice(i,1)}
   moveTo(tx,tz,sp,dt,stop=.4){const dx=tx-this.x,dz=tz-this.z,d=Math.hypot(dx,dz);if(d<stop){this.p.speed=damp(this.p.speed,0,10,dt);return true}let a=Math.atan2(dx,dz);if(this.avoid>0){this.avoid-=dt;a+=this.avS}this.p.yaw=dampAng(this.p.yaw,a,9,dt);this.p.speed=damp(this.p.speed,sp*this.speedK,6,dt);const s=this.p.speed*dt,ox=this.x,oz=this.z;this.x+=Math.sin(this.p.yaw)*s;this.z+=Math.cos(this.p.yaw)*s;const hit=City.pushOut(this.p,.3,this.y,1.7,.5);const mv=Math.hypot(this.x-ox,this.z-oz);if(hit&&mv<s*.55){this.stuck+=dt;if(this.stuck>.25){this.stuck=0;this.avoid=.9;this.avS=(R()<.5?-1:1)*1.35}}else this.stuck=Math.max(0,this.stuck-dt);return false}
   ground(dt){const g=City.groundAt(this.x,this.z,this.y,.6);if(this.y>g+.06){this.vy-=16*dt;this.p.y=Math.max(g,this.y+this.vy*dt);if(this.p.y===g)this.vy=0}else{this.p.y=damp(this.y,g,18,dt);this.vy=0}}
-  hurt(d,from,o={}){if(this.dead||this.god)return false;this.hp-=d*(this.armor||1);this.p.hitT=.3;this.lastFrom=from;if(o.push){this.vx=o.push[0];this.vz=o.push[1]}
+  hurt(d,from,o={}){if(this.dead||this.god)return false;this.hp-=d*(this.armor||1);if(!o.soft)this.p.hitT=.3;this.lastFrom=from;if(o.push){this.vx=o.push[0];this.vz=o.push[1]}
     if(from===G.player){G.onHurt&&G.onHurt(this,d);if(this.team==='civ'){this.scare(from)}}
-    if(this.hp<=0){this.dead=true;this.hp=0;this.p.act=null;this.p.aim=0;this.p.guard=0;this.p.speed=0;this.down=1;this.p.down=1;this.p.downDir=o.back?-1:1;this.ragT=0;this.p.hold(null);if(R()<.7)say(this,R.pick(HITL),1.8);G.onDown&&G.onDown(this,from);return true}
-    if(o.knock||d>=30&&R()<.5&&!this.boss){this.down=1.6;this.p.down=1;this.p.downDir=o.back?-1:1;this.p.guard=0}return false}
+    if(this.hp<=0){this.dead=true;this.hp=0;this.p.act=null;this.p.aim=0;this.p.guard=0;this.p.speed=0;this.down=1;this.p.down=1;this.p.downDir=o.back?-1:1;this.ragT=0;this.p.punch=null;this.p.spin=0;this.atk=null;this.heldBy=null;this.dizT=0;this.p.lift=0;this.p.pitch=0;this.p.hold(null);if(R()<.75)say(this,R.pick(R()<.5?HITL:PAIN),1.8);G.onDown&&G.onDown(this,from);return true}
+    if(o.low&&this.down>0){this.down=Math.max(this.down,1.1)}else if(o.knock||!o.melee&&d>=30&&R()<.5&&!this.boss){this.down=1.6;this.p.punch=null;this.p.spin=0;this.atk=null;this.dizT=0;this.stn=0;this.p.down=1;this.p.downDir=o.back?-1:1;this.p.guard=0}return false}
   scare(from){if(this.team!=='civ'||this.dead)return;if(this.keep&&!this.canScare)return;if(this.state!=='flee'){this.state='flee';this.fleeT=R.r(6,11);this.p.act=null;if(R()<.4)say(this,R.pick(SCARE))}this.from=from}
   update(dt,pl){this.t+=dt;const p=this.p,cd=Math.hypot(this.x-camera.position.x,this.z-camera.position.z);this.camD=cd;if(this.bubT>0)this.bubT-=dt;if(p.talk>0)p.talk-=dt;
     if(this.car){this.inCar(dt);return}
     if(this.vx||this.vz){this.x+=this.vx*dt;this.z+=this.vz*dt;const k=Math.exp(-4*dt);this.vx*=k;this.vz*=k;if(Math.abs(this.vx)+Math.abs(this.vz)<.05)this.vx=this.vz=0;City.pushOut(p,.3,this.y)}
     if(this.dead){this.ragT+=dt;this.ground(dt);p.update(dt,cd);if(!this.keepBody&&this.ragT>9&&(cd>25||this.ragT>22))this.remove();return}
-    if(this.down>0){this.down-=dt;if(this.down<=0){p.down=0;this.cd=.9;this.p.punch=null}this.ground(dt);p.update(dt,cd);return}
+    if(this.down>0){if(this.flyT>0)npcFight(this,dt);this.down-=dt;if(this.down<=0){p.down=0;this.cd=.9;this.p.punch=null}this.ground(dt);p.update(dt,cd);return}
     if(p.fall>0){p.update(dt,cd);return}
+    if((this.stn>0||this.dizT>0||this.heldBy||this.daze>0||this.warn>0||this.flyT>0)&&npcFight(this,dt)){this.ground(dt);if(!this.heldBy&&!this.fixed)City.pushOut(p,.28,this.y);p.update(dt,cd);return}
     const f=this['s_'+this.state];f?f.call(this,dt,pl):0;this.ground(dt);
     // spacing
     for(const o of npcs){if(o===this||o.dead||o.car)continue;const dx=this.x-o.x,dz=this.z-o.z,d=dx*dx+dz*dz;if(d<.36&&d>1e-6){const q=Math.sqrt(d),k=(.6-q)*.5/q;this.x+=dx*k;this.z+=dz*k}}
@@ -57,7 +57,7 @@ export class NPC{constructor(kind,x,z,o={}){this.id=id++;this.kind=kind;this.p=n
   s_fight(dt){const t=this.pickTarget();if(!t){this.p.aim=0;this.s_idle(dt);return}this.attack(t,dt,dist2(this,t))}
   pickTarget(){const pl=G.player;if(this.team==='ally')return null;let b=pl&&!pl.dead?pl:null,bd=b?dist2(this,b):1e9;for(const n of npcs)if(n.team==='ally'&&!n.dead&&!n.car&&!n.ignore){const d=dist2(this,n)*1.25;if(d<bd){bd=d;b=n}}return b}
   attack(t,dt,d){const w=WEAPONS[this.weapon],p=this.p,tx=t.car?t.car.x:t.x,tz=t.car?t.car.z:t.z;const a=Math.atan2(tx-this.x,tz-this.z);this.cd-=dt;
-    if(w.melee){p.guard=d<4;if(d>w.range*(t.car?1.9:.92)){this.moveTo(tx,tz,d>5?5.3:3,dt,.5);p.yaw=dampAng(p.yaw,a,6,dt)}else{p.speed=damp(p.speed,0,12,dt);p.yaw=dampAng(p.yaw,a,14,dt);if(this.cd<=0){const slots=G.meleeSlots||0;if(t===G.player&&slots>=2&&!this.boss){this.cd=R.r(.2,.5);return}this.cd=R.r(.9,1.7)/(this.boss?1.35:1);if(t===G.player)G.meleeSlots=slots+1;p.strike(w.i==='bat'?3:R()<.2?2:R()<.5?0:1,w.i==='bat'?.6:.44);sfx('swing',this);const me=this;later(.2,()=>{if(me.dead||me.down>0||me.gone)return;if(t===G.player)G.meleeSlots=Math.max(0,(G.meleeSlots||1)-1);if(dist2(me,t.car||t)<w.range*1.25+(t.car?1:0)){if(t.car){t.car.damage(3,me)}else{t.hurt((w.i==='bat'?15:8)*me.dmgK,me,{push:[Math.sin(a)*2.2,Math.cos(a)*2.2]});sfx('punch',me)}}})}else if(d<w.range*.6){this.x-=Math.sin(a)*dt*1.2;this.z-=Math.cos(a)*dt*1.2}}return}
+    if(w.melee){npcMelee(this,t,dt,d,a,w);return}
     p.guard=0;const vis=canSee(this,t.car||t,w.range,true);this.p.yaw=dampAng(p.yaw,a,8,dt);if(vis&&d<w.range*.62){p.aim=1;p.aimPitch=Math.atan2(((t.car?t.car.y:t.y)+1.1)-(this.y+1.35),Math.max(1,d));// strafe a little
         this.stT=(this.stT||0)-dt;if(this.stT<=0){this.stT=R.r(1.2,2.8);this.st=R.pick([-1,0,0,1])*(this.hold?0:1);p.crouch=R()<.3&&!this.boss?1:0}const s=a+Math.PI/2;if(d<6&&!this.hold){this.x-=Math.sin(a)*1.4*dt;this.z-=Math.cos(a)*1.4*dt}else if(this.st){this.x+=Math.sin(s)*this.st*1.2*dt;this.z+=Math.cos(s)*this.st*1.2*dt}p.speed=damp(p.speed,this.st?1.1:0,6,dt);City.pushOut(p,.3,this.y);
         if(this.cd<=0){this.burst=(this.burst||0)+1;const n=w.auto?5:2;this.cd=this.burst%n===0?R.r(1.0,1.9)/(this.boss?1.5:1):w.rate*1.5;shootAt(this,t,w,d)}}
