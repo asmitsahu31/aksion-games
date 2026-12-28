@@ -4,7 +4,7 @@ A funny treasure hunting game in one browser page, with a mission game in 2D and
 
 - **Two versions to pick from at the start:** Version 1 is the first 2D game, with its 12 jungle maps just as they were. Version 2 is the big one with new tools, voices and regions. Each keeps its own progress
 - **2D adventure:** 45 maps so far, all of the Jungle, the Desert, Snow and Ice and the Forest, with side quests, choice scenes, puzzles and bosses
-- **3D adventure:** three islands to walk, climb, swim, glide and ride across. The Jungle has 12 missions and 12 side quests. The Desert has 11 missions, 11 side quests, 3 bosses and a camel called Humphrey. Snow and Ice has 11 missions, 11 side quests, 3 bosses and a dog sled
+- **3D adventure:** four islands to walk, climb, swim, glide and ride across. The Jungle has 12 missions and 12 side quests. The Desert has 11 missions, 11 side quests, 3 bosses and a camel called Humphrey. Snow and Ice has 11 missions, 11 side quests, 3 bosses and a dog sled. The Forest has 11 missions, 11 side quests, 3 bosses and a deer called Douglas
 - Aman as the hero, and his friends Ishu, Kukku and Guguli. Play as any of them from the start, and swap to a rested friend in the middle of a 2D mission when Aman is tired
 - Rope, pickaxe, sword, bow and more, each found on a different map
 - Spoken lines for everybody, with an off switch in Settings

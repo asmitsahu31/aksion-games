@@ -79,6 +79,17 @@ export const SIDE = [
   { id: 'v10', mode: '3d', reg: 'snow', name: 'It was Steve', d: 'Professor Banyan wants to know who made the five ice arches.', r: 180, who: 'banyan' },
   { id: 'v11', mode: '3d', reg: 'snow', name: 'Hot, for now', d: 'Bring Guguli a hot chocolate in the hot pool before it goes cold.', r: 170, who: 'guguli' },
   { id: 'u11', mode: '3d', reg: 'desert', name: 'Shade for everybody', d: 'Guguli wants umbrellas on the three red towers. High up.', r: 220, who: 'guguli' },
+  { id: 'w1', mode: '3d', reg: 'forest', name: 'Tree telephone', d: 'Carry a whisper from tree to tree before it blows away.', r: 140, who: 'lily' },
+  { id: 'w2', mode: '3d', reg: 'forest', name: 'Fast food', d: 'Catch four shy mushrooms. They have read the recipe.', r: 160, who: 'greyvest' },
+  { id: 'w3', mode: '3d', reg: 'forest', name: 'The beetle is on strike', d: 'Post five very small letters in five very small doors.', r: 180, who: 'petal' },
+  { id: 'w4', mode: '3d', reg: 'forest', name: 'Gerald', d: 'Follow a firefly with no sense of direction.', r: 160, who: 'ghosty' },
+  { id: 'w5', mode: '3d', reg: 'forest', name: 'Owls first', d: 'Turn three stone owls the way the old poem says.', r: 160, who: 'banyan' },
+  { id: 'w6', mode: '3d', reg: 'forest', name: 'Bite marks', d: 'Bucky\'s jetty is full of holes. Put your foot on them.', r: 170, who: 'bucky' },
+  { id: 'w7', mode: '3d', reg: 'forest', name: 'Who ate the honey cake?', d: 'Look at the clues on Bear Mountain. Then point at somebody.', r: 170, who: 'barry' },
+  { id: 'w8', mode: '3d', reg: 'forest', name: 'Seventeen o\'clock', d: 'Find the wheel, the hand and the bird of a very old clock.', r: 180, who: 'duke' },
+  { id: 'w9', mode: '3d', reg: 'forest', name: 'Rule thirty-one', d: 'Bonk ten moles in thirty seconds. They like it.', r: 190, who: 'tina' },
+  { id: 'w10', mode: '3d', reg: 'forest', name: 'Falling upwards', d: 'Catch seven bubbles before they reach the moon.', r: 200, who: 'violet' },
+  { id: 'w11', mode: '3d', reg: 'forest', name: 'A sulking seed', d: 'Carry water across the garden without spilling it.', r: 230, who: 'emma' },
 ];
 /** The 3D story: one long search for the twelve pieces of the Emerald Heart. */
 export const MAIN3 = [
@@ -122,4 +133,17 @@ export const MAIN3S = [
   { id: 'n9', name: 'It looked like ice cream', d: 'Bruno has licked a lamp post in Blizzard Valley. Light all four and send the storm home.', r: 180 },
   { id: 'n10', name: 'Keep the lamb alight', d: 'Carry a small flame through a very cold temple.', r: 200 },
   { id: 'n11', name: 'Wipe your feet', d: 'Put the star together and meet Fluff\'s mother. She has seen your boots.', r: 520 },
+];
+export const MAIN3F = [
+  { id: 'o1', name: 'Bless you', d: 'The Shadow King has sneezed eleven emerald leaves off the Great Oak. Three trees know where one is. Two of them are lying.', r: 100 },
+  { id: 'o2', name: 'The floor is soup', d: 'Bounce on five mushrooms without touching the ground. Then do it higher.', r: 150 },
+  { id: 'o3', name: 'A very big desk', d: 'Shrink to the size of a fairy and climb the furniture.', r: 150 },
+  { id: 'o4', name: 'Do not look away', d: 'The things in the Dark Woods only move when you are not looking. Go in anyway.', r: 170 },
+  { id: 'o5', name: 'Small army, big hats', d: 'General Nutkin and his walnut tank hold the Great Oak. He comes up to your knee.', r: 260 },
+  { id: 'o6', name: 'He ate the ferry', d: 'Find some planks for Bucky and chase a leaf down the river.', r: 180 },
+  { id: 'o7', name: 'Bring a dish', d: 'You may not join the picnic on Bear Mountain without one. There is also some wrestling.', r: 280 },
+  { id: 'o8', name: 'One of these chairs is lying', d: 'The furniture in the old cabin moves when the light goes out. It would like to be noticed.', r: 190 },
+  { id: 'o9', name: 'Pleased to meet you', d: 'Shake hands with three polite roots in a very deep hole.', r: 200 },
+  { id: 'o10', name: 'What goes up', d: 'Jump up the floating rocks of the Magical Forest. Say hello to the kettle.', r: 210 },
+  { id: 'o11', name: 'Keep off the grass', d: 'The last leaf is in the maze behind the Emerald Garden. The gardener is asleep. For now.', r: 560 },
 ];
