@@ -1,0 +1,20 @@
+// Solid things and moving bodies in the 3D jungle: standing, bumping, climbing and swimming all ask this file.
+import { clamp } from '../core/base.js'; const G8 = 8;
+export class Solid3 {
+  constructor(L) { this.L = L; this.g = new Map(); this.dyn = []; this.room = null; this.buf = []; this.tick = 0; }
+  key(i, j) { return i * 4096 + j; }
+  add(s) { const r = s.k === 'c' ? s.r : Math.hypot(s.hw, s.hd); if (s.k === 'b') { s.c = Math.cos(s.ry); s.s = Math.sin(s.ry); } s.q = 0; for (let i = Math.floor((s.x - r) / G8); i <= Math.floor((s.x + r) / G8); i++) for (let j = Math.floor((s.z - r) / G8); j <= Math.floor((s.z + r) / G8); j++) { const k = this.key(i + 1000, j + 1000); (this.g.get(k) || this.g.set(k, []).get(k)).push(s); } return s; }
+  /** A solid that can move or be switched off (doors, crates, lifts). */
+  addDyn(s) { if (s.k === 'b') { s.c = Math.cos(s.ry || 0); s.s = Math.sin(s.ry || 0); } this.dyn.push(s); return s; } drop(s) { const i = this.dyn.indexOf(s); if (i >= 0) this.dyn.splice(i, 1); }
+  near(x, z, r) { const B = this.buf; B.length = 0; const T = ++this.tick; for (let i = Math.floor((x - r) / G8); i <= Math.floor((x + r) / G8); i++) for (let j = Math.floor((z - r) / G8); j <= Math.floor((z + r) / G8); j++) { const l = this.g.get(this.key(i + 1000, j + 1000)); if (l) for (const s of l) if (s.q !== T) { s.q = T; B.push(s); } } for (const s of this.dyn) if (!s.off && Math.abs(s.x - x) < r + 6 && Math.abs(s.z - z) < r + 6) B.push(s); return B; }
+  floor(x, z) { return this.room ? this.room.floor(x, z) : this.L.y(x, z); }
+  water(x, z) { return this.room ? this.room.water ?? -99 : this.L.water(x, z); }
+  /** Highest place to stand that is not above y + step. */
+  ground(x, z, y, step = .5, r = .2) { let b = this.floor(x, z), on = null; for (const s of this.near(x, z, 1)) { if (s.y1 > y + step || s.y1 < b || s.tree || s.rail) continue; if (inside(s, x, z, r)) { b = s.y1; on = s; } } this.on = on; return b; }
+  ceil(x, z, y, h) { for (const s of this.near(x, z, 1)) if (s.y0 > y + h * .5 && s.y0 < y + h && inside(s, x, z, .2)) return true; return false; }
+  /** Pushes a body out of whatever it is in. Returns the last wall touched. */
+  push(b, step) { let hit = null; for (const s of this.near(b.x, b.z, b.r + 1)) { if (s.y1 <= b.y + step || s.y0 >= b.y + b.h - .05) continue; if (s.k === 'c') { const dx = b.x - s.x, dz = b.z - s.z, d = Math.hypot(dx, dz), m = s.r + b.r; if (d < m) { const nx = d ? dx / d : 1, nz = d ? dz / d : 0; b.x = s.x + nx * m; b.z = s.z + nz * m; hit = { s, nx, nz }; } } else { const dx = b.x - s.x, dz = b.z - s.z, lx = dx * s.c - dz * s.s, lz = dx * s.s + dz * s.c, qx = clamp(lx, -s.hw, s.hw), qz = clamp(lz, -s.hd, s.hd); let ex = lx - qx, ez = lz - qz, d = Math.hypot(ex, ez); if (d >= b.r) continue; let nx, nz, px, pz; if (d > 1e-5) { nx = ex / d; nz = ez / d; px = qx + nx * b.r; pz = qz + nz * b.r; } else { const ax = s.hw - Math.abs(lx), az = s.hd - Math.abs(lz); if (ax < az) { nx = Math.sign(lx) || 1; nz = 0; px = nx * (s.hw + b.r); pz = lz; } else { nx = 0; nz = Math.sign(lz) || 1; pz = nz * (s.hd + b.r); px = lx; } } b.x = s.x + px * s.c + pz * s.s; b.z = s.z - px * s.s + pz * s.c; hit = { s, nx: nx * s.c + nz * s.s, nz: -nx * s.s + nz * s.c }; } } return hit; }
+  /** How far a camera can sit back along a line before something is in the way. */
+  ray(x, y, z, dx, dy, dz, max, top) { const n = Math.ceil(max / .4); for (let i = 1; i <= n; i++) { const t = max * i / n, X = x + dx * t, Y = y + dy * t, Z = z + dz * t; if (Y < this.floor(X, Z) + .3 || (top !== undefined && Y > top)) return Math.max(.5, t - .45); for (const s of this.near(X, Z, .5)) { if (s.nocam || s.y1 < Y - .15 || s.y0 > Y + .15) continue; if (inside(s, X, Z, .22)) return Math.max(.5, t - .45); } } return max; }
+}
+export function inside(s, x, z, r = 0) { const dx = x - s.x, dz = z - s.z; if (s.k === 'c') return dx * dx + dz * dz < (s.r + r) * (s.r + r); const lx = dx * s.c - dz * s.s, lz = dx * s.s + dz * s.c; return Math.abs(lx) < s.hw + r && Math.abs(lz) < s.hd + r; }

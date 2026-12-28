@@ -7,6 +7,7 @@ Free browser games by Asmit Kumar Sahu (AKSION GAMING). No download needed.
 | Game | Play |
 |---|---|
 | Jugaadpur | [Play](https://asmitsahu31.github.io/aksion-games/games/jugaadpur/) |
+| Stickman Treasure Hunt | [Play](https://asmitsahu31.github.io/aksion-games/games/stickman-treasure-hunt/) |
 | Tin Tantrum | [Play](https://asmitsahu31.github.io/aksion-games/games/tin-tantrum/) |
 | Arrow Fury: Stickman Archer | [Play](https://asmitsahu31.github.io/aksion-games/games/arrow-fury/) |
 | Stickman Showdown | [Play](https://asmitsahu31.github.io/aksion-games/games/stickman-showdown/) |
