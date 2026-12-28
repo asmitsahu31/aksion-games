@@ -26,7 +26,7 @@ export class NPC{constructor(kind,x,z,o={}){this.id=id++;this.kind=kind;this.p=n
     if(from===G.player){G.onHurt&&G.onHurt(this,d);if(this.team==='civ'){this.scare(from)}}
     if(this.hp<=0){this.dead=true;this.hp=0;this.p.act=null;this.p.aim=0;this.p.guard=0;this.p.speed=0;this.down=1;this.p.down=1;this.p.downDir=o.back?-1:1;this.ragT=0;this.p.punch=null;this.p.spin=0;this.atk=null;this.heldBy=null;this.dizT=0;this.p.lift=0;this.p.pitch=0;this.p.hold(null);if(R()<.75)say(this,R.pick(R()<.5?HITL:PAIN),1.8);G.onDown&&G.onDown(this,from);return true}
     if(o.low&&this.down>0){this.down=Math.max(this.down,1.1)}else if(o.knock||!o.melee&&d>=30&&R()<.5&&!this.boss){this.down=1.6;this.p.punch=null;this.p.spin=0;this.atk=null;this.dizT=0;this.stn=0;this.p.down=1;this.p.downDir=o.back?-1:1;this.p.guard=0}return false}
-  scare(from){if(this.team!=='civ'||this.dead)return;if(this.keep&&!this.canScare)return;if(this.state!=='flee'){this.state='flee';this.fleeT=R.r(6,11);this.p.act=null;if(R()<.4)say(this,R.pick(SCARE))}this.from=from}
+  scare(from){if(this.team!=='civ'||this.dead)return;if(this.keep&&!this.canScare)return;if(this.state!=='flee'){this.state='flee';this.fleeT=R.r(6,11);this.p.act=null;if(R()<.4)say(this,R.pick(SCARE))}this.from=from&&Number.isFinite(from.x)?from:null}
   update(dt,pl){this.t+=dt;const p=this.p,cd=Math.hypot(this.x-camera.position.x,this.z-camera.position.z);this.camD=cd;if(this.bubT>0)this.bubT-=dt;if(p.talk>0)p.talk-=dt;
     if(this.car){this.inCar(dt);return}
     if(this.vx||this.vz){this.x+=this.vx*dt;this.z+=this.vz*dt;const k=Math.exp(-4*dt);this.vx*=k;this.vz*=k;if(Math.abs(this.vx)+Math.abs(this.vz)<.05)this.vx=this.vz=0;City.pushOut(p,.3,this.y)}

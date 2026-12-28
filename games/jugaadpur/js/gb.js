@@ -1,10 +1,10 @@
 // GeoBuilder: collects boxes, tubes and quads into one buffer that is drawn in a single call.
 // Every vertex carries a texture layer number and a tint, so a whole street shares one material.
 import * as THREE from '../lib/three.module.min.js';
-export const LAYERS='asphalt,asphaltOld,paver,dirt,grass,sand,stone,concrete,ballast,plaster,peel,brick,tin,shutter,wood,rooftile,roof,carved,apt,aptdoor,haveli,office,glass,godown,shopA,shopB,container,awning,hazard,plain,metal'.split(',');
+export const LAYERS='asphalt,asphaltOld,paver,dirt,grass,sand,stone,concrete,ballast,plaster,peel,brick,tin,shutter,wood,rooftile,roof,carved,apt,aptdoor,haveli,office,glass,godown,shopA,shopB,container,awning,hazard,plain,metal,aptB,aptC,poster,slab,shopC'.split(',');
 export const L={};LAYERS.forEach((n,i)=>L[n]=i);
 // metres covered by one texture tile
-const TS={asphalt:6,asphaltOld:7,paver:2,dirt:6,grass:5,sand:7,stone:3,concrete:4,ballast:2,plaster:3.2,peel:4,brick:2,tin:2,shutter:3,wood:1.6,rooftile:2,roof:5,carved:3,apt:3.2,aptdoor:3.2,haveli:3.2,office:3.2,glass:3.2,godown:5,shopA:3,shopB:3,container:2.4,awning:2,hazard:2,plain:3,metal:3};
+const TS={asphalt:6,asphaltOld:7,paver:1.5,dirt:6,grass:5,sand:7,stone:3,concrete:4,ballast:2,plaster:3.2,peel:4,brick:2,tin:2,shutter:3,wood:1.6,rooftile:2,roof:5,carved:3,apt:3.2,aptdoor:3.2,haveli:3.2,office:3.2,glass:3.2,godown:5,shopA:3,shopB:3,container:2.4,awning:2,hazard:2,plain:3,metal:3,aptB:3.2,aptC:3.2,poster:3.2,slab:2.4,shopC:3};
 export const tile=LAYERS.map(n=>TS[n]);
 const lin=v=>Math.pow(v/255,2.2)*255;
 const cc=new Map();
@@ -55,6 +55,8 @@ export class GB{
       this.quad([x1+ov,y-o,z1+ov],[x1+ov,y-o,z0-ov],[xm,y+h,z0-ov],[xm,y+h,z1+ov],[0,s/t,W,s/t,W,0,0,0],l,k);this.quad([x0-ov,y-o,z0-ov],[x0-ov,y-o,z1+ov],[xm,y+h,z1+ov],[xm,y+h,z0-ov],[0,s/t,W,s/t,W,0,0,0],l,k);
       for(const[z,a,b]of[[z1,x0,x1],[z0,x1,x0]])this.quad([a,y,z],[b,y,z],[xm,y+h,z],[xm,y+h,z],[0,1,2,1,1,0,1,0],wl,wk)}}
   wire(a,b,sag=.8,w=.018,k=0x15151a){const n=6;let pr=null;for(let i=0;i<=n;i++){const t=i/n,y=a[1]+(b[1]-a[1])*t-sag*4*t*(1-t),q=[a[0]+(b[0]-a[0])*t,y,a[2]+(b[2]-a[2])*t];if(pr){const o=[0,w,0];this.quad([pr[0],pr[1]-w,pr[2]],[q[0],q[1]-w,q[2]],[q[0],q[1]+w,q[2]],[pr[0],pr[1]+w,pr[2]],[0,0,1,0,1,1,0,1],L.plain,k);this.quad([q[0],q[1]-w,q[2]],[pr[0],pr[1]-w,pr[2]],[pr[0],pr[1]+w,pr[2]],[q[0],q[1]+w,q[2]],[0,0,1,0,1,1,0,1],L.plain,k)}pr=q}}
+  // turn the last n corners to face away from a centre, so leaves shade like a round crown
+  round(n,dx,dy,dz){const m=Math.hypot(dx,dy,dz)||1;for(let i=this.count-n;i<this.count;i++){this.n[i*3]=dx/m;this.n[i*3+1]=dy/m;this.n[i*3+2]=dz/m}}
   // textured quad facing out, for sign boards and leaves (uv in 0..1 atlas space)
   card(a,b,c,d,u0,v0,u1,v1,k=0xffffff){this.quad(a,b,c,d,[u0,v1,u1,v1,u1,v0,u0,v0],0,k)}
   build(){if(!this.i.length)return null;const g=new THREE.BufferGeometry(),n=this.count;g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(this.p),3));
