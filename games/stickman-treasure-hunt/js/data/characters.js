@@ -52,6 +52,11 @@ export const CHARS = {
   waddle: { name: 'Admiral Waddle', role: 'Prime Minister of the penguins', trait: 'Very serious, very short', h: .78, v: { f: 520, w: 'square', lp: 2200 }, flair: .8, dance: 1, col: '#2f5fb0', quote: 'All those in favour, waddle.', own: 1, art: 'waddle' },
   fluff: { name: 'Fluff', role: 'Yeti, aged eight', trait: 'Hugs first', h: 1.05, v: { f: 420, w: 'triangle' }, flair: 1, dance: 3, col: '#ffb52e', quote: 'Can we keep him?', own: 1, art: 'fluff' },
   snowmum: { name: 'Snow Mum', role: 'The Abominable one', trait: 'Loud, loving, armed with slippers', h: 1.5, v: { f: 150, w: 'triangle' }, flair: 1, dance: 0, col: '#e8586f', quote: 'You will catch your death in that jacket.', own: 1, art: 'snowmum' },
+  petal: { name: 'Mayor Petal', role: 'Mayor of a village the size of a table', trait: 'Tiny, brave, very organised', h: .62, v: { f: 560, w: 'triangle' }, flair: .8, dance: 1, col: '#ff9ad0', quote: 'Kindly get off the library.', own: 1, art: 'petal' },
+  bucky: { name: 'Bucky', role: 'Beaver, ferry captain', trait: 'Chews when nervous. Always nervous', h: .85, v: { f: 200, w: 'square', lp: 1700 }, flair: .7, dance: 2, col: '#b0703c', quote: 'Every ferry is a snack if you are brave.', own: 1, art: 'bucky' },
+  barry: { name: 'Big Barry', role: 'Bear, picnic organiser', trait: 'Huge, polite, protective of jam', h: 1.5, v: { f: 120, w: 'triangle' }, flair: .9, dance: 0, col: '#8a5a38', quote: 'Did you bring a dish?', own: 1, art: 'barry' },
+  nutkin: { name: 'General Nutkin', role: 'Squirrel in charge of all nuts', trait: 'Tiny general, large tank', h: .7, v: { f: 480, w: 'square', lp: 2300 }, flair: 1, dance: 1, col: '#d8743a', quote: 'This means WALNUT.', own: 1, art: 'nutkin' },
+  moss: { name: 'Old Mossbeard', role: 'Gardener, forty feet tall', trait: 'Slow, kind, furious about footprints', h: 1.7, v: { f: 90, w: 'triangle' }, flair: .8, dance: 0, col: '#5a9a4a', quote: 'KEEP. OFF. THE. GRASS.', own: 1, art: 'moss' },
 };
 export const nameOf = id => CHARS[id]?.name || id;
 const PALS = ['aman', 'ishu', 'kukku', 'guguli'];
