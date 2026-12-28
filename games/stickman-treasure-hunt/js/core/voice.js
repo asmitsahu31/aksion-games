@@ -2,10 +2,10 @@
 import { G, on } from './base.js'; import { voiceIn, duck } from './audio.js'; import { CHARS } from '../data/characters.js'; import { SHOUT } from '../data/shouts.js';
 const P = {}, buf = new Map(); let cur = null, order = [];
 const key = (who, s) => { let h = 7; for (const c of who + '|' + s) h = (Math.imul(h, 31) + c.codePointAt(0)) >>> 0; return h.toString(16); };
-/** Fetch a pack: 'm1' to 'm23' for the 2D maps, 'w3' for the 3D world, 'shout' for short cries and friends. */
+/** Fetch a pack: 'm1' and up for the 2D maps, 'w3' and 'w4' for the 3D islands, 'shout' for short cries and friends. */
 export function pack(n) { if (P[n]) return P[n].job; const p = P[n] = { i: null }; p.job = fetch('assets/v/' + n + '.json').then(r => r.ok ? r.json() : null).then(j => { if (!j) return; const s = atob(j.b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); p.u = u; p.i = j.i; }).catch(() => { }); return p.job; }
 /** Keep the packs of the current map, the shouts and the last map in memory. */
-export function loadVoices(id) { pack('shout'); const n = 'm' + id; pack(n); order = [n, ...order.filter(q => q !== n)]; for (const o of order.splice(2)) { delete P[o]; } if (buf.size > 90) buf.clear(); } export const loadVoices3 = () => { pack('shout'); pack('w3'); };
+export function loadVoices(id) { pack('shout'); const n = 'm' + id; pack(n); order = [n, ...order.filter(q => q !== n)]; for (const o of order.splice(2)) { delete P[o]; } if (buf.size > 90) buf.clear(); } export const loadVoices3 = reg => { const n = reg === 'desert' ? 'w4' : 'w3'; pack('shout'); pack(n); delete P[n === 'w3' ? 'w4' : 'w3']; };
 on('gesture', () => pack('shout')); on('key', () => pack('shout'));
 const live = () => (G.S?.set.voice ?? .7) > 0 && G.S?.set.speech !== false;
 function find(who, s) { const k = key(who, s); for (const n in P) { const p = P[n]; if (p.i && p.i[k]) return { k, p, r: p.i[k] }; } return null; }

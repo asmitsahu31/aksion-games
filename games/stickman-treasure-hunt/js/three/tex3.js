@@ -32,7 +32,7 @@ const PAINT = {
   fur(c) { clouds(c, 30, 100, 156, .4); for (let i = 0; i < 1300; i++) wrap(c, r() * S, r() * S, 12, () => { c.strokeStyle = g(R(94, 164), .5); c.lineWidth = R(1.2, 2.4); c.beginPath(); c.moveTo(0, 0); c.lineTo(R(-3, 3), R(5, 11)); c.stroke(); }); },
 };
 function cracks(c, n) { for (let i = 0; i < n; i++) wrap(c, r() * S, r() * S, 40, () => { c.strokeStyle = g(54, .7); c.lineWidth = R(1.2, 2.4); c.beginPath(); let x = 0, y = 0; c.moveTo(0, 0); for (let q = 0; q < 4; q++) { x += R(-9, 9); y += R(3, 11); c.lineTo(x, y); } c.stroke(); }); }
-export const TEX = { value: null }, TK = { value: 1 }, MOSS = { value: .8 };
+export const TEX = { value: null }, TK = { value: 1 }, MOSS = { value: .8 }, MOSSC = { value: new T.Vector4(.19, .36, .09, 5) };
 /** Paints every tile and packs them into one stack for the graphics card. Brightness of each tile averages to the middle, alpha holds the height. */
 export async function paintTiles(step) {
   const names = Object.keys(LAY), D = new Uint8Array(S * S * 4 * names.length); const cv = document.createElement('canvas'); cv.width = cv.height = S; const c = cv.getContext('2d', { willReadFrequently: true });

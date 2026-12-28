@@ -1,5 +1,5 @@
 // A small modelling kit: coloured primitives merged into one mesh, with a matching ink outline and solid shapes for walking on.
-import * as T from '../../lib/three.module.js'; import { rng } from '../core/base.js'; import { TEX, TK, MOSS, LAY, SIZE, tileFor } from './tex3.js';
+import * as T from '../../lib/three.module.js'; import { rng } from '../core/base.js'; import { TEX, TK, MOSS, MOSSC, LAY, SIZE, tileFor } from './tex3.js';
 const GEO = new Map(), CO = new Map(), v = new T.Vector3(), n3 = new T.Matrix3(), q = new T.Quaternion(), e3 = new T.Euler(), p3 = new T.Vector3(), s3 = new T.Vector3(), M4 = new T.Matrix4();
 export const col = h => { let c = CO.get(h); if (!c) { c = new T.Color(h); CO.set(h, c); } return c; };
 /** A primitive as plain arrays, with a second set of normals averaged over shared corners (used to push the outline out). */
@@ -59,14 +59,14 @@ const wind = s => { s.uniforms.uT = U.time; s.uniforms.uW = U.wind; s.vertexShad
  float a = uT * 1.7 + wp.x * .35 + wp.z * .27; transformed.x += sin(a) * sway * uW; transformed.z += cos(a * .8) * sway * uW * .7; transformed.y += sin(a * 1.3) * sway * uW * .3; }`); };
 /** Painted tiles on everything: colour from the model, detail and small bumps from the tile, moss on old stone. */
 export const BUMP = { on: 1 };
-export const tiled = (s, mat) => { s.uniforms.uTex = TEX; s.uniforms.uTk = TK; s.uniforms.uMoss = MOSS; s.vertexShader = 'attribute vec3 tx; varying vec3 vTx; varying float vUp; varying vec3 vWp;\n' + s.vertexShader.replace('#include <fog_vertex>', `#include <fog_vertex>
+export const tiled = (s, mat) => { s.uniforms.uTex = TEX; s.uniforms.uTk = TK; s.uniforms.uMoss = MOSS; s.uniforms.uMossC = MOSSC; s.vertexShader = 'attribute vec3 tx; varying vec3 vTx; varying float vUp; varying vec3 vWp;\n' + s.vertexShader.replace('#include <fog_vertex>', `#include <fog_vertex>
  vTx = tx; vec4 wq = vec4(transformed, 1.); vec3 nq = normal;
 #ifdef USE_INSTANCING
  wq = instanceMatrix * wq; nq = mat3(instanceMatrix) * nq;
 #endif
- vWp = (modelMatrix * wq).xyz; vUp = normalize(mat3(modelMatrix) * nq).y;`); s.fragmentShader = 'precision highp sampler2DArray; uniform sampler2DArray uTex; uniform float uTk, uMoss; varying vec3 vTx; varying float vUp; varying vec3 vWp;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+ vWp = (modelMatrix * wq).xyz; vUp = normalize(mat3(modelMatrix) * nq).y;`); s.fragmentShader = 'precision highp sampler2DArray; uniform sampler2DArray uTex; uniform float uTk, uMoss; uniform vec4 uMossC; varying vec3 vTx; varying float vUp; varying vec3 vWp;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
  float tl = floor(vTx.z + .5); vec4 tq = texture(uTex, vec3(vTx.xy, tl)); diffuseColor.rgb *= mix(vec3(1.), tq.rgb * 2., uTk);
- if (uMoss > 0. && (tl == 4. || tl == 7. || tl == 10. || tl == 15.)) { float mn = texture(uTex, vec3(vWp.xz * .11 + vWp.y * .07, 0.)).a; float mk = smoothstep(.45, .72, mn + vUp * .34 - (1. - vUp) * .1 - .18) * uMoss * (.35 + .65 * smoothstep(.1, .7, vUp)); vec4 mt = texture(uTex, vec3(vWp.xz * .4 + vWp.y * .3, 5.)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.19, .36, .09) * mt.rgb * 2., mk * .8); }`).replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
+ if (uMoss > 0. && (tl == 4. || tl == 7. || tl == 10. || tl == 15.)) { float mn = texture(uTex, vec3(vWp.xz * .11 + vWp.y * .07, 0.)).a; float mk = smoothstep(.45, .72, mn + vUp * .34 - (1. - vUp) * .1 - .18) * uMoss * (.35 + .65 * smoothstep(.1, .7, vUp)); vec4 mt = texture(uTex, vec3(vWp.xz * .4 + vWp.y * .3, uMossC.w)); diffuseColor.rgb = mix(diffuseColor.rgb, uMossC.rgb * mt.rgb * 2., mk * .8); }`).replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
 #ifdef BUMPY
  if (tl > .5) { vec3 dpx = dFdx(vViewPosition), dpy = dFdy(vViewPosition); vec3 r1 = cross(dpy, normal), r2 = cross(normal, dpx); float det = dot(dpx, r1); vec2 dh = vec2(dFdx(tq.a), dFdy(tq.a)) * .09; vec3 gr = sign(det) * (dh.x * r1 + dh.y * r2); normal = normalize(abs(det) * normal + gr); }
 #endif`); };

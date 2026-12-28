@@ -3,7 +3,7 @@
 A funny treasure hunting game in one browser page, with a mission game in 2D and a semi open world in 3D. No install and no build step.
 
 - **2D adventure:** 23 maps so far, all 12 of the Jungle and all 11 of the Desert, with side quests, choice scenes, puzzles and bosses
-- **3D adventure:** a jungle island to walk, climb, swim, glide and drive across, with 12 missions, 12 side quests and temples to explore
+- **3D adventure:** two islands to walk, climb, swim, glide and ride across. The Jungle has 12 missions and 12 side quests. The Desert has 11 missions, 11 side quests, 3 bosses and a camel called Humphrey
 - Aman as the hero, and his friends Ishu, Kukku and Guguli. One of them walks along in the 2D maps and helps
 - Rope, pickaxe, sword, bow and more, each found on a different map
 - Spoken lines for everybody, with an off switch in Settings

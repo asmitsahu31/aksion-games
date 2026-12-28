@@ -35,6 +35,17 @@ export const SIDE = [
   { id: 't10', mode: '3d', name: 'X marks three spots', d: 'Goldtooth has a treasure map with no map on it. Only bad poems.', r: 250, who: 'goldtooth' },
   { id: 't11', mode: '3d', name: 'The strongest lunch', d: 'Bruno bets you cannot break twelve pots. He has counted them.', r: 90, who: 'bruno' },
   { id: 't12', mode: '3d', name: 'Manners for monsters', d: 'Tina wants eight rude animals taught some manners.', r: 150, who: 'tina' },
+  { id: 'u1', mode: '3d', reg: 'desert', name: 'Some plane, some assembly', d: 'Sandy landed in several places at once. Find four bits of her plane.', r: 120, who: 'sandy' },
+  { id: 'u2', mode: '3d', reg: 'desert', name: 'A spoon with ambition', d: 'Professor Banyan is digging for a ladle, a sieve and a whisk.', r: 140, who: 'banyan' },
+  { id: 'u3', mode: '3d', reg: 'desert', name: 'The art of queueing', d: 'Stand in line at the ticket office. Nobody has managed it since the year 600.', r: 130, who: 'mumford' },
+  { id: 'u4', mode: '3d', reg: 'desert', name: 'Pudding needs a date', d: 'Barnaby needs six dates from the oasis palms.', r: 120, who: 'greyvest' },
+  { id: 'u5', mode: '3d', reg: 'desert', name: 'Humphrey against Ishu', d: 'A race. You have a camel. Ishu has shoes.', r: 180, who: 'ishu' },
+  { id: 'u6', mode: '3d', reg: 'desert', name: 'SCIENCE!', d: 'Pop five weather balloons for Dr Volt. He cannot stop shouting.', r: 170, who: 'volt' },
+  { id: 'u7', mode: '3d', reg: 'desert', name: 'Three bad poems', d: 'Goldtooth hides treasure the way he rhymes. Badly.', r: 250, who: 'goldtooth' },
+  { id: 'u8', mode: '3d', reg: 'desert', name: 'A hat on the run', d: 'Officer Tash has lost a hat to a tumbleweed.', r: 160, who: 'baldcop' },
+  { id: 'u9', mode: '3d', reg: 'desert', name: 'Five Goldies and a Steve', d: 'Prince Leo dropped six golden scarabs. They are faster than him.', r: 170, who: 'leo' },
+  { id: 'u10', mode: '3d', reg: 'desert', name: 'The very small footprints', d: 'Nina is on a trail. The feet are the size of a biscuit.', r: 180, who: 'nina' },
+  { id: 'u11', mode: '3d', reg: 'desert', name: 'Shade for everybody', d: 'Guguli wants umbrellas on the three red towers. High up.', r: 220, who: 'guguli' },
 ];
 /** The 3D story: one long search for the twelve pieces of the Emerald Heart. */
 export const MAIN3 = [
@@ -50,4 +61,18 @@ export const MAIN3 = [
   { id: 'e10', name: 'A loose thread', d: 'Auntie Weaver has knitted a shard into a scarf. She would rather not undo it.', r: 220 },
   { id: 'e11', name: 'Rex has a head start', d: 'Race Rex to the Snake Temple, then beat him to the levers.', r: 180 },
   { id: 'e12', name: 'The whole heart', d: 'Bring the shards to the Sanctuary. Something very long is waiting there.', r: 500 },
+];
+/** The 3D story of the desert: eleven sun tiles and one very tired Pharaoh. */
+export const MAIN3D = [
+  { id: 'k1', name: 'Welcome to the beach', d: 'There is no beach. Sandy has landed the plane in several pieces.', r: 80 },
+  { id: 'k2', name: 'Let sleeping cats lie', d: 'Get past the stone cat and bend the sunlight inside the pyramid.', r: 110 },
+  { id: 'k3', name: 'Please take a number', d: 'The Buried City has a tile, a form, and three stamps on three roofs.', r: 110 },
+  { id: 'k4', name: 'When life gives you Rex', d: 'Rex is selling lemonade in the oasis. The tile is somewhere in the drink.', r: 120 },
+  { id: 'k5', name: 'Mother of eight hundred', d: 'Queen Stinga is sitting on a tile. She has named it Sebastian.', r: 220 },
+  { id: 'k6', name: 'WHAT?', d: 'Dr Volt has made a storm. Switch on three wind masts to blow it away.', r: 140 },
+  { id: 'k7', name: 'Eight pots at noon', d: 'A duel in an empty town. The pots do not shoot back.', r: 140 },
+  { id: 'k8', name: 'The sand is purring', d: 'Wake Big Wormold with three drums and get a lunchbox back.', r: 240 },
+  { id: 'k9', name: 'Bye, cupcake', d: 'Three halls of talking doors. Some lie. All are smug.', r: 180 },
+  { id: 'k10', name: 'Do not wake the neighbours', d: 'Six mummies, one chest. Move only while they snore.', r: 200 },
+  { id: 'k11', name: 'Five more centuries', d: 'Open the Golden Chamber and talk a Pharaoh out of his night light.', r: 500 },
 ];
