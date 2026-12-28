@@ -2,7 +2,7 @@
 
 A funny treasure hunting game in one browser page, with a mission game in 2D and a semi open world in 3D. No install and no build step.
 
-- **2D adventure:** 16 maps so far, all 12 of the Jungle and the first 4 of the Desert, with side quests, choice scenes, puzzles and bosses
+- **2D adventure:** 23 maps so far, all 12 of the Jungle and all 11 of the Desert, with side quests, choice scenes, puzzles and bosses
 - **3D adventure:** a jungle island to walk, climb, swim, glide and drive across, with 12 missions, 12 side quests and temples to explore
 - Aman as the hero, and his friends Ishu, Kukku and Guguli. One of them walks along in the 2D maps and helps
 - Rope, pickaxe, sword, bow and more, each found on a different map

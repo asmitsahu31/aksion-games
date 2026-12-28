@@ -8,5 +8,5 @@ export function rng(seed) { let s = (seed * 2654435761) >>> 0 || 1; const f = ()
 export const hash = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
 const H = {}; export const on = (e, f) => { (H[e] ||= []).push(f); return () => { H[e] = H[e].filter(x => x !== f); }; }; export const emit = (e, d) => { for (const f of [...(H[e] || [])]) f(d); };
 export const fmt = n => Math.round(n).toLocaleString('en-IN'), mmss = s => { s = Math.max(0, s); const m = Math.floor(s / 60); return m + ':' + String(Math.floor(s % 60)).padStart(2, '0'); };
-export const mix = (a, b, t) => { const p = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)], x = p(a), y = p(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+export const mix = (a, b, t) => { if (!a || !b) return a; const p = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)], x = p(a), y = p(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 export const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
