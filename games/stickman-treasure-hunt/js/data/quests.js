@@ -56,6 +56,17 @@ export const SIDE = [
   { id: 'u8', mode: '3d', reg: 'desert', name: 'A hat on the run', d: 'Officer Tash has lost a hat to a tumbleweed.', r: 160, who: 'baldcop' },
   { id: 'u9', mode: '3d', reg: 'desert', name: 'Five Goldies and a Steve', d: 'Prince Leo dropped six golden scarabs. They are faster than him.', r: 170, who: 'leo' },
   { id: 'u10', mode: '3d', reg: 'desert', name: 'The very small footprints', d: 'Nina is on a trail. The feet are the size of a biscuit.', r: 180, who: 'nina' },
+  { id: 'v1', mode: '3d', reg: 'snow', name: 'He used to be a ball', d: 'Snowy\'s snowman has blown away in four pieces. Find a nose, a hat, a scarf and mittens.', r: 130, who: 'snowy' },
+  { id: 'v2', mode: '3d', reg: 'snow', name: 'The fast way down', d: 'From the top of the Frozen Mountain to the bottom in thirty seconds. Knees not included.', r: 160, who: 'rocky' },
+  { id: 'v3', mode: '3d', reg: 'snow', name: 'How to carry a hoot', d: 'Violet\'s foot soup needs hot water, rude coffee and an owl\'s hoot.', r: 190, who: 'violet' },
+  { id: 'v4', mode: '3d', reg: 'snow', name: 'She is ticklish', d: 'Chop Captain Hookbeard\'s ship out of the ice. Gently.', r: 160, who: 'hookbeard' },
+  { id: 'v5', mode: '3d', reg: 'snow', name: 'First you wait, then you panic', d: 'Learn ice fishing from a man who fishes in a bucket.', r: 160, who: 'finn' },
+  { id: 'v6', mode: '3d', reg: 'snow', name: 'Not a football', d: 'Carry a warm owl egg back to its nest. No jumping.', r: 170, who: 'lily' },
+  { id: 'v7', mode: '3d', reg: 'snow', name: 'The robot quiz', d: 'Zippy has five questions. The answers are correct because Zippy wrote them.', r: 140, who: 'zippy' },
+  { id: 'v8', mode: '3d', reg: 'snow', name: 'Nine, nine, fish', d: 'Skate through eight rings on the Frozen Lake. Prince Leo will take the applause.', r: 200, who: 'leo' },
+  { id: 'v9', mode: '3d', reg: 'snow', name: 'Pickle, Sausage and the badger', d: 'Bruno\'s three puppies are somewhere in Blizzard Valley.', r: 180, who: 'bruno' },
+  { id: 'v10', mode: '3d', reg: 'snow', name: 'It was Steve', d: 'Professor Banyan wants to know who made the five ice arches.', r: 180, who: 'banyan' },
+  { id: 'v11', mode: '3d', reg: 'snow', name: 'Hot, for now', d: 'Bring Guguli a hot chocolate in the hot pool before it goes cold.', r: 170, who: 'guguli' },
   { id: 'u11', mode: '3d', reg: 'desert', name: 'Shade for everybody', d: 'Guguli wants umbrellas on the three red towers. High up.', r: 220, who: 'guguli' },
 ];
 /** The 3D story: one long search for the twelve pieces of the Emerald Heart. */
@@ -86,4 +97,18 @@ export const MAIN3D = [
   { id: 'k9', name: 'Bye, cupcake', d: 'Three halls of talking doors. Some lie. All are smug.', r: 180 },
   { id: 'k10', name: 'Do not wake the neighbours', d: 'Six mummies, one chest. Move only while they snore.', r: 200 },
   { id: 'k11', name: 'Five more centuries', d: 'Open the Golden Chamber and talk a Pharaoh out of his night light.', r: 500 },
+];
+/** The 3D story of the snow: eleven points of a broken star and one very worried mother. */
+export const MAIN3S = [
+  { id: 'n1', name: 'Then it went crash', d: 'The Frozen Star has fallen on the island in eleven points. Wake up the village.', r: 90 },
+  { id: 'n2', name: 'The pointy way', d: 'Climb the Frozen Mountain past snowballs the size of a cow. Rex is up there. Somehow.', r: 130 },
+  { id: 'n3', name: 'No yodelling', d: 'The crystals in the Ice Cave will only open up for somebody in the choir.', r: 130 },
+  { id: 'n4', name: 'The noots have it', d: 'Get into the penguin parliament and bring back five very small members.', r: 140 },
+  { id: 'n5', name: 'A disagreement about a hat', d: 'Knock on the Frozen Lake. Sir Reginald Tusk will be with you shortly.', r: 240 },
+  { id: 'n6', name: 'Nobody here, only snow', d: 'Play hide and seek with a young yeti. He is brilliant at it.', r: 150 },
+  { id: 'n7', name: 'Milk is a privilege', d: 'A coffee machine has taken over the research station. Thaw out its vault.', r: 170 },
+  { id: 'n8', name: 'This is the short version', d: 'Lord Frost has prepared a speech. Interrupt it.', r: 260 },
+  { id: 'n9', name: 'It looked like ice cream', d: 'Bruno has licked a lamp post in Blizzard Valley. Light all four and send the storm home.', r: 180 },
+  { id: 'n10', name: 'Keep the lamb alight', d: 'Carry a small flame through a very cold temple.', r: 200 },
+  { id: 'n11', name: 'Wipe your feet', d: 'Put the star together and meet Fluff\'s mother. She has seen your boots.', r: 520 },
 ];
