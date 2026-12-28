@@ -57,6 +57,14 @@ export const CHARS = {
   barry: { name: 'Big Barry', role: 'Bear, picnic organiser', trait: 'Huge, polite, protective of jam', h: 1.5, v: { f: 120, w: 'triangle' }, flair: .9, dance: 0, col: '#8a5a38', quote: 'Did you bring a dish?', own: 1, art: 'barry' },
   nutkin: { name: 'General Nutkin', role: 'Squirrel in charge of all nuts', trait: 'Tiny general, large tank', h: .7, v: { f: 480, w: 'square', lp: 2300 }, flair: 1, dance: 1, col: '#d8743a', quote: 'This means WALNUT.', own: 1, art: 'nutkin' },
   moss: { name: 'Old Mossbeard', role: 'Gardener, forty feet tall', trait: 'Slow, kind, furious about footprints', h: 1.7, v: { f: 90, w: 'triangle' }, flair: .8, dance: 0, col: '#5a9a4a', quote: 'KEEP. OFF. THE. GRASS.', own: 1, art: 'moss' },
+  pinch: { name: 'Mr Pinch', role: 'Secretary of Sunny Heights Society', trait: 'Small moustache, enormous clipboard', h: .86, v: { f: 330, w: 'sawtooth' }, flair: .8, dance: 0, col: '#d8b46a', quote: 'There is a rule about that.', own: 1, art: 'pinch' },
+  walter: { name: 'Walter', role: 'Pigeon, statue owner', trait: 'Says little, sees everything', h: .55, v: { f: 420, w: 'triangle' }, flair: .8, dance: 1, col: '#8a94a8', quote: 'Coo.', own: 1, art: 'walter' },
+  ratclerk: { name: 'Reginald', role: 'Rat, toll booth clerk', trait: 'Loves forms, hates cheese', h: .55, v: { f: 520, w: 'square' }, flair: .8, dance: 0, col: '#7a6e7c', quote: 'Ticket.', own: 1, art: 'ratclerk' },
+  foreman: { name: 'Foreman 3000', role: 'Machine in charge of all machines', trait: 'Never late, never sorry', h: 1.4, v: { f: 110, w: 'square' }, flair: .8, dance: 0, col: '#f0b03c', quote: 'YOUR BREAK HAS ENDED.', own: 1, art: 'foreman' },
+  rexella: { name: 'Rexella', role: 'Exhibit nine, tyrannosaur', trait: 'Sixty-six million years old, still a puppy', h: 1.5, v: { f: 130, w: 'sawtooth' }, flair: .8, dance: 1, col: '#f4ead0', quote: 'ROAR. That means hello.', own: 1, art: 'rexella' },
+  keeper: { name: 'The Vault Keeper', role: 'Safe, on legs', trait: 'Trusts nobody, least of all you', h: 1.6, v: { f: 85, w: 'square' }, flair: .8, dance: 0, col: '#d8a83c', quote: 'THE CODE IS NOT 1234.', own: 1, art: 'keeper' },
+  colin: { name: 'Colin', role: 'Hamster, night shift', trait: 'Runs the whole vault. Literally', h: .5, v: { f: 640, w: 'triangle' }, flair: .8, dance: 1, col: '#e0a04c', quote: 'I have not had a day off since the wheel.', own: 1, art: 'colin' },
+  gap: { name: 'The Gap', role: 'Space between a train and a platform', trait: 'Nobody ever asks how it is', h: .4, v: { f: 95, w: 'triangle' }, flair: .8, dance: 0, col: '#ffe06a', quote: 'Mind yourself.', own: 1, art: 'gap' },
 };
 export const nameOf = id => CHARS[id]?.name || id;
 const PALS = ['aman', 'ishu', 'kukku', 'guguli'];
