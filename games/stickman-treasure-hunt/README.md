@@ -2,9 +2,10 @@
 
 A funny treasure hunting game in one browser page, with a mission game in 2D and a semi open world in 3D. No install and no build step.
 
-- **2D adventure:** 23 maps so far, all 12 of the Jungle and all 11 of the Desert, with side quests, choice scenes, puzzles and bosses
+- **Two versions to pick from at the start:** Version 1 is the first 2D game, with its 12 jungle maps just as they were. Version 2 is the big one with new tools, voices and regions. Each keeps its own progress
+- **2D adventure:** 34 maps so far, all of the Jungle, the Desert and Snow and Ice, with side quests, choice scenes, puzzles and bosses
 - **3D adventure:** two islands to walk, climb, swim, glide and ride across. The Jungle has 12 missions and 12 side quests. The Desert has 11 missions, 11 side quests, 3 bosses and a camel called Humphrey
-- Aman as the hero, and his friends Ishu, Kukku and Guguli. One of them walks along in the 2D maps and helps
+- Aman as the hero, and his friends Ishu, Kukku and Guguli. Play as any of them from the start, and swap to a rested friend in the middle of a 2D mission when Aman is tired
 - Rope, pickaxe, sword, bow and more, each found on a different map
 - Spoken lines for everybody, with an off switch in Settings
 - Landscape or portrait, picked at the start and changed any time in Settings
@@ -30,12 +31,14 @@ Serve the folder with any static web server and open `index.html`, for example `
 | Talk, open, use | button that appears | E |
 | Dig | dig button | F |
 | Map | map button | M |
+| Swap to a friend, in 2D | face button, top left | T |
 | Bag | bag button | I or Tab |
 | Pause | top right | Esc |
 
 ## Folders
 
 - `js/core/` drawing, sound, voices, saves and characters, `js/data/` people, maps, items and quests
+- `v1/` the first version of the 2D game, `js/switch.js` changes between the two
 - `js/two/` the 2D game, `js/three/` the 3D game, `js/ui/` the opening and the menus
 - `assets/` characters, voices and fonts, `lib/` three.js
 

@@ -5,3 +5,7 @@ import './desert.js';
 import './lv_d.js';
 import './lv_e.js';
 import './lv_f.js';
+import './snow.js';
+import './lv_g.js';
+import './lv_h.js';
+import './lv_i.js';
