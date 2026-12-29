@@ -15,6 +15,10 @@ export class Level {
   /** kinds: void, spike (d deep), water (d deep), mud, thorn */
   gap(n, kind = 'void', d = 4) { this.x0 = this.x; for (let i = 0; i < n; i++) { if (kind === 'void') this.col(this.x, this.y, false); else { const c = this.ceilH; this.ceilH = c ? c + d : 0; this.col(this.x, this.y + d); this.ceilH = c; if (kind === 'spike') this.set(this.x, this.y + d - 1, SPK); } this.x++; } if (kind === 'water' || kind === 'mud') this.water.push({ x: this.x0 * TS, y: (this.y + .35) * TS, w: n * TS, h: (d - .35) * TS, kind }); return this; }
   pool(n, d, o = {}) { this.gap(n, 'water', d); Object.assign(this.water[this.water.length - 1], o); return this; }
+  /** The whole map lies under the sea from row y down (x = where it starts). */
+  sea(y = 0, x = -9) { this.water.push({ x: x * TS, y: y * TS, w: (this.W + 40) * TS, h: (this.H - y + 2) * TS, kind: 'water', sea: 1 }); return this; }
+  /** Air under the sea, as a box: dx tiles along, w wide, h high, standing on the ground there. */
+  air(dx, w, h, o = {}) { (this.dry ||= []).push({ x: (this.x0 + dx) * TS, y: (this.y - h - (o.dy || 0)) * TS, w: w * TS, h: h * TS, ...o }); return this; }
   // things placed relative to the start of the last stretch: dx tiles along, dy tiles above the ground there
   put(t, dx, dy = 0, o = {}) { this.ents.push({ t, x: (this.x0 + dx + .5) * TS, y: (this.y - dy) * TS, ...o }); return this; }
   abs(t, x, y, o = {}) { this.ents.push({ t, x: (x + .5) * TS, y: y * TS, ...o }); return this; }

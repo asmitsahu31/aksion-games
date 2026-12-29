@@ -134,7 +134,7 @@ addLevel({
     // swing road over the pit
     L.up(1).flat(6).put('monkey', 4); L.gap(20).put('rope', 3, 9, { lt: 6, vine: 1 }).put('rope', 10, 9, { lt: 6, vine: 1 }).put('rope', 17, 9, { lt: 6, vine: 1 }).plat(6, 1, 1).plat(13, 1, 1).coins(4, 4, 13, 1).flat(8).put('camp', 2).put('monkey', 6).put('pot', 4);
     // banana cannons: barrels that fire you
-    L.up(2).flat(5).put('cannon', 3, 0, { a: -.95, v: 1590 }).gap(18).coins(2, 6, 12, 3).put('idol', 9, 7.4).flat(9).put('cage', 6, 0, { pet: 'monkey', id: 'g1' }).put('camp', 2).zone('hint', -23, 5, 0, 7, { s: 'Climb into the barrel. Press jump to fire yourself.' });
+    L.up(2).flat(5).put('cannon', 3, 0, { a: -.95, v: 1590 }).gap(18).coins(2, 6, 12, 3).put('idol', 9, 8.6).flat(9).put('cage', 6, 0, { pet: 'monkey', id: 'g1' }).put('camp', 2).zone('hint', -23, 5, 0, 7, { s: 'Climb into the barrel. Press jump to fire yourself.' });
     // mango mountain
     L.wall(8, 1, 4).up(4).flat(8).put('monkey', 5, 0, { hat: 1 }).up(4).flat(7).put('spring', 4).put('food', 1).up(6).flat(10).put('monkey', 5).put('chest', 8, 0, { c: 30, id_: '8r', tr: 'ruby' }).put('camp', 1);
     // drop down through hoops of coins
