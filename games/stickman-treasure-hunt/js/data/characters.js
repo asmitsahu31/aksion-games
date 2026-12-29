@@ -71,6 +71,13 @@ export const CHARS = {
   squid: { name: 'Admiral Squidbeard', role: 'Keeper of the Pearl of Tides', trait: 'Eight arms, nine stamps, no patience', h: 1.7, v: { f: 80, w: 'sawtooth', lp: 700 }, flair: .8, dance: 0, col: '#8a5ab8', quote: 'Have you filled in form 27B?', own: 1, art: 'squid' },
   wanda: { name: 'Wanda', role: 'Whale, front door', trait: 'Opens for the right reasons', h: 1.4, v: { f: 70, w: 'sine' }, flair: .5, dance: 0, col: '#5a9ad0', quote: 'I am a door. I am also a lady.', own: 1, art: 'wanda' },
   gap: { name: 'The Gap', role: 'Space between a train and a platform', trait: 'Nobody ever asks how it is', h: .4, v: { f: 95, w: 'triangle' }, flair: .8, dance: 0, col: '#ffe06a', quote: 'Mind yourself.', own: 1, art: 'gap' },
+  edna: { name: 'Edna', role: 'Giant eagle, everybody\'s mum', trait: 'You look thin. Sit down', h: 1.6, v: { f: 170, w: 'triangle' }, flair: .9, dance: 0, col: '#8a5a3c', quote: 'Have you got a scarf? Take two.', own: 1, art: 'edna' },
+  bao: { name: 'Bao', role: 'Red panda, head monk, head of gifts', trait: 'Calm until somebody touches the display', h: .9, v: { f: 200, w: 'sine' }, flair: .4, dance: 0, col: '#d8622c', quote: 'Breathe in. Breathe out. That will be four coins.', own: 1, art: 'bao' },
+  punch: { name: 'Inspector Punch', role: 'Mole, inspects tickets', trait: 'Has never let anybody travel', h: 1.3, v: { f: 90, w: 'sawtooth', lp: 800 }, flair: .8, dance: 0, col: '#2f4f9a', quote: 'Tickets, please. All of them.', own: 1, art: 'punch' },
+  bonk: { name: 'Bonk', role: 'Dinosaur, aged four', trait: 'Loves everybody. Weighs nine tons', h: 1.3, v: { f: 75, w: 'triangle' }, flair: 1, dance: 0, col: '#7a9c5a', quote: 'BONK!', own: 1, art: 'bonk' },
+  magma: { name: 'Madame Magma', role: 'Opera singer, volcano', trait: 'Every performance is her last', h: 1.8, v: { f: 230, w: 'sawtooth', lp: 1500 }, flair: 1, dance: 1, col: '#ff7a2e', quote: 'I do not erupt, darling. I PERFORM.', own: 1, art: 'magma' },
+  ledger: { name: 'Ledgerwing', role: 'Chartered accountant, dragon', trait: 'Counts it every night. Loses count at seven', h: 1.8, v: { f: 65, w: 'sawtooth', lp: 650 }, flair: .7, dance: 0, col: '#4a9c6a', quote: 'There are nine million coins here. One of them is missing.', own: 1, art: 'ledger' },
+  clink: { name: 'Clink', role: 'Crystal snail, conductor', trait: 'Has never once been in a hurry', h: .7, v: { f: 260, w: 'sine' }, flair: 1, dance: 0, col: '#a88af8', quote: 'From the top! Slowly!', own: 1, art: 'clink' },
 };
 export const nameOf = id => CHARS[id]?.name || id;
 const PALS = ['aman', 'ishu', 'kukku', 'guguli'];
