@@ -112,6 +112,17 @@ export const SIDE = [
   { id: 'w9', mode: '3d', reg: 'forest', name: 'Rule thirty-one', d: 'Bonk ten moles in thirty seconds. They like it.', r: 190, who: 'tina' },
   { id: 'w10', mode: '3d', reg: 'forest', name: 'Falling upwards', d: 'Catch seven bubbles before they reach the moon.', r: 200, who: 'violet' },
   { id: 'w11', mode: '3d', reg: 'forest', name: 'A sulking seed', d: 'Carry water across the garden without spilling it.', r: 230, who: 'emma' },
+  { id: 'p1', mode: '3d', reg: 'ocean', name: 'Five more minutes', d: 'Five swimmers fell asleep on their rubber rings and drifted out to sea.', r: 170, who: 'croco' },
+  { id: 'p2', mode: '3d', reg: 'ocean', name: 'A map with riddles', d: 'Goldtooth has a treasure map. It rhymes a bit. He cannot read it.', r: 180, who: 'goldtooth' },
+  { id: 'p3', mode: '3d', reg: 'ocean', name: 'Six little crabs', d: 'Shelby\'s children are playing house. In other people\'s houses.', r: 180, who: 'shelby' },
+  { id: 'p4', mode: '3d', reg: 'ocean', name: 'The royal holiday album', d: 'Take five photographs for Prince Leo. Try to keep your thumb out of them.', r: 190, who: 'leo' },
+  { id: 'p5', mode: '3d', reg: 'ocean', name: 'Hide and shriek', d: 'Ghosty is see-through and plays hide and seek. That should not be allowed.', r: 180, who: 'ghosty' },
+  { id: 'p6', mode: '3d', reg: 'ocean', name: 'Milk teeth', d: 'Doctor Tailor needs six shark teeth. The other sharks still have theirs in.', r: 190, who: 'crocprof' },
+  { id: 'p7', mode: '3d', reg: 'ocean', name: 'Turbo turtle', d: 'Dr Volt has invented an underwater race. Tilda has painted flames on herself.', r: 210, who: 'volt' },
+  { id: 'p8', mode: '3d', reg: 'ocean', name: 'He has never hit anything', d: 'Captain Hookbeard owns a cannon. Show him how to use it.', r: 190, who: 'hookbeard' },
+  { id: 'p9', mode: '3d', reg: 'ocean', name: 'Sausages on a volcano', d: 'Bruno cooks over the steam holes. One moment they are pink, the next they are coal.', r: 190, who: 'bruno' },
+  { id: 'p10', mode: '3d', reg: 'ocean', name: 'A statue that hums is happy', d: 'Four statues in Atlantis have not spoken for a thousand years. Turn them round.', r: 200, who: 'banyan' },
+  { id: 'p11', mode: '3d', reg: 'ocean', name: 'The royal cavalry', d: 'Six seahorses have bolted. They heard the word "parade".', r: 190, who: 'kipper' },
   { id: 'j1', mode: '3d', reg: 'city', name: 'Taxi! Taxi!', d: 'Rani the rickshaw needs customers. Kukku needs to be in three places at once.', r: 170, who: 'kukku' },
   { id: 'j2', mode: '3d', reg: 'city', name: 'Very badly parked', d: 'Five tickets for five cars. One of them is on a roof.', r: 160, who: 'baldcop' },
   { id: 'j3', mode: '3d', reg: 'city', name: 'Gnome roll call', d: 'Six gnomes have gone for a walk. Rule 72 says that they may not.', r: 170, who: 'pinch' },
@@ -168,6 +179,19 @@ export const MAIN3S = [
   { id: 'n11', name: 'Wipe your feet', d: 'Put the star together and meet Fluff\'s mother. She has seen your boots.', r: 520 },
 ];
 /** The eleven missions of the 3D city. */
+export const MAIN3O = [
+  { id: 'r1', name: 'The sea is closed', d: 'Somebody has put a sign on the sea. To get through, the ship needs form 27B. With eleven stamps.', r: 100 },
+  { id: 'r2', name: 'Target practice', d: 'The pirate stamp is at the top of the mast. The pirates are firing at everything. Even at the weather.', r: 160 },
+  { id: 'r3', name: 'One careful owner', d: 'Shelby sells bubble helmets. The price is five pearls. The clams do not agree.', r: 180 },
+  { id: 'r4', name: 'Something dry', d: 'King Kipper lives at the bottom of the sea. He wants something dry. Bring toast. In a bubble.', r: 190 },
+  { id: 'r5', name: 'The Soggy Biscuit', d: 'Ghosty has a concert in the wreck tonight. He has lost his ears. Play the tune back to him.', r: 190 },
+  { id: 'r6', name: 'Free hugs', d: 'A very lonely shark with three hundred teeth would like a hug.', r: 270 },
+  { id: 'r7', name: 'The Dark tickles', d: 'It lives in the Deep Ocean Cave. Run from lamp to lamp and guard your armpits.', r: 200 },
+  { id: 'r8', name: 'Guests use the cannon', d: 'Captain Polly says everything twice. He also does everything twice. Mind your head. Mind your head.', r: 290 },
+  { id: 'r9', name: 'Bless you, volcano', d: 'A stamp has blown up into the sky. You need a volcano, a leaf and a pinch of pepper.', r: 230 },
+  { id: 'r10', name: 'The plug is on the ceiling', d: 'Fill the giant bath of Atlantis, float up to the top and pull the plug.', r: 230 },
+  { id: 'r11', name: 'Form 27B', d: 'The front door is a whale. Behind her, an admiral is counting the sea.', r: 600 },
+];
 export const MAIN3C = [
   { id: 'c1', name: 'The mayor made a nest', d: 'The Golden Ticket was torn into eleven scraps. The mayor did it. The mayor is a pigeon.', r: 100 },
   { id: 'c2', name: 'The number nine does not stop', d: 'A scrap is stuck to the roof of a bus. The bus has never stopped. Jump on.', r: 160 },

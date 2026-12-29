@@ -50,7 +50,9 @@ export class Kit {
   build() { const tx = this.tx, mk = (pos, idx, nor, colr, sw) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); if (nor) g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); if (colr) g.setAttribute('color', new T.Float32BufferAttribute(colr, 3)); if (nor) g.setAttribute('tx', new T.Float32BufferAttribute(tx, 3)); if (sw) g.setAttribute('sway', new T.Float32BufferAttribute(sw, 1)); g.setIndex(pos.length / 3 > 65535 ? new T.Uint32BufferAttribute(idx, 1) : new T.Uint16BufferAttribute(idx, 1)); g.computeBoundingSphere(); return g; }; const geo = mk(this.p, this.i, this.n, this.c, this.w); let ink = null; if (this.ii.length) { const P = this.p.map((x, i) => x + this.s[i]); ink = mk(P, this.ii, null, null, this.w); } return { geo, ink, cols: this.cols }; }
   mesh(o = {}) { const { geo, ink } = this.build(), g = new T.Group(), m = new T.Mesh(geo, o.mat || MAT); m.castShadow = o.cast ?? true; m.receiveShadow = o.recv ?? true; g.add(m); g.body = m; if (ink && o.ink !== false) { const k = new T.Mesh(ink, INKM); g.add(k); g.ink = k; } return g; }
 }
-export const U = { time: { value: 0 }, wind: { value: 1 }, lit: { value: 0 } };
+export const U = { time: { value: 0 }, wind: { value: 1 }, lit: { value: 0 }, sea: { value: new T.Vector2(0, 0) } };
+/** Light dancing on everything below the waterline. */
+export const CAUST = 'uniform vec2 uSea; float caust(vec3 p){ if (uSea.y <= 0. || p.y > -.1 || p.x > 1000.) return 0.; vec2 q = p.xz * .85 + p.y * .2; float a = sin(q.x + sin(q.y * 1.1 + uSea.x) * 1.3) + sin(q.y * 1.25 + sin(q.x * .9 - uSea.x * .8) * 1.4), b = sin(q.x * 1.9 - uSea.x * .7 + sin(q.y * 1.7)) + sin(q.y * 2.1 + uSea.x * .9); float c = pow(max(0., 1. - abs(a + b * .35) * .62), 5.); return c * uSea.y * smoothstep(-.1, -1.2, p.y) * exp(p.y * .055); }\n';
 /** Every painted thing shares this material, so the graphics card hardly has to switch. Leaves sway with the wind. */
 const wind = s => { s.uniforms.uT = U.time; s.uniforms.uW = U.wind; s.vertexShader = 'attribute float sway; uniform float uT; uniform float uW;\n' + s.vertexShader.replace('#include <begin_vertex>', `vec3 transformed = vec3(position); if (sway > 0.) { vec4 wp = modelMatrix * vec4(position, 1.);
 #ifdef USE_INSTANCING
@@ -59,13 +61,13 @@ const wind = s => { s.uniforms.uT = U.time; s.uniforms.uW = U.wind; s.vertexShad
  float a = uT * 1.7 + wp.x * .35 + wp.z * .27; transformed.x += sin(a) * sway * uW; transformed.z += cos(a * .8) * sway * uW * .7; transformed.y += sin(a * 1.3) * sway * uW * .3; }`); };
 /** Painted tiles on everything: colour from the model, detail and small bumps from the tile, moss on old stone. */
 export const BUMP = { on: 1 };
-export const tiled = (s, mat) => { s.uniforms.uTex = TEX; s.uniforms.uTk = TK; s.uniforms.uMoss = MOSS; s.uniforms.uMossC = MOSSC; s.uniforms.uLit = U.lit; s.vertexShader = 'attribute vec3 tx; varying vec3 vTx; varying float vUp; varying vec3 vWp;\n' + s.vertexShader.replace('#include <fog_vertex>', `#include <fog_vertex>
+export const tiled = (s, mat) => { s.uniforms.uTex = TEX; s.uniforms.uTk = TK; s.uniforms.uMoss = MOSS; s.uniforms.uMossC = MOSSC; s.uniforms.uLit = U.lit; s.uniforms.uSea = U.sea; s.vertexShader = 'attribute vec3 tx; varying vec3 vTx; varying float vUp; varying vec3 vWp;\n' + s.vertexShader.replace('#include <fog_vertex>', `#include <fog_vertex>
  vTx = tx; vec4 wq = vec4(transformed, 1.); vec3 nq = normal;
 #ifdef USE_INSTANCING
  wq = instanceMatrix * wq; nq = mat3(instanceMatrix) * nq;
 #endif
- vWp = (modelMatrix * wq).xyz; vUp = normalize(mat3(modelMatrix) * nq).y;`); s.fragmentShader = 'precision highp sampler2DArray; uniform sampler2DArray uTex; uniform float uTk, uMoss, uLit; uniform vec4 uMossC; varying vec3 vTx; varying float vUp; varying vec3 vWp;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
- float tl = floor(vTx.z + .5); vec4 tq = texture(uTex, vec3(vTx.xy, tl)); diffuseColor.rgb *= mix(vec3(1.), tq.rgb * 2., uTk);
+ vWp = (modelMatrix * wq).xyz; vUp = normalize(mat3(modelMatrix) * nq).y;`); s.fragmentShader = 'precision highp sampler2DArray; uniform sampler2DArray uTex; uniform float uTk, uMoss, uLit; uniform vec4 uMossC; varying vec3 vTx; varying float vUp; varying vec3 vWp;\n' + CAUST + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+ float tl = floor(vTx.z + .5); vec4 tq = texture(uTex, vec3(vTx.xy, tl)); diffuseColor.rgb *= mix(vec3(1.), tq.rgb * 2., uTk); diffuseColor.rgb *= 1. + caust(vWp) * (.4 + .6 * max(0., vUp)) * 1.5;
  if (tl == 16. && uLit > 0.) { vec2 wf = fract(vTx.xy * 2.), wc = floor(vTx.xy * 2.); float wm = step(.23, wf.x) * step(wf.x, .77) * step(.2, wf.y) * step(wf.y, .78), wh = fract(sin(dot(wc, vec2(12.98, 78.23))) * 437.58); totalEmissiveRadiance += wm * step(.52, wh) * uLit * mix(vec3(1., .72, .32), vec3(.8, .9, 1.), step(.93, wh)) * (.55 + .4 * fract(wh * 7.)); }
  if (uMoss > 0. && (tl == 4. || tl == 7. || tl == 10. || tl == 15.)) { float mn = texture(uTex, vec3(vWp.xz * .11 + vWp.y * .07, 0.)).a; float mk = smoothstep(.45, .72, mn + vUp * .34 - (1. - vUp) * .1 - .18) * uMoss * (.35 + .65 * smoothstep(.1, .7, vUp)); vec4 mt = texture(uTex, vec3(vWp.xz * .4 + vWp.y * .3, uMossC.w)); diffuseColor.rgb = mix(diffuseColor.rgb, uMossC.rgb * mt.rgb * 2., mk * .8); }`).replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
 #ifdef BUMPY

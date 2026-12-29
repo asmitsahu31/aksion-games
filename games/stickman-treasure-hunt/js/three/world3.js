@@ -8,7 +8,7 @@ export class Solid3 {
   addDyn(s) { if (s.k === 'b') { s.c = Math.cos(s.ry || 0); s.s = Math.sin(s.ry || 0); } this.dyn.push(s); return s; } drop(s) { const i = this.dyn.indexOf(s); if (i >= 0) this.dyn.splice(i, 1); }
   near(x, z, r) { const B = this.buf; B.length = 0; const T = ++this.tick; for (let i = Math.floor((x - r) / G8); i <= Math.floor((x + r) / G8); i++) for (let j = Math.floor((z - r) / G8); j <= Math.floor((z + r) / G8); j++) { const l = this.g.get(this.key(i + 1000, j + 1000)); if (l) for (const s of l) if (s.q !== T) { s.q = T; B.push(s); } } for (const s of this.dyn) if (!s.off && Math.abs(s.x - x) < r + 6 && Math.abs(s.z - z) < r + 6) B.push(s); return B; }
   floor(x, z) { return this.room ? this.room.floor(x, z) : this.L.y(x, z); }
-  water(x, z) { return this.room ? this.room.water ?? -99 : this.L.water(x, z); }
+  water(x, z, y) { const D = this.room ? this.room.dry : this.dry; if (D && y !== undefined) for (const d of D) { const a = x - d.x, b = z - d.z, e = y + .7 - d.y; if (a * a + b * b + e * e < d.r * d.r) return -99; } return this.room ? this.room.water ?? -99 : this.L.water(x, z); }
   /** Highest place to stand that is not above y + step. */
   ground(x, z, y, step = .5, r = .2) { let b = this.floor(x, z), on = null; for (const s of this.near(x, z, 1)) { if (s.y1 > y + step || s.y1 < b || s.tree || s.rail) continue; if (inside(s, x, z, r)) { b = s.y1; on = s; } } this.on = on; return b; }
   ceil(x, z, y, h) { for (const s of this.near(x, z, 1)) if (s.y0 > y + h * .5 && s.y0 < y + h && inside(s, x, z, .2)) return true; return false; }

@@ -150,7 +150,7 @@ const Sd = {
 // ---- the engine that runs them --------------------------------------------------------------------------------------------------
 class Run {
   constructor(S, q, def, side) { Object.assign(this, { S, c: S.c, q, def, side, i: 0, st: {}, own: [] }); }
-  get s() { return this.def[this.i]; } put(e) { const x = this.c.put(e); if (x) { x.tag = this.q.id; this.own.push(x); } return x; } foe(t, x, z) { const f = this.c.foe(t, x, z, { tag: this.q.id }); this.own.push(f); return f; }
+  get s() { return this.def[this.i]; } put(e) { const x = this.c.put(e); if (x) { x.tag = this.q.id; this.own.push(x); } return x; } foe(t, x, z, o) { const f = this.c.foe(t, x, z, { tag: this.q.id, ...o }); this.own.push(f); return f; }
   clean() { for (const e of this.own) if (e.kill) { if (!e.dead) { e.dead = 1; } } else if (!e.gone) this.c.gone(e); this.own = []; }
   enter(i) { this.clean(); this.i = i; this.st = {}; const c = this.c, s = this.s; if (!s) return; const rec = this.side ? (c.S3.side[this.q.id] = i) : (c.S3.step = i); if (s.ok && s.ok(c)) return this.next(1); if (s.room && c.room?.id !== s.room) { this.wait = 1; return; } this.wait = 0; s.on && s.on(c, this); }
   async next(quiet) { if (this.busy) return; this.busy = 1; const s = this.s, S = this.S, my = S.c.st; this.S.timer = null; if (s.out && !quiet) { try { await s.out(this.c, this); } catch (e) { console.error(e); } } this.busy = 0; if (S.c.st !== my) return; if (this.i + 1 >= this.def.length) return S.finish(this); if (!quiet) sfx('level'); this.enter(this.i + 1); save(); }
