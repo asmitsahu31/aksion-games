@@ -101,6 +101,17 @@ export const SIDE = [
   { id: 'w9', mode: '3d', reg: 'forest', name: 'Rule thirty-one', d: 'Bonk ten moles in thirty seconds. They like it.', r: 190, who: 'tina' },
   { id: 'w10', mode: '3d', reg: 'forest', name: 'Falling upwards', d: 'Catch seven bubbles before they reach the moon.', r: 200, who: 'violet' },
   { id: 'w11', mode: '3d', reg: 'forest', name: 'A sulking seed', d: 'Carry water across the garden without spilling it.', r: 230, who: 'emma' },
+  { id: 'j1', mode: '3d', reg: 'city', name: 'Taxi! Taxi!', d: 'Rani the rickshaw needs customers. Kukku needs to be in three places at once.', r: 170, who: 'kukku' },
+  { id: 'j2', mode: '3d', reg: 'city', name: 'Very badly parked', d: 'Five tickets for five cars. One of them is on a roof.', r: 160, who: 'baldcop' },
+  { id: 'j3', mode: '3d', reg: 'city', name: 'Gnome roll call', d: 'Six gnomes have gone for a walk. Rule 72 says that they may not.', r: 170, who: 'pinch' },
+  { id: 'j4', mode: '3d', reg: 'city', name: 'One wheel goes left', d: 'Kick three runaway trolleys back into the trolley park.', r: 180, who: 'penny' },
+  { id: 'j5', mode: '3d', reg: 'city', name: 'Things on high things', d: 'Harvey left three spare parts on a crane, a chimney and a roof.', r: 190, who: 'harvey' },
+  { id: 'j6', mode: '3d', reg: 'city', name: 'A duck too far', d: 'Six rubber ducks have sailed away down the canal. Take the pedal boat.', r: 180, who: 'billy' },
+  { id: 'j7', mode: '3d', reg: 'city', name: 'Warmer, warmer', d: 'Prince Leo dropped his crown jewels. He only knows if you are warm or cold.', r: 180, who: 'leo' },
+  { id: 'j8', mode: '3d', reg: 'city', name: 'She buries things', d: 'Rexella has buried four of the museum\'s best bones. All over town.', r: 190, who: 'banyan' },
+  { id: 'j9', mode: '3d', reg: 'city', name: 'Rings of Rocky', d: 'Glide through six rings from the highest roof in town.', r: 210, who: 'rocky' },
+  { id: 'j10', mode: '3d', reg: 'city', name: 'Are you a robot?', d: 'Zippy must be sure. Answer three questions like a proper machine.', r: 160, who: 'zippy' },
+  { id: 'j11', mode: '3d', reg: 'city', name: 'The man with the long coat', d: 'Follow a suspect across town. Not too close. Not too far.', r: 240, who: 'nina' },
 ];
 /** The 3D story: one long search for the twelve pieces of the Emerald Heart. */
 export const MAIN3 = [
@@ -144,6 +155,20 @@ export const MAIN3S = [
   { id: 'n9', name: 'It looked like ice cream', d: 'Bruno has licked a lamp post in Blizzard Valley. Light all four and send the storm home.', r: 180 },
   { id: 'n10', name: 'Keep the lamb alight', d: 'Carry a small flame through a very cold temple.', r: 200 },
   { id: 'n11', name: 'Wipe your feet', d: 'Put the star together and meet Fluff\'s mother. She has seen your boots.', r: 520 },
+];
+/** The eleven missions of the 3D city. */
+export const MAIN3C = [
+  { id: 'c1', name: 'The mayor made a nest', d: 'The Golden Ticket was torn into eleven scraps. The mayor did it. The mayor is a pigeon.', r: 100 },
+  { id: 'c2', name: 'The number nine does not stop', d: 'A scrap is stuck to the roof of a bus. The bus has never stopped. Jump on.', r: 160 },
+  { id: 'c3', name: 'Rule 611', d: 'When the whistle blows, nobody moves. Cross the lawn of Sunny Heights without a fine.', r: 170 },
+  { id: 'c4', name: 'Exactly one hundred', d: 'Everything must go. Spend exactly 100 coins at the mall. Not 99. Not 101.', r: 170 },
+  { id: 'c5', name: 'Employee of the month', d: 'Clock in at the old factory and meet the foreman. He is made of iron and opinions.', r: 270 },
+  { id: 'c6', name: 'Gone fishing', d: 'The pond in the park is full of things that are not fish.', r: 180 },
+  { id: 'c7', name: 'How are you, Gap?', d: 'Everybody minds the Gap. Nobody has ever asked how it is.', r: 190 },
+  { id: 'c8', name: 'Fetch', d: 'Put the museum labels back. Then play with a dog that is sixty six million years old.', r: 290 },
+  { id: 'c9', name: 'Up. Then more up', d: 'Eight roofs, one lift, one washing line and Rocky, who does not say much.', r: 210 },
+  { id: 'c10', name: 'Me, myself and me', d: 'Dr Volt has built a machine that copies the last few seconds of you. What could go wrong?', r: 220 },
+  { id: 'c11', name: 'Click, click, click', d: 'Open the vault by ear. Then find out who is driving the Vault Keeper.', r: 580 },
 ];
 export const MAIN3F = [
   { id: 'o1', name: 'Bless you', d: 'The Shadow King has sneezed eleven emerald leaves off the Great Oak. Three trees know where one is. Two of them are lying.', r: 100 },
