@@ -52,7 +52,7 @@ export class Kit {
 }
 export const U = { time: { value: 0 }, wind: { value: 1 }, lit: { value: 0 }, sea: { value: new T.Vector2(0, 0) } };
 /** Light dancing on everything below the waterline. */
-export const CAUST = 'uniform vec2 uSea; float caust(vec3 p){ if (uSea.y <= 0. || p.y > -.1 || p.x > 1000.) return 0.; vec2 q = p.xz * .85 + p.y * .2; float a = sin(q.x + sin(q.y * 1.1 + uSea.x) * 1.3) + sin(q.y * 1.25 + sin(q.x * .9 - uSea.x * .8) * 1.4), b = sin(q.x * 1.9 - uSea.x * .7 + sin(q.y * 1.7)) + sin(q.y * 2.1 + uSea.x * .9); float c = pow(max(0., 1. - abs(a + b * .35) * .62), 5.); return c * uSea.y * smoothstep(-.1, -1.2, p.y) * exp(p.y * .055); }\n';
+export const CAUST = 'uniform vec2 uSea; float caust(vec3 p){ if (uSea.y <= 0. || p.y > -.1 || p.x > 1000.) return 0.; vec2 q = p.xz * .85 + p.y * .2; float a = sin(q.x + sin(q.y * 1.1 + uSea.x) * 1.3) + sin(q.y * 1.25 + sin(q.x * .9 - uSea.x * .8) * 1.4), b = sin(q.x * 1.9 - uSea.x * .7 + sin(q.y * 1.7)) + sin(q.y * 2.1 + uSea.x * .9); float c = pow(max(0., 1. - abs(a + b * .35) * .62), 5.); return c * uSea.y * (1. - smoothstep(-1.2, -.1, p.y)) * exp(p.y * .055); }\n';
 /** Every painted thing shares this material, so the graphics card hardly has to switch. Leaves sway with the wind. */
 const wind = s => { s.uniforms.uT = U.time; s.uniforms.uW = U.wind; s.vertexShader = 'attribute float sway; uniform float uT; uniform float uW;\n' + s.vertexShader.replace('#include <begin_vertex>', `vec3 transformed = vec3(position); if (sway > 0.) { vec4 wp = modelMatrix * vec4(position, 1.);
 #ifdef USE_INSTANCING
