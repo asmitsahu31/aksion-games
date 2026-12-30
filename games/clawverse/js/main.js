@@ -8,7 +8,7 @@ import { ROOM, ROOMS } from './world/rooms.js';
 import { cfgOf, dropBake, drawMachine, machineSprite } from './world/scenery.js';
 import { play, setApp, pause, playing, game, medalOf, MEDAL } from './games/host.js';
 import { playClaw } from './games/claw.js';
-import { playCapsule, playWheel, playBox, playPack, wheelOdds } from './games/luck.js';
+import { playWheel, playBox, playPack, wheelOdds } from './games/luck.js'; import { playCapsule } from './games/capsule.js';
 import './games/sports.js'; import './games/carnival.js'; import './games/arcade.js'; import './games/shoot.js'; import './games/scratch.js';
 import { CARDGAME, raceDef } from './games/action.js';
 import { GAME, PACKS, TRACKS, KEYS, CLAWS, GAMES } from './data/machines.js';
