@@ -40,25 +40,34 @@ export const alpha = (hex, a) => (hex.length === 4 ? '#' + hex[1] + hex[1] + hex
 export function canvas(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; }
 
 // ---- pen ----
+// HD: art is cached at the phone's own sharpness, and every outlined shape is lit from above instead of being one flat colour
+export const HD = Math.max(2, Math.min(2.6, (typeof devicePixelRatio === 'number' && devicePixelRatio) || 1));
+const lit = new Map();
+function light(x, col, y0, y1) {
+  if (col === '#fff') col = '#ffffff'; if (typeof col !== 'string' || col.length !== 7 || col[0] !== '#' || col === INK || !(y1 - y0 >= 9) || y1 - y0 > 5000) return col;
+  y0 = Math.round(y0 / 3) * 3; y1 = Math.round(y1 / 3) * 3; if (y1 <= y0) return col; const k = col + y0 + '|' + y1; let g = lit.get(k); if (g) return g;
+  g = x.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, tint(col, 9)); g.addColorStop(.42, col); g.addColorStop(1, tint(col, col === '#ffffff' ? -9 : -11)); if (lit.size > 5000) lit.clear(); lit.set(k, g); return g;
+}
 export class Pen {
   constructor(ctx, lw = 3, ink = INK) { this.x = ctx; this.lw = lw; this.ink = ink; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; }
   // draw path d, fill it, clip an optional pattern inside, then ink the edge
   _(fill, pat, lw, d) {
     const x = this.x;
-    if (fill) { x.fillStyle = fill; x.fill(); }
+    if (fill) { x.fillStyle = lw === 0 || (lw === undefined && !this.lw) ? fill : light(x, fill, this.y0, this.y1); x.fill(); }
     if (pat) { x.save(); x.clip(); pat(this); x.restore(); if (d) d(); }
     lw = lw === undefined ? this.lw : lw;
     if (lw) { x.lineWidth = lw; x.strokeStyle = this.ink; x.stroke(); }
     return this;
   }
   $(d, fill, pat, lw) { d(); return this._(fill, pat, lw, d); }
-  c(cx, cy, r, fill, pat, lw) { const x = this.x; return this.$(() => { x.beginPath(); x.arc(cx, cy, Math.max(0, r), 0, TAU); }, fill, pat, lw); }
-  e(cx, cy, rx, ry, fill, rot = 0, pat, lw) { const x = this.x; return this.$(() => { x.beginPath(); x.ellipse(cx, cy, Math.max(0, rx), Math.max(0, ry), rot, 0, TAU); }, fill, pat, lw); }
-  r(x0, y, w, h, rad, fill, pat, lw) { const x = this.x; return this.$(() => { x.beginPath(); x.roundRect(x0, y, Math.max(0, w), Math.max(0, h), rad); }, fill, pat, lw); }
-  p(pts, fill, pat, lw, open) { const x = this.x; return this.$(() => { x.beginPath(); x.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) x.lineTo(pts[i], pts[i + 1]); if (!open) x.closePath(); }, fill, pat, lw); }
+  c(cx, cy, r, fill, pat, lw) { const x = this.x; this.y0 = cy - r; this.y1 = cy + r; return this.$(() => { x.beginPath(); x.arc(cx, cy, Math.max(0, r), 0, TAU); }, fill, pat, lw); }
+  e(cx, cy, rx, ry, fill, rot = 0, pat, lw) { const x = this.x; this.y0 = cy - ry; this.y1 = cy + ry; return this.$(() => { x.beginPath(); x.ellipse(cx, cy, Math.max(0, rx), Math.max(0, ry), rot, 0, TAU); }, fill, pat, lw); }
+  r(x0, y, w, h, rad, fill, pat, lw) { const x = this.x; this.y0 = y; this.y1 = y + h; return this.$(() => { x.beginPath(); x.roundRect(x0, y, Math.max(0, w), Math.max(0, h), rad); }, fill, pat, lw); }
+  span(P) { let a = 1e9, b = -1e9; for (let i = 1; i < P.length; i += 2) { if (P[i] < a) a = P[i]; if (P[i] > b) b = P[i]; } this.y0 = a; this.y1 = b; }
+  p(pts, fill, pat, lw, open) { const x = this.x; this.span(pts); return this.$(() => { x.beginPath(); x.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) x.lineTo(pts[i], pts[i + 1]); if (!open) x.closePath(); }, fill, pat, lw); }
   // smooth closed blob through points
   b(pts, fill, pat, lw) {
-    const x = this.x, n = pts.length / 2, P = i => [pts[(i % n) * 2], pts[(i % n) * 2 + 1]];
+    this.span(pts); const x = this.x, n = pts.length / 2, P = i => [pts[(i % n) * 2], pts[(i % n) * 2 + 1]];
     return this.$(() => { x.beginPath();
     for (let i = 0; i < n; i++) { const [ax, ay] = P(i), [bx, by] = P(i + 1), mx = (ax + bx) / 2, my = (ay + by) / 2; if (!i) { const [zx, zy] = P(n - 1); x.moveTo((zx + ax) / 2, (zy + ay) / 2); } x.quadraticCurveTo(ax, ay, mx, my); }
     x.closePath(); }, fill, pat, lw);
@@ -67,7 +76,7 @@ export class Pen {
   l(pts, w, col, open = true) {
     const x = this.x, d = () => { x.beginPath(); x.moveTo(pts[0], pts[1]); if (pts.length === 6) x.quadraticCurveTo(pts[2], pts[3], pts[4], pts[5]); else for (let i = 2; i < pts.length; i += 2) x.lineTo(pts[i], pts[i + 1]); if (!open) x.closePath(); };
     if (this.lw) { d(); x.lineWidth = w + this.lw * 2; x.strokeStyle = this.ink; x.stroke(); }
-    d(); x.lineWidth = w; x.strokeStyle = col; x.stroke(); return this;
+    d(); x.lineWidth = w; x.strokeStyle = col; x.stroke(); if (w > 8 && this.lw && typeof col === 'string' && col.length === 7) { x.save(); x.translate(-w * .15, -w * .17); d(); x.lineWidth = w * .3; x.strokeStyle = 'rgba(255,255,255,.26)'; x.stroke(); x.restore(); } return this;
   }
   // plain ink stroke
   s(pts, w = this.lw, col = this.ink) { const x = this.x; x.beginPath(); x.moveTo(pts[0], pts[1]); if (pts.length === 6) x.quadraticCurveTo(pts[2], pts[3], pts[4], pts[5]); else for (let i = 2; i < pts.length; i += 2) x.lineTo(pts[i], pts[i + 1]); x.lineWidth = w; x.strokeStyle = col; x.stroke(); return this; }
@@ -100,14 +109,10 @@ export const PATTERNS = {
 };
 
 // Comic shading over a finished sprite: hard shadow edge, halftone and a shine.
-export function comicShade(c, strength = .2) {
-  const x = c.getContext('2d'), w = c.width, h = c.height;
-  x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-atop';
-  x.fillStyle = `rgba(29,19,51,${strength})`; x.beginPath(); x.moveTo(w, h * .18); x.quadraticCurveTo(w * .78, h * .8, w * .1, h); x.lineTo(w, h); x.closePath(); x.fill();
-  const s = Math.max(3, w / 26); x.fillStyle = `rgba(29,19,51,${strength * .75})`;
-  for (let y = 0; y < h; y += s) for (let i = 0; i < w; i += s) { const t = (i / w + y / h) - 1.02; if (t > -.28 && t < .02) { x.beginPath(); x.arc(i + (Math.round(y / s) % 2 ? s / 2 : 0), y, s * .33 * (t + .3) / .3, 0, TAU); x.fill(); } }
-  x.fillStyle = 'rgba(255,255,255,.16)'; x.beginPath(); x.ellipse(w * .3, h * .2, w * .26, h * .13, -.5, 0, TAU); x.fill();
-  x.restore(); return c;
+export function comicShade(c, strength = .2) { // soft form shadow at the lower right, a gentle shine at the upper left
+  const x = c.getContext('2d'), w = c.width, h = c.height; x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-atop';
+  let g = x.createLinearGradient(w * .3, h * .2, w * .95, h); g.addColorStop(0, 'rgba(29,19,51,0)'); g.addColorStop(.45, 'rgba(29,19,51,0)'); g.addColorStop(1, `rgba(29,19,51,${strength * 1.7})`); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  g = x.createRadialGradient(w * .3, h * .2, 0, w * .3, h * .2, w * .42); g.addColorStop(0, 'rgba(255,255,255,.24)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.restore(); return c;
 }
 
 export function rays(ctx, cx, cy, r, n, col, rot = 0) {

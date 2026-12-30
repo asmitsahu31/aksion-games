@@ -82,25 +82,25 @@ export const PACKS = [
 // Mini-games: m = medal scores [bronze, silver, gold, diamond], tk = tickets at gold.
 const G = (id, eng, n, col, cost, m, tk, how, o = {}) => ({ id, eng, n, col, cost: { c: cost }, m, tk, how, kind: 'game', lvl: 1, ...o });
 export const GAMES = [
-  G('shooter', 'shooter', 'Nova Patrol', '#26315f', 8, [800, 2000, 4500, 9000], 55, 'Move with the stick or by dragging. Your ship fires by itself; the bomb button clears the screen. Pick up power crates.'),
-  G('brick', 'brick', 'Brick Jam', '#ff7a3d', 8, [600, 1500, 3500, 7000], 50, 'Drag or steer the paddle. Keep the ball up, catch the falling power-ups, clear the wall.'),
+  G('shooter', 'shooter', 'Nova Patrol', '#26315f', 8, [800, 2000, 4500, 9000], 55, 'Slide your finger, or use the arrows, to fly. Your ship fires by itself. BOMB clears the screen. Every wave drops a power-up, and every fifth wave is a boss.'),
+  G('brick', 'brick', 'Brick Jam', '#ff7a3d', 8, [600, 1500, 3500, 7000], 50, 'Slide the paddle to keep the ball up. Catch the falling power-ups and clear the wall.'),
   G('maze', 'maze', 'Midnight Mopper', '#2f3a6b', 8, [700, 1600, 3500, 7000], 50, 'Collect every token before the night-shift robots catch you. A bell freezes them for a few seconds.'),
   G('platform', 'platform', 'Rooftop Courier', '#19a59b', 8, [500, 1200, 2600, 5000], 55, 'Run, jump, and jump again in mid-air. Grab coins and reach the flag before the clock runs out.', { lvl: 2 }),
   G('fight', 'fight', 'Knockout Alley', '#c9283e', 12, [400, 1000, 2000, 3500], 60, 'Stick to move and jump. Punch is fast, kick is strong, hold back to block. A full meter gives you a special.', { lvl: 2, vs: 1 }),
-  G('pinball', 'pinball', 'Comet Pinball', '#5a2bd0', 10, [8000, 30000, 80000, 200000], 60, 'Hold and release LAUNCH. Tap left and right to flip. Light all three stars for a multiplier.'),
+  G('pinball', 'pinball', 'Comet Pinball', '#5a2bd0', 10, [8000, 30000, 80000, 200000], 60, 'Tap to launch. Tap the left or right side to flip. Light all three stars for a multiplier.'),
   G('hoops', 'hoops', 'Buzzer Beater', '#ff9a1f', 8, [30, 70, 130, 220], 50, 'Swipe up toward the hoop to shoot. Streaks score more. The last ten seconds count double.'),
   G('football', 'football', 'Penalty Night', '#3f8f55', 8, [300, 700, 1300, 2200], 50, 'Swipe to shoot. Swipe direction aims, curve bends it. The keeper learns your habits.', { lvl: 2 }),
   G('tennis', 'tennis', 'Paddle Club', '#2f7fd6', 10, [300, 700, 1300, 2200], 55, 'Move your paddle to meet the ball. Move it as you hit to add spin. First to seven.', { lvl: 2, vs: 1 }),
   G('hockey', 'hockey', 'Glow Hockey', '#19c7c0', 10, [300, 700, 1300, 2200], 55, 'Drag your mallet. First to seven goals wins.', { vs: 1 }),
   G('bowl', 'bowl', 'Midtown Lanes', '#8a1f3a', 10, [50, 85, 115, 140], 60, 'Set your spot, then swipe up the lane. Curve the swipe to hook the ball.', {}),
-  G('moto', 'race', 'Moto Mirage', '#e2493b', 12, [1500, 3000, 5000, 8000], 60, 'Steer through traffic. Hold the throttle, use nitro on straights.', { lvl: 3, race: { mode: 'survive', veh: 'moto', track: 1 } }),
+  G('moto', 'race', 'Moto Mirage', '#e2493b', 12, [1500, 3000, 5000, 8000], 60, 'Steer through traffic. The throttle is automatic; use nitro on straights.', { lvl: 3, race: { mode: 'survive', veh: 'moto', track: 1 } }),
   G('dungeon', 'dungeon', 'Pixel Depths', '#4a3a2f', 12, [400, 1000, 2200, 4500], 60, 'Move through each room, swing to attack, find the stairs. Potions heal. Deeper floors pay more.', { lvl: 3 }),
   G('zombie', 'zombie', 'Mall After Dark', '#5a7a3a', 12, [500, 1300, 3000, 6000], 60, 'Move with the stick; you throw at the nearest shuffler automatically. Dash to escape. Survive the waves.', { lvl: 3 }),
-  G('invaders', 'invaders', 'Saucer Siege', '#2a2357', 8, [600, 1500, 3500, 7000], 50, 'Slide left and right, fire up. The rows speed up as they thin out. Do not let them land.'),
+  G('invaders', 'invaders', 'Saucer Siege', '#2a2357', 8, [600, 1500, 3500, 7000], 50, 'Slide left and right to line up your shots. The rows speed up as they thin out. Hit the red saucer for a double shot.'),
   G('tower', 'tower', 'Snack Bar Defence', '#8fae4a', 12, [500, 1200, 2500, 4500], 60, 'Tap a tile to build. Tap a tower to upgrade. Stop the ants before they reach the cake.', { lvl: 4 }),
-  G('match3', 'match3', 'Sugar Swap', '#ff5fb8', 8, [1200, 2800, 5500, 9000], 50, 'Swap neighbours to line up three or more. Four makes a blaster, five makes a star.'),
+  G('match3', 'match3', 'Sugar Swap', '#ff5fb8', 8, [1200, 2800, 5500, 9000], 50, 'Slide a sweet to line up three or more. Four in a row makes a blaster, five makes a star. Chains add time.'),
   G('pairs', 'pairs', 'Double Take', '#8f6bff', 6, [400, 900, 1600, 2600], 45, 'Flip two cards at a time and find the pairs before time runs out. Boards get bigger.'),
-  G('rhythm', 'rhythm', 'Beat Street', '#e8589a', 10, [3000, 7000, 12000, 18000], 60, 'Hit each lane as the note crosses the line. Closer is worth more. Keep the combo alive.', { lvl: 2 }),
+  G('rhythm', 'rhythm', 'Beat Street', '#e8589a', 10, [3000, 7000, 12000, 18000], 60, 'Every note you hit plays part of the song. Tap its lane as it crosses the line and keep the combo alive.', { lvl: 2 }),
   G('reaction', 'reaction', 'Quick Light', '#ffb02e', 6, [600, 1200, 2000, 3000], 40, 'Press the pad the moment it lights. Red pads cost you.'),
   G('ring', 'ring', 'Ring Toss', '#d9384a', 6, [60, 130, 220, 340], 45, 'Flick a ring onto the bottles. The gold bottle in the middle is worth the most.'),
   G('balloon', 'balloon', 'Balloon Pop', '#ff8fc0', 6, [250, 550, 950, 1500], 45, 'Tap balloons to throw darts. Matching colours in a row builds a multiplier. Leave the black ones.'),
@@ -126,9 +126,13 @@ export const GAMES = [
   G('precision', 'target', 'Steady Hand', '#2f4bb0', 8, [500, 1000, 1700, 2600], 50, 'Moving bullseyes. The closer to the centre, the bigger the score.', { prec: 1, lvl: 2 }),
   G('tiles', 'tiles', 'Memory Tiles', '#5ac46a', 6, [400, 900, 1600, 2600], 45, 'Watch the pattern. Repeat it. It grows.'),
   G('stroop', 'stroop', 'Say the Colour', '#a45bf0', 6, [400, 900, 1600, 2500], 45, 'Pick the colour of the ink, not the word.'),
+  G('archery', 'archery', 'Royal Archery', '#5ab46a', 6, [300, 800, 1600, 3000], 55, 'Pull back like a real bow, follow the dots, and let go. Bullseyes give the arrow back. Mind the wind.'),
+  G('bubbles', 'bubbles', 'Bubble Burst', '#7a3fb8', 8, [600, 1800, 4000, 8000], 55, 'Aim, bounce off the walls and match three of a colour. Cut a bunch loose to drop the lot.'),
+  G('cannon', 'cannon', 'Cannon Crash', '#ff7a5c', 8, [500, 1300, 2600, 4500], 55, 'Tap where the ball should land. Knock every block off the table. TNT helps.'),
   G('obstacle', 'obstacle', 'Dash Course', '#ff9a1f', 8, [400, 1000, 2000, 3500], 50, 'Jump and slide through the course. It keeps getting faster.', { lvl: 2 })
 ];
 export const GAME = Object.fromEntries(GAMES.map(g => [g.id, g]));
+GAME.scratch = G('scratch', 'scratch', 'Scratch Shack', '#e0a21c', 0, [1, 2, 3, 4], 10, 'Rub the foil off cards, spend the winnings on upgrades and unlock stranger cards. Play money only.', { custom: 1 }); // a shop, not a score game, so it stays out of tournaments and medal missions
 export const TRACKS = [
   { id: 'plaza', n: 'Plaza Circuit', sky: ['#ff9a6b', '#ffd98a'], road: '#5b566b', grass: ['#5ab46a', '#4fa65f'], laps: 2, seed: 3, curve: 2.4, hill: 14, scen: 'tree' },
   { id: 'coast', n: 'Coastline', sky: ['#4ab8e8', '#d6f4ff'], road: '#6b6878', grass: ['#f0d9a0', '#e6cc8c'], laps: 2, seed: 11, curve: 3.2, hill: 28, scen: 'palm', lvl: 5 },

@@ -42,7 +42,7 @@ const tq = []; let tb = 0;
 export function toast(msg, o = {}) { const e = h('div.toast' + (o.cls ? '.' + o.cls : ''), {}, o.pic || (o.ic && icon(o.ic, 26)), h('div', {}, h('b', {}, msg), o.sub && h('small', {}, o.sub))); $('#toasts').append(e); while ($('#toasts').children.length > 3) $('#toasts').firstChild.remove(); setTimeout(() => { e.classList.add('out'); setTimeout(() => e.remove(), 250); }, o.ms || 2600); }
 
 // ---- item bits ----
-export function pic(k, size = 72, unknown) { const c = document.createElement('canvas'), d = Math.min(2, devicePixelRatio || 1); c.width = c.height = size * d; c.style.width = c.style.height = size + 'px'; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(sprite(k, size * d > 100 ? 192 : 96), 0, 0, size * d, size * d); if (unknown) { x.globalCompositeOperation = 'source-in'; x.fillStyle = '#b9a68c'; x.fillRect(0, 0, 999, 999); } return c; }
+export function pic(k, size = 72, unknown) { const c = document.createElement('canvas'), d = Math.min(3, devicePixelRatio || 1); c.width = c.height = size * d; c.style.width = c.style.height = size + 'px'; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(sprite(k, size * d > 100 ? 192 : 96), 0, 0, size * d, size * d); if (unknown) { x.globalCompositeOperation = 'source-in'; x.fillStyle = '#b9a68c'; x.fillRect(0, 0, 999, 999); } return c; }
 export function itemCard(k, o = {}) { const { it, v } = parse(k); const e = h('button.item', { type: 'button', style: { '--r': RCOL[it.r] }, title: nameOf(k), onclick: o.onclick || (() => { sfx('tap'); inspect(k); }) }, pic(k, o.size || 68, o.unknown), h('span.nm', {}, o.unknown ? '???' : nameOf(k)), o.n > 1 && h('em.cnt', {}, 'x' + o.n), o.fresh && h('em.new', {}, 'NEW'), v !== 'n' && h('em.var', {}, VAR[v].n), o.sub && h('small', {}, o.sub)); return e; }
 export const rarTag = r => h('span.rar' + (r === 9 ? '.sec' : ''), { style: { background: RCOL[r] } }, RAR[r]);
 export let inspect = () => { }; export const setInspect = f => { inspect = f; };
@@ -57,7 +57,7 @@ let shK = '', shC = null; // dark silhouette shown before the reveal
 function shade(k) { if (shK === k) return shC; shK = k; shC = document.createElement('canvas'); shC.width = shC.height = 192; const x = shC.getContext('2d'); x.drawImage(sprite(k, 192), 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#1d1333'; x.fillRect(0, 0, 192, 192); return shC; }
 export function reveal(keys, o = {}) {
   keys = [].concat(keys); if (!keys.length) return Promise.resolve(); return new Promise(done => {
-    let i = 0, t0 = 0, raf, fx = new Particles(), last = 0; const cv = h('canvas'), nm = h('div.rvname'), el = h('div.reveal', { role: 'dialog', 'aria-label': 'Prize reveal' }, cv, nm); $('#ui').append(el); const x = cv.getContext('2d'), d = Math.min(2, devicePixelRatio || 1);
+    let i = 0, t0 = 0, raf, fx = new Particles(), last = 0; const cv = h('canvas'), nm = h('div.rvname'), el = h('div.reveal', { role: 'dialog', 'aria-label': 'Prize reveal' }, cv, nm); $('#ui').append(el); const x = cv.getContext('2d'), d = Math.min(3, devicePixelRatio || 1);
     const size = () => { cv.width = innerWidth * d; cv.height = innerHeight * d; }; size(); addEventListener('resize', size); const dummy = { el, close() { }, esc: false }; stack.push(dummy);
     const start = () => { t0 = performance.now(); fx.a = []; const { it, v } = parse(keys[i].k || keys[i]); hit = false; nm.replaceChildren(); el.dataset.r = it.r; sfx(it.r >= 4 ? 'reveal' : 'open'); };
     let hit = false; const T = r => [.45, .5, .6, .75, 1.3, 1.5, 1.7, 2, 2.3, 2.8][r];
@@ -78,7 +78,7 @@ export function reveal(keys, o = {}) {
       fx.update(dt); fx.draw(x);
     };
     const label = (ent, it, v, k) => nm.replaceChildren(rarTag(it.r), h('h2', {}, nameOf(k)), h('p', {}, FAMS[it.fam].n + ' · value ' + fmt(valOf(k)) + (v !== 'n' ? ' · ' + VAR[v].n + ' variant' : '')), (ent.isNew !== undefined ? ent.isNew : o.isNew) && h('em.new', {}, 'New discovery'), h('small', {}, keys.length > 1 ? `${i + 1} of ${keys.length}. Tap to continue` : 'Tap to continue'));
-    const next = () => { const { it } = parse(keys[i].k || keys[i]); const t = (performance.now() - t0) / 1000; if (t < T(it.r)) { t0 = performance.now() - T(it.r) * 1000; return; } if (t < T(it.r) + .35) return; if (++i < keys.length) start(); else { cancelAnimationFrame(raf); removeEventListener('resize', size); stack.splice(stack.indexOf(dummy), 1); removeEventListener('keydown', kd); el.remove(); emit('panel'); done(); } };
+    const next = () => { if (i >= keys.length) return; const { it } = parse(keys[i].k || keys[i]); const t = (performance.now() - t0) / 1000; if (t < T(it.r)) { t0 = performance.now() - T(it.r) * 1000; return; } if (t < T(it.r) + .35) return; if (++i < keys.length) start(); else { cancelAnimationFrame(raf); removeEventListener('resize', size); stack.splice(stack.indexOf(dummy), 1); removeEventListener('keydown', kd); el.remove(); emit('panel'); done(); } };
     const kd = e => { if (['Enter', ' ', 'Escape'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); next(); } }; addEventListener('keydown', kd, true); el.addEventListener('pointerdown', next); emit('panel'); start(); raf = requestAnimationFrame(loop);
   });
 }

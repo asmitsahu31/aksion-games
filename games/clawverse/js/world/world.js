@@ -101,6 +101,7 @@ function showAct(b) { const e = $('#act'); if (!b) { e.hidden = true; return; } 
 export const relabel = () => { const n = W.near; W.near = null; $('#act').hidden = true; if (n) findNear(); };
 
 export const scene = {
+  smooth: true,
   enter() { document.body.classList.remove('playing'); $('#hud').hidden = $('#side').hidden = $('#loc').hidden = false; $('#quest').hidden = false; const G = [['games', 'GAMES', '#ff4d5e']]; controls(isTouch() ? { stick: 'xy', btns: G } : { btns: G }); setHandler((k, d) => { if (k === 'a' && d) act(); if (k === 'games' && !d && !panels() && !W.busy) emit('quick'); }); music(W.r.mus); W.near = null; $('#act').hidden = true; api.hud(); },
   exit() { $('#hud').hidden = $('#side').hidden = $('#loc').hidden = $('#act').hidden = $('#quest').hidden = true; W.path = null; },
   key(k) { if (k === 'e') act(); else api.key(k); },

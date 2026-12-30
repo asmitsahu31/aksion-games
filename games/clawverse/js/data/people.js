@@ -1,5 +1,5 @@
 // Character art (player, 30 rivals, staff) and the cast list. One drawing system, data-driven looks.
-import { Pen, INK, TAU, tint, alpha, canvas, comicShade, PATTERNS } from '../core/draw.js';
+import { Pen, INK, TAU, tint, alpha, canvas, comicShade, PATTERNS, HD } from '../core/draw.js';
 
 export const HAIRS = ['messy', 'short', 'bob', 'pony', 'curly', 'spike', 'long', 'bun', 'mohawk', 'braids', 'bald', 'wave'];
 export const TOPS = ['hoodie', 'tee', 'jacket', 'stripe', 'suit', 'overall', 'kurta', 'jersey', 'dress', 'star'];
@@ -104,12 +104,12 @@ function bag(p, L, dir, behind) {
 // cached walk frames: 3 directions x 4 steps + idle, plus poses
 const cache = new Map(); let uid = 1;
 export function frame(L, o, scale = 2) {
-  const id = L._id || (L._id = uid++), n = o.walk ? Math.floor(o.t * 8) % 8 / 8 : o.act ? Math.floor((o.t % 1) * 6) / 6 : 0;
+  const id = L._id || (L._id = uid++), n = o.walk ? Math.floor(o.t * 12) % 12 / 12 : o.act ? Math.floor((o.t % 1) * 10) / 10 : 0;
   const k = [id, L._v || 0, o.dir, o.walk ? 1 : 0, n, o.act || '', o.mood || '', scale].join(); let c = cache.get(k);
-  if (!c) { c = canvas(90 * scale, 130 * scale); const x = c.getContext('2d'); x.scale(scale, scale); x.translate(45, 122); drawPerson(x, L, { ...o, t: n }); comicShade(c, .12); cache.set(k, c); if (cache.size > 900) cache.delete(cache.keys().next().value); }
+  if (!c) { c = canvas(90 * scale, 130 * scale); const x = c.getContext('2d'); x.scale(scale, scale); x.translate(45, 122); drawPerson(x, L, { ...o, t: n }); comicShade(c, .12); cache.set(k, c); if (cache.size > 270) cache.delete(cache.keys().next().value); }
   return c;
 }
-export function person(ctx, L, x, y, o = {}, size = 1) { const c = frame(L, { dir: 'd', t: 0, ...o }, o.hd ? 4 : 2); ctx.save(); ctx.translate(x, y); ctx.scale(o.flip ? -size : size, size); ctx.drawImage(c, -45, -122, 90, 130); ctx.restore(); }
+export function person(ctx, L, x, y, o = {}, size = 1) { const c = frame(L, { dir: 'd', t: 0, ...o }, o.hd || size > 1.8 ? 4 : HD), b = o.walk || o.act ? 0 : Math.sin(performance.now() / 430 + (L._id || 0) * 1.7) * .011; ctx.save(); ctx.translate(x, y); ctx.scale((o.flip ? -size : size) * (1 - b * .6), size * (1 + b)); ctx.drawImage(c, -45, -122, 90, 130); ctx.restore(); }
 export function portrait(L, size = 96, mood = '', bg = '#ffc933') { const c = canvas(size, size), x = c.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, size, size); x.fillStyle = 'rgba(255,255,255,.35)'; for (let y = 0; y < size; y += size / 10) for (let i = 0; i < size; i += size / 10) { x.beginPath(); x.arc(i, y, size / 45 * (y / size + .3), 0, TAU); x.fill(); } x.scale(size / 62, size / 62); x.translate(31, 96); drawPerson(x, L, { mood }); return c; }
 
 // ---- cast: 30 rivals. kind drives AI: comp, friend, pro, coll, trade, champ, rookie ----

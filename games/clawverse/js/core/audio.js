@@ -52,6 +52,8 @@ const SFX = {
   block: () => { noise(0, .05, .3, 3000); tone(700, 0, .05, 'square', .15); },
   pop: () => { noise(0, .06, .6, 1800); tone(700, 0, .06, 'sine', .4, 200); },
   zap: () => tone(1200, 0, .11, 'square', .12, 260),
+  scratch: () => noise(0, .06, .2, 3200 + Math.random() * 2200),
+  pew: () => tone(900, 0, .07, 'triangle', .1, 380),
   boom: () => { noise(0, .35, .6, 300, 'lowpass'); tone(110, 0, .3, 'sine', .5, 36); },
   bounce: () => tone(300, 0, .06, 'triangle', .35, 420),
   brick: () => tone(700 + Math.random() * 300, 0, .07, 'square', .16),
@@ -100,3 +102,9 @@ function schedule() {
     step++; nextT += sd;
   }
 }
+
+// ---- the rhythm game drives these itself, so the song always matches the notes on screen ----
+const SONG = [[57, 60, 64, 67], [53, 57, 60, 65], [60, 64, 67, 72], [55, 59, 62, 67]], SBASS = [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0];
+export function songStep(s, t, sd) { t = Math.max(0, t); const ch = SONG[Math.floor(s / 16) % 4], i = s % 16, full = s >= 64; if (i % 8 === 0) ch.forEach(m => tone(N(m), t, sd * 7, 'triangle', .06)); if (SBASS[i]) tone(N(ch[0] - 24), t, sd * 1.9, 'triangle', .3); if (i % 8 === 0 || (full && i === 10)) tone(130, t, .15, 'sine', .55, 42); if (i % 8 === 4) noise(t, .11, .24, 1900); if (i % 2 === 0 || (full && s % 32 > 24)) noise(t, .03, .08, 8500, 'highpass'); }
+export function songLead(s, l) { const m = SONG[Math.floor(s / 16) % 4][l] + 12; tone(N(m), 0, .28, 'square', .13); tone(N(m + 12), 0, .16, 'triangle', .1); }
+export function arpUp(n) { const b = 392 * 2 ** (Math.min(7, n) / 6); [1, 1.26, 1.5].forEach((k, i) => tone(b * k, i * .045, .13, 'triangle', .26)); }

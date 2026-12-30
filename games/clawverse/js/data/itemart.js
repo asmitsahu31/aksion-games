@@ -1,5 +1,5 @@
 // Draws every collectible from its recipe. 100 x 100 unit space, cached to canvases.
-import { Pen, PATTERNS, INK, TAU, tint, alpha, canvas, comicShade, rays, glow, seeded } from '../core/draw.js';
+import { Pen, PATTERNS, INK, TAU, tint, alpha, canvas, comicShade, rays, glow, seeded, HD } from '../core/draw.js';
 import { ITEMS, FAMS, RCOL, parse } from './items.js';
 
 const W = '#ffffff', K = INK;
@@ -319,8 +319,8 @@ function variantFx(c, v) {
 }
 const cache = new Map();
 export function sprite(k, size = 96) {
-  const key = k + '@' + size; let c = cache.get(key); if (c) { cache.delete(key); cache.set(key, c); return c; }
+  if (size === 192) size = Math.round(96 * HD); const key = k + '@' + size; let c = cache.get(key); if (c) { cache.delete(key); cache.set(key, c); return c; }
   const { it, v } = parse(k); c = canvas(size, size); const x = c.getContext('2d'); paint(x, it, size, v); comicShade(c, .16); if (v !== 'n') variantFx(c, v);
-  cache.set(key, c); if (cache.size > 420) cache.delete(cache.keys().next().value); return c;
+  cache.set(key, c); if (cache.size > 260) cache.delete(cache.keys().next().value); return c;
 }
 export const artOf = it => sprite(it.id);
