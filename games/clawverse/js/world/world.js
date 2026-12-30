@@ -101,7 +101,7 @@ function showAct(b) { const e = $('#act'); if (!b) { e.hidden = true; return; } 
 export const relabel = () => { const n = W.near; W.near = null; $('#act').hidden = true; if (n) findNear(); };
 
 export const scene = {
-  enter() { document.body.classList.remove('playing'); $('#hud').hidden = $('#side').hidden = $('#loc').hidden = false; $('#quest').hidden = false; if (isTouch()) controls({ stick: 'xy' }); else controls(null); setHandler((k, d) => { if (k === 'a' && d) act(); }); music(W.r.mus); W.near = null; $('#act').hidden = true; api.hud(); },
+  enter() { document.body.classList.remove('playing'); $('#hud').hidden = $('#side').hidden = $('#loc').hidden = false; $('#quest').hidden = false; const G = [['games', 'GAMES', '#ff4d5e']]; controls(isTouch() ? { stick: 'xy', btns: G } : { btns: G }); setHandler((k, d) => { if (k === 'a' && d) act(); if (k === 'games' && !d && !panels() && !W.busy) emit('quick'); }); music(W.r.mus); W.near = null; $('#act').hidden = true; api.hud(); },
   exit() { $('#hud').hidden = $('#side').hidden = $('#loc').hidden = $('#act').hidden = $('#quest').hidden = true; W.path = null; },
   key(k) { if (k === 'e') act(); else api.key(k); },
   pointer(type, x, y) { if (type !== 'down' || panels() || W.busy) return; const c = W.cam, X = (x - W.sw / 2) / c.z + c.x, Y = (y - W.sh / 2) / c.z + c.y;
