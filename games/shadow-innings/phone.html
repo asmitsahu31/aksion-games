@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Phone bat for Shadow Innings</title><meta name="theme-color" content="#0a2a20">
+<style>
+@font-face{font-family:Teko;font-weight:700;src:url(fonts/teko-latin-700-normal.woff2) format('woff2')}@font-face{font-family:Mukta;font-weight:500;src:url(fonts/mukta-latin-500-normal.woff2) format('woff2')}@font-face{font-family:Mukta;font-weight:700;src:url(fonts/mukta-latin-700-normal.woff2) format('woff2')}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;height:100%;background:#0a2a20;color:#fffaf0;font:500 19px/1.4 Mukta,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation;overscroll-behavior:none}
+main{min-height:100dvh;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px;justify-content:center;max-width:520px;margin:auto}
+h1{font:700 52px/.92 Teko,sans-serif;margin:0}p{margin:0}button{font:700 25px/1 Mukta,sans-serif;border:0;border-radius:8px;min-height:64px;padding:12px 20px;background:#e03a1a;color:#fff;width:100%}button.plain{background:rgba(255,250,240,.14);font-size:19px;min-height:52px}
+canvas{width:min(100%,56vh,420px);aspect-ratio:1;margin:0 auto;display:block;background:#fff;border-radius:8px;image-rendering:pixelated}ul{margin:0;padding-left:22px}li{margin:6px 0}#play{justify-content:space-between;touch-action:none}#ready{order:-1}#zone{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;border-radius:12px;background:#123c2d;transition:background .12s}#zone.hit{background:#ffc933;color:#13261e}#zone b{font:700 64px/.9 Teko,sans-serif}#bar{width:80%;height:10px;border-radius:5px;background:rgba(255,250,240,.16);overflow:hidden}#bar i{display:block;height:100%;width:0;background:#ffc933}
+@media(prefers-reduced-motion:reduce){#zone{transition:none}}
+</style></head><body>
+<main id="start"><h1>Your phone is the bat</h1>
+  <ul><li>Hold it very tightly. A wrist strap or a grippy case is best.</li><li>Keep people, pets and furniture out of reach.</li><li>Stay on the same Wi-Fi as the laptop.</li></ul>
+  <button id="go">Connect this phone</button><p id="note" role="status"></p></main>
+<main id="code" hidden><h1>Show this to the laptop camera</h1><canvas id="qr" width="512" height="512" role="img" aria-label="Connection code"></canvas><p>Hold the phone about 20 to 30 cm from the laptop camera, screen facing it. Turn the brightness up if it does not scan.</p><button class="plain" id="copy">Copy the code as text</button></main>
+<main id="play" hidden><div id="zone" aria-live="polite"><b id="big">Hold it like a bat</b><p id="small">Grip the bottom half with both hands. Point the top at the floor, with the screen facing the laptop. Then tap Ready and stand still.</p><div id="bar"><i></i></div></div><button id="ready">Ready</button></main>
+<script type="module" src="js/phone.js"></script></body></html>

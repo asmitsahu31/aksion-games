@@ -6,6 +6,7 @@ Free browser games by Asmit Kumar Sahu (AKSION GAMING). No download needed.
 
 | Game | Play |
 |---|---|
+| Shadow Innings (camera cricket, 1 or 2 players) | [Play](https://asmitsahu31.github.io/aksion-games/games/shadow-innings/) |
 | CLAWVERSE: Ultimate Arcade World | [Play](https://asmitsahu31.github.io/aksion-games/games/clawverse/) |
 | Jugaadpur | [Play](https://asmitsahu31.github.io/aksion-games/games/jugaadpur/) |
 | Stickman Treasure Hunt | [Play](https://asmitsahu31.github.io/aksion-games/games/stickman-treasure-hunt/) |
