@@ -13,7 +13,7 @@ const DEFAULT = () => ({
   cur: { t: 60, c: 400, g: 5 }, log: [],
   inv: {}, seen: {}, fresh: {}, fav: {}, vseen: {},
   stats: {}, best: {}, medals: {}, ups: {}, keys: { wood: 1 },
-  look: { skin: '#e8a874', hair: 'messy', hairC: '#2b1a3d', top: 'hoodie', topC: '#ff4d5e', leg: '#2f3a6b', shoe: '#ffffff', hat: '', glass: '', bag: '', walk: 'bounce' },
+  look: { skin: '#e8a874', hair: 'messy', hairC: '#2b1a3d', top: 'hoodie', topC: '#ff4d5e', leg: '#2f3a6b', shoe: '#ffffff', hat: '', glass: '', bag: '', walk: 'bounce', eye: '#7a4524', build: 'norm' },
   cos: { 'hair:messy': 1, 'hair:short': 1, 'hair:bob': 1, 'hair:pony': 1, 'hair:curly': 1, 'top:hoodie': 1, 'top:tee': 1, 'top:jacket': 1, 'walk:bounce': 1, 'emote:wave': 1, 'emote:cheer': 1, 'skin:classic': 1 },
   clawSkin: 'classic', attach: '',
   miss: { day: '', daily: [], week: '', weekly: [], ev: '', event: [], done: {} }, ach: {},
