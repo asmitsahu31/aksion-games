@@ -142,7 +142,7 @@ register('pairs', Pairs);
 
 // Beat Street plays its own song. Lanes are chord tones: hitting a note plays that part of the tune.
 const RIFF = ['0...2...1...3...0...2...3...1...', '0...2.1.3...2...1...3.2.0...1...', '0.1.2...3.2.1...2.3.1...0.2.3...', '0.1.2.3.2...1.0.3.2.1.2.0...3.1.'];
-class Rhythm extends Game {
+export class Rhythm extends Game {
   get spec() { return { btns: [['l0', 'D', C6[0], 'l'], ['l1', 'F', C6[1], 'l'], ['l2', 'J', C6[2]], ['l3', 'K', C6[4]]] }; } get tspec() { return null; } get smooth() { return true; } get tip() { return touchUI() ? 'Tap a lane as the note reaches the line' : 'Left, down, up, right arrows play the lanes'; }
   init() { this.bpm = Math.round(92 + this.diff * 18); this.sp = 440 + this.diff * 120; this.b = 60 / this.bpm; this.nt = []; this.step = 0; const sec = [0, 0, 1, 1, 2, 1, 2, 3, 0, 2, 3, 3]; sec.forEach((r, s) => { for (let i = 0; i < 32; i++) { const c = RIFF[r][i]; if (c === '.') continue; const st = s * 32 + i, l = +c; this.nt.push({ t: this.lead + st * this.b / 4, l, st }); if (r === 3 && i % 16 === 0) this.nt.push({ t: this.lead + st * this.b / 4, l: (l + 2) % 4, st }); } }); this.end = this.lead + sec.length * 32 * this.b / 4; this.combo = this.mx = 0; this.hp = 1; this.fl = [0, 0, 0, 0]; this.j = ''; }
   get lead() { return this.b * 4; } begin() { music(null); }

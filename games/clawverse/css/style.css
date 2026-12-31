@@ -100,3 +100,4 @@ table{width:100%;border-collapse:collapse}td,th{padding:6px 7px;text-align:left;
 @media(max-height:480px){#ctl{padding-bottom:calc(6px + var(--safe-b))}.stick{width:104px;height:104px}.stick i{width:46px;height:46px}.cbtn{height:60px;min-width:62px;font-size:16px}#act{bottom:calc(14px + var(--safe-b))}#menu .more{grid-template-columns:repeat(8,1fr);width:100%}#quest{display:none}#menu .mbtn{padding:3px 2px 1px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .medals .won{animation:medal .45s cubic-bezier(.2,1.7,.4,1) backwards}@keyframes medal{from{transform:scale(.2) rotate(-14deg);opacity:0}}@media(prefers-reduced-motion:reduce){.medals .won{animation:none}}
+.ver{font:400 14px var(--d);color:#fff;opacity:.9;text-align:center}

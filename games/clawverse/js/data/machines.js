@@ -129,7 +129,28 @@ export const GAMES = [
   G('archery', 'archery', 'Royal Archery', '#5ab46a', 6, [300, 800, 1600, 3000], 55, 'Pull back like a real bow, follow the dots, and let go. Bullseyes give the arrow back. Mind the wind.'),
   G('bubbles', 'bubbles', 'Bubble Burst', '#7a3fb8', 8, [600, 1800, 4000, 8000], 55, 'Aim, bounce off the walls and match three of a colour. Cut a bunch loose to drop the lot.'),
   G('cannon', 'cannon', 'Cannon Crash', '#ff7a5c', 8, [500, 1300, 2600, 4500], 55, 'Tap where the ball should land. Knock every block off the table. TNT helps.'),
-  G('obstacle', 'obstacle', 'Dash Course', '#ff9a1f', 8, [400, 1000, 2000, 3500], 50, 'Jump and slide through the course. It keeps getting faster.', { lvl: 2 })
+  G('obstacle', 'obstacle', 'Dash Course', '#ff9a1f', 8, [400, 1000, 2000, 3500], 50, 'Jump and slide through the course. It keeps getting faster.', { lvl: 2 }),
+  // new in version 2: the Mega Game Zone
+  G('cricket', 'cricket', 'Super Over', '#2466d8', 10, [100, 400, 1200, 2500], 60, 'Six balls, two wickets, one target. Swipe as the ball reaches you: your swipe picks the direction, your timing picks the power. Beat the target and a harder over begins.'),
+  G('carrom', 'carrom', 'Carrom Club', '#c98a4a', 10, [60,130,230,290], 60, 'Slide the striker, pull back and let go. White is 20, black is 10, the red queen is 50. Sink one and shoot again. First to 160 wins.', { vs: 1 }),
+  G('merge', 'merge', 'Fruit Merge', '#ff9a1f', 8, [1000, 4000, 10000, 20000], 55, 'Drop fruit into the box. Two of the same join into a bigger one. Do not let them pile over the line.'),
+  G('pool', 'pool', '8-Ball Hall', '#1c9a6c', 10, [75,200,350,425], 60, 'Pull back anywhere to aim, let go to shoot. Sink all your solids or stripes, then the black 8.', { vs: 1 }),
+  G('plinko', 'plinko', 'Plinko Drop', '#3a4fd0', 8, [500, 900, 1400, 2100], 50, 'Twelve balls. Tap where to drop. The lit slot pays triple, and it moves, so pick your moment.'),
+  G('slice', 'slice', 'Fruit Slice', '#8fd03a', 8, [500, 1200, 2000, 2900], 50, 'Swipe through the fruit. Cut three or more in one swipe for a combo. Never touch a bomb.'),
+  G('bumper', 'bumper', 'Bumper Cars', '#ff4d5e', 10, [1000, 2200, 3800, 5500], 55, 'Drive with the stick or your finger. Hit the others fast and square to score. Boost for a smash.'),
+  G('dance', 'dance', 'Dance Floor', '#ff5aa8', 10, [3000, 8000, 14000, 20000], 60, 'Arrows rise with the music. Step on the matching pad as each one reaches the top.'),
+  G('road', 'road', 'Road Hopper', '#5ac46a', 8, [80, 180, 320, 600], 50, 'Tap to hop forward, swipe to go sideways. Dodge the cars, ride the logs, grab the coins, and keep moving.'),
+  G('stack', 'stack', 'Stack Tower', '#a04a9a', 6, [150, 400, 800, 1400], 50, 'Tap to drop each block. Overhangs are cut off. Five perfect drops in a row make it bigger again.'),
+  G('knife', 'knife', 'Spinning Target', '#8a5630', 8, [250, 700, 1300, 2200], 50, 'Tap to throw at the spinning log. Hit the apples, miss your other knives. Every fifth stage is a boss.'),
+  G('golf', 'golf', 'Pocket Golf', '#3fb562', 10, [250, 420, 560, 720], 55, 'Six holes. Pull back, aim and let go. Fewer strokes score more. Mind the windmill and the ponds.'),
+  G('ludo', 'ludo', 'Ludo Night', '#3a86e8', 10, [100,220,420,560], 60, 'Roll a six or a one to bring a token out. Land on a rival to send them home. First to bring both tokens home wins.', { vs: 1 }),
+  G('snake', 'snake', 'Garden Snake', '#4a8cf5', 6, [200, 700, 1800, 4000], 50, 'Swipe to turn. Eat fruit to grow, catch the star for a bonus, and do not bite yourself.'),
+  G('blocks', 'blocks', 'Block Puzzle', '#4a9bff', 6, [150, 500, 1200, 2500], 50, 'Drag shapes onto the board. Fill a whole row or column to clear it. Clear two at once for much more.'),
+  G('piano', 'piano', 'Piano Tiles', '#5a6bff', 8, [400, 1200, 2500, 4500], 50, 'Tap every dark tile, lowest first, and play the tune. It gets faster.'),
+  G('punch', 'punch', 'Knockout Punch', '#c0283e', 8, [1500,2500,3400,4200], 50, 'Swipe up as fast as you can, straight at the swinging bag. Five punches, 999 is perfect.'),
+  G('light', 'light', 'Jackpot Ring', '#4a2fb8', 8, [200,500,1000,1700], 50, 'Stop the running light on the gold lamp. It gets faster every time. Three misses and you are out.'),
+  G('stacker', 'stacker', 'Prize Stacker', '#1f7fa8', 8, [250, 800, 1800, 3500], 50, 'Stop each row on the one below. Row 8 is a minor prize, the top is the major prize.'),
+  G('clown', 'clown', 'Clown Knock-down', '#ffc933', 6, [600, 1400, 2500, 4000], 45, 'Tap the pop-up clowns to throw. Gold hats pay most. Hits in a row build a bonus.')
 ];
 export const GAME = Object.fromEntries(GAMES.map(g => [g.id, g]));
 GAME.scratch = G('scratch', 'scratch', 'Scratch Shack', '#e0a21c', 0, [1, 2, 3, 4], 10, 'Rub the foil off cards, spend the winnings on upgrades and unlock stranger cards. Play money only.', { custom: 1 }); // a shop, not a score game, so it stays out of tournaments and medal missions

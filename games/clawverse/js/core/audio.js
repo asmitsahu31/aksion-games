@@ -114,3 +114,5 @@ export function arpUp(n) { const b = 392 * 2 ** (Math.min(7, n) / 6); [1, 1.26, 
 
 let lastC = 0; // plastic on plastic: louder and lower the harder it lands
 export function clack(v, glass) { const t = performance.now(); if (!ac || t - lastC < 26) return; lastC = t; const k = Math.min(1, v / 700); noise(0, .02 + k * .02, .05 + k * .3, glass ? 2600 : 1900 + Math.random() * 900); tone((glass ? 760 : 560) + Math.random() * 160, 0, .03 + k * .02, 'triangle', .04 + k * .16, 300); }
+// one soft piano-like note, for the piano game
+export function piano(m) { const f = N(m); tone(f, 0, .7, 'triangle', .34); tone(f * 2, 0, .35, 'sine', .12); tone(f * 3, 0, .16, 'sine', .05); }

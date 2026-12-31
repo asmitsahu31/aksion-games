@@ -1,4 +1,4 @@
-// The city: 26 connected locations. Each has its own size, floor, walls, light, furniture and machines.
+// The city: 27 connected locations. Each has its own size, floor, walls, light, furniture and machines.
 import { CLAWS, CAPS, WHEELS, BOXES } from '../data/machines.js';
 
 const row = (kind, ids, x0, y, dx) => ids.split(' ').map((id, i) => [kind, id, x0 + i * dx, y]);
@@ -47,6 +47,8 @@ export const ROOMS = [
     m: [['booth', 'freethrow', 420, 560], ['booth', 'duckpin', 760, 560], ['booth', 'hammer', 1160, 560], ['booth', 'skee', 1500, 560]], p: [['ferris', 960, 330], ['tree', 110, 520], ['tree', 1790, 520], ['tree', 150, 1040], ['tree', 1760, 1040], ['carousel', 960, 900], ['lamp', 420, 920], ['lamp', 1480, 920], ['bench', 520, 1040]] }),
   R('plaza', 'Festival Plaza', 5, 6, 1700, 1050, { out: 1, floor: ['cobble', '#a8788a', '#98687a'], wallS: ['skyline', '#26224d', '#ffc933'], light: '#33265a', mus: 'carnival', d: 'The heart of every festival.',
     m: [['capsule', 'fest', 330, 480], ['claw', 'limited', 1330, 480], ['kiosk', 'events', 560, 420], ['kiosk', 'tours', 1130, 420]], p: [['festtree', 850, 700], ['lamp', 200, 700], ['lamp', 1500, 700], ['bench', 500, 860], ['bench', 1200, 860], ['bunting', 0, 0], ['cart', 200, 940, 'Cocoa']] }),
+  R('zone', 'Mega Game Zone', 6, 5.6, 2000, 1250, { floor: ['neoncarpet', '#1f2a5c', '#ff5fb8'], wallS: ['neon', '#241a5a', '#ff5fb8'], light: '#1a1540', mus: 'action', d: 'New in Version 2: twenty new games, from cricket to bumper cars.',
+    m: [...row('cab', 'cricket pool golf carrom ludo', 330, 400, 200), ...row('booth', 'bumper dance punch', 1340, 400, 230), ...row('cab', 'merge slice road stack knife snake blocks piano', 300, 780, 190), ['booth', 'plinko', 460, 1130], ['booth', 'clown', 1540, 1130], ['cab', 'light', 860, 1130], ['cab', 'stacker', 1140, 1130]], p: [['balloons', 100, 500], ['balloons', 1900, 620], ['snack', 1880, 900], ['plant', 90, 1120], ['plant', 1900, 1120], ['bunting', 0, 0]] }),
   R('under', 'Secret Underground Arcade', 3.4, 2, 1300, 850, { secret: 1, floor: ['cave', '#2a2145', '#3a2f5a'], wallS: ['cavewall', '#1a1430', '#8f6bff'], light: '#0d0a1f', dark: .42, mus: 'vip', d: 'Not on the map until you find it.',
     m: [['claw', 'under', 330, 410], ['capsule', 'secret', 600, 410], ['wheel', 'secret', 870, 420], ['box', 'secret', 1100, 410], ['rig', 'secret', 650, 700]], p: [['candles', 160, 560], ['candles', 1150, 620], ['crystals', 90, 430], ['crystals', 1220, 760], ['candles', 420, 760]] }),
   R('club', 'Legendary Collectors Club', 6, 2, 1200, 800, { lvl: 25, floor: ['velvetf', '#5a1f2d', '#ffe08a'], wallS: ['gallery', '#26262e', '#ffc933'], light: '#2a1010', mus: 'vip', d: 'Members compare collections and pretend not to be impressed.',
@@ -64,7 +66,7 @@ export const DOORS = [
   ['reception', 'w', .55, 'claw', 'e', .5], ['reception', 'e', .55, 'classic', 'w', .5], ['reception', 'n', .4, 'capsule', 's', .4], ['reception', 'n', .62, 'prize', 's', .5],
   ['claw', 'n', .78, 'premium', 's', .5], ['claw', 'w', .5, 'workshop', 'e', .65], ['classic', 'n', .9, 'retro', 's', .5], ['classic', 'e', .85, 'skill', 'w', .5], ['retro', 'n', .93, 'under', 's', .5, 'secret'],
   ['capsule', 'w', .62, 'box', 'e', .62], ['capsule', 'n', .93, 'spin', 's', .5], ['prize', 'e', .62, 'expo', 'w', .55], ['prize', 'n', .67, 'museum', 's', .5], ['skill', 'n', .93, 'cards', 's', .5],
-  ['plaza', 'n', .5, 'carnival', 's', .5], ['plaza', 'e', .66, 'grounds', 'w', .66], ['carnival', 'e', .6, 'race', 'w', .72], ['race', 'n', .92, 'market', 's', .75], ['market', 'w', .6, 'cards', 'e', .7],
+  ['plaza', 'n', .5, 'carnival', 's', .5], ['plaza', 'e', .66, 'grounds', 'w', .66], ['carnival', 'e', .6, 'race', 'w', .72], ['plaza', 'e', .3, 'zone', 'w', .5], ['grounds', 'w', .3, 'zone', 'e', .5], ['race', 'n', .92, 'market', 's', .75], ['market', 'w', .6, 'cards', 'e', .7],
   ['museum', 'e', .66, 'vip', 'w', .72], ['vip', 'e', .72, 'club', 'w', .7], ['home', 'n', .37, 'den', 's', .5], ['mine', 'e', .6, 'mine', 'e', .6, 'none']
 ].filter(d => d[6] !== 'none');
 export const doorsOf = id => { const o = []; for (const d of DOORS) { if (d[0] === id) o.push(place(id, d[1], d[2], d[3], d[4], d[5], d[6])); if (d[3] === id) o.push(place(id, d[4], d[5], d[0], d[1], d[2], d[6])); } return o; };
