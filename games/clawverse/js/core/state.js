@@ -24,7 +24,7 @@ const DEFAULT = () => ({
   home: { lvl: 1, floor: 0, wall: 0, items: {}, disp: [], den: [] },
   car: { v: 'arcade', col: '#ff4d5e', decal: 'stripe', up: { spd: 0, grip: 0, nitro: 0 }, own: { arcade: 1 } },
   biz: { own: false, lvl: 1, rep: 50, sat: 70, floor: 0, m: [], staff: {}, day: '', bank: 0, last: 0, hist: [], deco: {} },
-  sandbox: false
+  sandbox: false, dc: { day: '', streak: 0, last: 0, n: 0 }, boss: {}, album: []
 });
 
 export const day = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');

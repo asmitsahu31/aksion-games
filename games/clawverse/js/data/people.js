@@ -1,4 +1,5 @@
 // Character art (player, 30 rivals, staff) and the cast list. One drawing system, data-driven looks.
+import { BOSSES } from './bosses.js';
 import { TAU, tint, canvas, comicShade, HD } from '../core/draw.js';
 import { drawPerson, BUILD } from './figure.js';
 export { drawPerson };
@@ -77,4 +78,5 @@ export const STAFF = {
   vip: { name: 'Sterling', look: { skin: sk[5], hair: 'short', hairC: '#1d1333', top: 'suit', topC: '#1d1333', leg: '#1d1333', shoe: '#ffc933', glass: 'shade' }, line: 'Good evening. Your usual machine is free.' },
   auction: { name: 'Gavel Gwen', look: { skin: sk[0], hair: 'curly', hairC: '#c94f2a', top: 'suit', topC: '#26409a', leg: '#26262e', shoe: '#1d1333', glass: 'round' }, line: 'List it, bid on it, or just enjoy the shouting.' }
 };
+for (const b of BOSSES) STAFF['boss_' + b.id] = { name: b.n, look: b.look, line: b.line, boss: b.id };
 for (const [k, o] of Object.entries({ host: { f: 1, eye: '#3c9a62', er: '#ffc933' }, prize: { build: 'round', beard: 2, eye: '#3a7bd5' }, smith: { build: 'broad', eye: '#b06a22' }, barker: { build: 'tall', beard: 2, eye: '#7a4524' }, card: { f: 1, build: 'slim', eye: '#3c9a62' }, race: { eye: '#7a4524' }, vip: { build: 'broad', eye: '#4a5568' }, auction: { f: 1, eye: '#3a7bd5' } })) Object.assign(STAFF[k].look, o);

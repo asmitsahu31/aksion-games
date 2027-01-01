@@ -101,3 +101,4 @@ table{width:100%;border-collapse:collapse}td,th{padding:6px 7px;text-align:left;
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .medals .won{animation:medal .45s cubic-bezier(.2,1.7,.4,1) backwards}@keyframes medal{from{transform:scale(.2) rotate(-14deg);opacity:0}}@media(prefers-reduced-motion:reduce){.medals .won{animation:none}}
 .ver{font:400 14px var(--d);color:#fff;opacity:.9;text-align:center}
+.promo{flex:1;min-width:0;min-height:58px;padding:8px 10px;gap:8px;flex-wrap:nowrap;text-align:left;cursor:pointer;color:var(--ink)}.promo b,.promo small{display:block}.promo b{font:400 16px var(--d)}
