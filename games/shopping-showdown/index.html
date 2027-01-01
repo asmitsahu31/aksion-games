@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shopping Showdown: The Price Master</title>
+<meta name="claude:search" content="A 3D shopping simulator and price-memory game. Walk around a stocked supermarket and a multi-floor mall, push a trolley, memorise shelf prices, then guess them. Solo challenges, local and online matches, tournaments, a store builder and collectibles. Similar to a supermarket simulator crossed with a guess-the-price quiz.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="description" content="Walk a 3D supermarket, memorise the prices, then guess them. Solo, local and online play.">
+<meta name="theme-color" content="#1b1424">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M4 32 20 8h40v48H20z' fill='%23ffc61a'/%3E%3Ccircle cx='20' cy='32' r='4' fill='%231b1424'/%3E%3Ctext x='42' y='43' font-size='32' font-weight='800' text-anchor='middle' fill='%23d4261c' font-family='sans-serif'%3E₹%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage"><canvas id="view" aria-label="3D shop view"></canvas></div>
+<div id="pad" aria-hidden="true"><div class="stick"><div class="nub"></div></div></div>
+<div id="bubbles"></div>
+<div id="hud" hidden></div>
+<main id="ui"></main>
+<div id="over"></div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<div id="load"><div class="ld"><p class="lt">Shopping Showdown</p><p class="ls" id="lmsg">Opening the shop</p><div class="lb"><i id="lbar"></i></div><p class="tip" id="ltip"></p></div></div>
+<noscript>This game needs JavaScript and WebGL.</noscript>
+<script>addEventListener('error',e=>{const m=document.getElementById('lmsg');if(m&&!window.__ok)m.textContent='The game could not start: '+(e.message||'a file did not load')+'. Try reloading.'},true)</script>
+<script src="vendor/peerjs.min.js" defer></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -6,6 +6,7 @@ Free browser games by Asmit Kumar Sahu (AKSION GAMING). No download needed.
 
 | Game | Play |
 |---|---|
+| Shopping Showdown: The Price Master (3D, solo and online) | [Play](https://asmitsahu31.github.io/aksion-games/games/shopping-showdown/) |
 | Shadow Innings (camera cricket, 1 or 2 players) | [Play](https://asmitsahu31.github.io/aksion-games/games/shadow-innings/) |
 | CLAWVERSE: Ultimate Arcade World | [Play](https://asmitsahu31.github.io/aksion-games/games/clawverse/) |
 | Jugaadpur | [Play](https://asmitsahu31.github.io/aksion-games/games/jugaadpur/) |
@@ -57,4 +58,4 @@ Then open http://localhost:8000
 
 ## Credits
 
-Voices in Tin Tantrum were made with Kokoro. Voices in Aman Express were made with ElevenLabs and Kokoro. Voices in Stickman Showdown were made with ElevenLabs.
+Voices in Tin Tantrum were made with Kokoro. Voices in Aman Express were made with ElevenLabs and Kokoro. Voices in Stickman Showdown were made with ElevenLabs. People and motion capture in Shopping Showdown are Microsoft Rocketbox models (MIT licence).
