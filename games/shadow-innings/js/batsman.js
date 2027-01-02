@@ -3,7 +3,7 @@ import * as THREE from '../lib/three.module.min.js';
 import { makeBat, disposeBat } from './kit.js';
 import { Player, mix, smooth, V, aim } from './players.js';
 import { SHOTS, clamp } from './strokes.js';
-import { stroke, stance, finishOf } from './pro.js';
+import { stroke, stance, easing, finishOf } from './pro.js';
 import { copyBody, setArm, holdBat, TOP, LOW } from './rig.js';
 const BX = -.37, rad = Math.PI / 180;                    // stands on the leg side of the line
 
@@ -145,11 +145,17 @@ export class Batsman extends Player {
     this.up = (this.up || 0) + (up - (this.up || 0)) * k; this.press = (this.press || 0) + ((this.ready ? .15 + clamp((this.ready - .5) / .35, 0, 1) * .6 : 0) - (this.press || 0)) * (1 - Math.exp(-dt * 6));
     const q = { id: W.id, deep: W.deep, az: 0 }, top = stroke(q, -.3), foot = stroke(q, -.16); let wait = this.blend(stance(), top, this.up); for (const n of ['pel', 'fl', 'fr']) wait[n].lerp(foot[n], this.press); wait.chest.add(foot.pel.clone().sub(stance().pel).multiplyScalar(this.press));
     wait.h.x += clamp(L.x - .15, -.5, .5) * .1; if (this.up < .15) wait.h.y += Math.max(0, Math.sin(performance.now() / 260)) * .025;   // tapping the bat
+    const b0 = performance.now() / 1000, calm = 1 - Math.max(this.up, this.press); wait.pel.x += Math.sin(b0 * 1.3) * .012 * calm; wait.chest.x += Math.sin(b0 * 1.3 - .25) * .016 * calm; wait.chest.y += Math.sin(b0 * 1.9) * .005;
     const P = this.pro; if (!P) return wait; P.t += dt; const t = P.t; let pose;
     if (t < 0) { const s = -t / P.lead; pose = stroke(P, -.2 * Math.pow(s, 1.25)); if (this.from) pose = this.blend(this.from, pose, smooth((1 - s) * 1.9)); }
-    else { pose = stroke(P, Math.min(t, finishOf(P.id, P.deep))); if (t > .95 && !P.hold) { pose = this.blend(pose, wait, smooth((t - .95) / .5)); if (t > 1.45) this.pro = null; } }
+    else { pose = stroke(P, Math.min(t, finishOf(P.id, P.deep))); const e = finishOf(P.id, P.deep), s = smooth((t - e) / .5); pose.h.y -= .05 * s; pose.chest.y += .012 * Math.sin(s * 3.1); if (t > .9 && !P.hold) { const rest = easing(); pose = this.blend(pose, rest, smooth((t - .9) / .55)); if (t > 1.3) pose = this.blend(pose, wait, smooth((t - 1.3) / .6)); if (t > 1.9) this.pro = null; } }
     if (this.mixT > 0) { this.mixT -= dt; pose = this.blend(this.from, pose, smooth(1 - this.mixT / .1)); }
     return pose;
+  }
+  // The head turns to keep the eyes on the ball, as far as a neck can.
+  eyes(p) {
+    const b = this.watch, x = b.x * this.side - p.chest.x, y = b.y - p.chest.y - .22, z = b.z - p.chest.z, f = Math.hypot(x, z); if (f < .25) return p; const P = this.pro, w = (P ? (P.t < .02 ? .85 : clamp(1 - (P.t - .02) * 1.6, .35, .8)) : .8) * clamp((f - .25) / .4, 0, 1);
+    const yaw = clamp(Math.atan2(x, -z), p.yaw - 1.5, p.yaw + 1.1), pitch = clamp(Math.atan2(y, f), -.75, .6), o = { ...p }; o.headYaw = mix(p.headYaw, yaw, w); o.headPitch = mix(p.headPitch || 0, pitch, w * .9); return o;
   }
   step(dt, J) {
     this.jt = (this.jt || 0) + dt; if (J) { this.shot = null; this.copy(J, dt); this.cur = null; this.fade = 0; return; }
@@ -166,10 +172,10 @@ export class Batsman extends Player {
       else if (t < 1.15) pose = K.fin;
       else { pose = this.blend(K.fin, live, smooth((t - 1.15) / .45)); if (t > 1.6) this.shot = null; }
     } else if (this.fade > 0) { this.fade -= dt; pose = this.blend(this.from, live, smooth(1 - this.fade / .28)); }
-    this.cur = pose;
+    this.cur = pose; if (pro && this.watch) pose = this.eyes(pose);
     if (pro) { pose.elbow = [pose.e0, pose.e1]; if (this.fade > 0 || !pose.e0) pose.elbow = ELBOW; }
     const d = pose.bat, one = pose.open || 0, sw = pose.swap > .5, top = pose.h.clone().addScaledVector(d, sw ? .055 : -.075), low = pose.h.clone().addScaledVector(d, sw ? -.075 : .055), lead = pose.off ? top.lerp(pose.off, one) : top;
-    const g = this.apply({ ...pose, hands: [lead, low], feet: [pose.fl, pose.fr], footYaw: this.mode === 'bat' ? (sw ? [50 * rad, 5 * rad] : [40 * rad, 80 * rad]) : null, elbow: pose.elbow || (this.mode === 'bat' ? ELBOW : null) });
+    const g = this.apply({ ...pose, hands: [lead, low], feet: [pose.fl, pose.fr], footYaw: this.mode === 'bat' ? (pose.fy0 != null ? [pose.fy0, pose.fy1] : sw ? [50 * rad, 5 * rad] : [40 * rad, 80 * rad]) : null, footPitch: this.mode === 'bat' ? [pose.fp0 || 0, pose.fp1 || 0] : null, gait: this.mode === 'run', elbow: pose.elbow || (this.mode === 'bat' ? ELBOW : null) });
     const s = this.side, bd = V(d.x * s, d.y, d.z), c = one > .5 ? g[1].clone().addScaledVector(bd, -.02) : g[0].clone().add(g[1]).multiplyScalar(.5), f = pose.face;
     // close the hands round the handle: front hand at the top, back hand below it
     const [T, B] = s > 0 ? ['L', 'R'] : ['R', 'L'], poles = (pose.elbow || (this.mode === 'bat' ? ELBOW : null) || [V(-.4, -.8, -.3), V(.4, -.8, -.3)]).map(v => V(v.x * s, v.y, v.z)), fr = V(0, 0, -1).applyQuaternion(this.b.torso.quaternion), arm = (K, sh, el, ha) => { aim(this.b['arm' + K], sh.clone(), el, fr); aim(this.b['fore' + K], el, ha, fr); }, sh = K => this.b['arm' + K].position.clone();

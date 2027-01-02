@@ -5,6 +5,7 @@ import { Recorder } from './record.js';
 import { Studio } from './studio.js';
 import { Tracker } from './tracker.js';
 import { PhoneBat } from './phonebat.js';
+import { Host } from './relay.js';
 import { Link } from './link.js';
 import { drawCode, loadReader, readCode } from './qr.js';
 import { Player, loadBodies, kitMaterial, setShadows, mix, smooth } from './players.js';
@@ -136,7 +137,7 @@ const pb = new PhoneBat(); let link = null, latP = store.get('latencyP', .02);
 pb.onSwing = (id, t) => { if (state === 'play' && !paused && phone()) { const b = bats[G.on], k = id === 'straight' ? D.cue : id; if (ph === 'fly' && !act) begin(id, t - latP); if (!b.pro) b.strike(swingAt(k, SHOTS[k].az, .7), .1); } };
 pb.onImpact = t => { if (state === 'play' && !paused && phone()) impact(t - latP); };
 pb.onStroke = c => { if (state === 'play' && !paused && phone()) takeStroke(c, c.tHit - latP); };
-pb.onCentre = () => { link?.send({ say: 'Swing!', more: 'If the bat on screen points the wrong way, press and hold the button, then stand still.', button: 'Hold to set straight', buzz: 60 }); if (state === 'pair') { sfx.tick(1); useCam = true; newInnings(); } else say('Bat is straight again', 1.2); };
+pb.onCentre = () => { link?.send({ say: 'Swing!', more: 'If the bat on screen points the wrong way, hold “Set straight” and stand still.', mode: 'bat', button: 'Set straight', buzz: 60 }); if (state === 'pair') { sfx.tick(1); useCam = true; newInnings(); } else say('Bat is straight again', 1.2); };
 pb.onBadHold = why => link?.send({ say: 'Not quite', more: why === 'down' ? 'Point the top of the phone at the floor, like the toe of a bat.' : 'Turn the screen to face the laptop.', buzz: 200 });
 
 /* ---------- stepping across ---------- */
@@ -479,7 +480,7 @@ function frame(n) {
     const s = G?.on ?? 0;
     if (demo) { demo.t += dt * 1.15; const p = along(demo.m, demo.t), q = along(demo.m, demo.t - .03); Object.assign(hands[s], REST, { x: p[0], y: p[1], crouch: demo.m.crouch || 0, fx: (p[0] - q[0]) * 6 + p[0], fy: p[1] < -.55 ? -1 : .8 }); if (demo.t > 1.1) { demo = null; Object.assign(hands[s], REST); } }
     else if (!useCam) Object.assign(hands[s], REST, { vx: 0, vy: 0 });
-    bats.forEach((b, i) => { const h = two() ? i : i === s ? 0 : -1, mine = useCam && !phone() && h >= 0, d = demo && i === s; b.phone = phone() && i === s && state !== 'kit' ? pb.live() : null; b.follow(d ? hands[i] : mine ? (full() ? hands[h] : { ...hands[h], ...STILL }) : REST, dt, !mine && !d, mine ? Math.max(0, performance.now() / 1000 - body(h).pt) : 0); b.step(dt, mine && full() && !demo && (b.mode !== 'run' || body(h).state.feet) ? body(h).pose(performance.now() / 1000) : null); });
+    bats.forEach((b, i) => { const h = two() ? i : i === s ? 0 : -1, mine = useCam && !phone() && h >= 0, d = demo && i === s; b.phone = phone() && i === s && state !== 'kit' ? pb.live() : null; b.watch = i === s && state === 'play' && ball.visible ? (b.watchV ||= V()).copy(ball.position).sub(b.g.position) : null; b.follow(d ? hands[i] : mine ? (full() ? hands[h] : { ...hands[h], ...STILL }) : REST, dt, !mine && !d, mine ? Math.max(0, performance.now() / 1000 - body(h).pt) : 0); b.step(dt, mine && full() && !demo && (b.mode !== 'run' || body(h).state.feet) ? body(h).pose(performance.now() / 1000) : null); });
     moveMen(dt, t); camera(dt, t); drawBall(dt); world.update(dt, t);
     if (msgT > 0 && (msgT -= dt) <= 0) show('#msg', false); if (capT > 0 && (capT -= dt) <= 0) show('#cap', false);
   }
@@ -520,19 +521,25 @@ let scanOn = 0, helper = false; const pairStep = n => { document.querySelectorAl
 function stopScan() { scanOn = 0; const v = $('#pvid'); v.srcObject?.getTracks().forEach(t => t.stop()); v.srcObject = null; }
 // The laptop camera stays on as a helper: the phone is the bat, the camera only sees you step across.
 async function helpCam() { try { tracker.people = 1; tracker.locked = true; tracker.bat('off'); await tracker.openCamera(); await tracker.loadModel('fast'); } catch (e) { console.warn(e); tracker.close(); } if (!['pair', 'play'].includes(state)) tracker.close(); }
-function linkUp() { stopScan(); show('#pnext', false); pairStep(2); $('#pt').textContent = 'Phone connected'; $('#ps').textContent = 'Hold it like a bat: top of the phone at the floor, screen facing this laptop. Tap Ready on the phone and stand still.'; sfx.tick(1); if (helper) helpCam(); let n = 0; const L = link, beat = () => { if (!L.open) return; L.send({ ping: performance.now() }); setTimeout(beat, ++n < 12 ? 120 : 2500); }; beat(); }
+function linkUp() { stopScan(); show('#pnext', false); pairStep(2); $('#pt').textContent = 'Phone connected'; $('#ps').textContent = 'Hold it like a bat: top of the phone at the floor, screen facing this laptop. Stand still for a moment.'; sfx.tick(1); if (helper) helpCam(); pb.quiet = 0; pb.wantCentre = true; beats(link); }
+function beats(L) { let n = 0; pb.gap = Infinity; const beat = () => { if (!L.open) return; L.send({ ping: performance.now() }); setTimeout(beat, ++n < 12 ? 120 : 2500); }; beat(); }
 async function takeAnswer(code) { try { await link.accept(code); $('#ps').textContent = 'Code read. Connecting'; stopScan(); clearTimeout(link.wait); link.wait = setTimeout(() => { if (state === 'pair' && !link?.open) pairFail('The phone and the laptop could not reach each other. Put both on the same Wi-Fi, or join the phone’s hotspot, then try again.'); }, 14000); return true; } catch { return false; } }
 function pairFail(t) { stopScan(); $('#pt').textContent = 'Not connected yet'; $('#ps').textContent = t; for (const q of ['#pqr', '#pcam', '#ppaste', '#pnext']) show(q, false); show('#pagain', true); }
 async function startPhone() {
   sound(); readForm(); if (link?.open && pb.heading != null) { useCam = true; if (helper) helpCam(); return newInnings(); }
   state = 'pair'; for (const q of ['#menu', '#err', '#pagain', '#pnext']) show(q, false); show('#pair', true); tracker.close(); useCam = false; if (link?.open) return linkUp();
   if (coarse) return pairFail('Open this game on a laptop. Your phone becomes the bat, so it can’t be the screen too.');
-  link?.close(); pb.heading = null; pb.gap = Infinity; pb.reset(); const L = link = new Link(); $('#pt').textContent = 'Connect your phone'; $('#ps').textContent = 'Scan this with your phone’s camera and open the link.'; pairStep(0);
-  L.onState = s => { if (L !== link) return; if (s === 'open') { if (state === 'pair') linkUp(); } else if (state === 'play') { pause(true); say('Phone connection lost', 2); } else if (state === 'pair') pairFail('The connection dropped. Try again.'); };
-  L.onData = m => { if (m instanceof ArrayBuffer) return pb.packet(new Float32Array(m)); if (m.pong != null) return pb.sync(m.pong / 1000, performance.now() / 1000, m.t); if (m.tap) { if (state === 'end') return newInnings(); if (paused) return pause(false); pb.quiet = 0; pb.wantCentre = true; L.send({ say: 'Stand still', more: 'Top of the phone at the floor, screen facing the laptop.' }); } };
+  link?.close(); pb.heading = null; pb.gap = Infinity; pb.reset(); $('#pt').textContent = 'Connect your phone'; $('#ps').textContent = 'Getting a code'; pairStep(0);
+  const wired = L => {
+  L.onState = s => { if (L !== link) return; if (s === 'open') { if (state === 'pair') linkUp(); else if (['play', 'end'].includes(state)) { say('Phone is back', 1.5); beats(L); pause(false); } } else if (s === 'found') { if (state === 'pair') $('#ps').textContent = 'Phone found. Connecting'; } else if (s === 'failed' || s === 'closed') { if (state === 'play') { pause(true); say('Phone connection lost', 2); } else if (state === 'pair') L.one ? ($('#ps').textContent = 'That did not connect. Tap Connect on the phone again.') : pairFail('The connection dropped. Try again.'); } };
+  L.onData = m => { if (m instanceof ArrayBuffer) return pb.packet(new Float32Array(m)); if (m.pong != null) return pb.sync(m.pong / 1000, performance.now() / 1000, m.t); if (m.pause) return pause(!paused); if (m.tap) { if (state === 'end') return newInnings(); if (paused) return pause(false); pb.quiet = 0; pb.wantCentre = true; L.send({ say: 'Stand still', more: 'Top of the phone at the floor, screen facing the laptop.' }); } };
+  };
   try {
     if (/claude/.test(location.hostname)) return pairFail('Phone bat needs the game on its own website, because the phone has to open a page from it. It will work once the game is on GitHub Pages.');
-    const page = new URL('../phone.html', import.meta.url), code = await L.offer(); if (L !== link || state !== 'pair') return; window.__offer = code; drawCode($('#pqr'), page.href + '#' + code); show('#pnext', true);
+    const page = new URL('../phone.html', import.meta.url), H = link = new Host(); H.one = true; wired(H);
+    try { await H.listen(); if (H !== link || state !== 'pair') return H.close(); window.__room = H.room; drawCode($('#pqr'), page.href + '#r=' + H.room); $('#ps').textContent = 'Scan this with your phone’s camera, open the link and tap Connect.'; return; } catch { H.close(); if (link !== H || state !== 'pair') return; }
+    // the connection service is out of reach: two codes do the same job without it
+    const L = link = new Link(); wired(L); $('#ps').textContent = 'Scan this with your phone’s camera and open the link.'; const code = await L.offer(); if (L !== link || state !== 'pair') return; window.__offer = code; drawCode($('#pqr'), page.href + '#' + code); show('#pnext', true);
   } catch (e) { console.warn(e); pairFail('This browser can’t make a direct connection. Use an up-to-date Chrome, Edge or Safari.'); }
 }
 async function scanPhone() {

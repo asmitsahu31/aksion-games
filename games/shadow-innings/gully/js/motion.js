@@ -2,9 +2,10 @@
 import { Tracker } from '../../js/tracker.js';
 import { PhoneBat } from '../../js/phonebat.js';
 import { Link } from '../../js/link.js';
+import { Host } from '../../js/relay.js';
 import { drawCode, loadReader, readCode } from '../../js/qr.js';
 import { TOUCH, SHOTS } from '../../js/strokes.js';
-import { clamp } from './physics.js';
+import { clamp, TYPES } from './physics.js';
 const sec = () => performance.now() / 1000;
 // what this device can do, before anything is switched on
 export async function able() {
@@ -32,11 +33,31 @@ export class Motion {
   draw(c, whole) { if (!this.tr?.live) return; const g = this.g, x = c.getContext('2d'); this.tr.draw(x, c.width, c.height, [{ colour: '#f2b01e', trail: this.reader?.trail?.slice(-14), phone: this.mode === 'phone' ? this.pb.live() : null }], !whole, whole); void g; }
   /* phone as the bat */
   async phone(ui) {                                        // ui: {qr, video, paste, say(step, text), fail(text)}
-    this.stop(); const pb = this.pb = new PhoneBat(); pb.side = this.S.hand === 'left' ? -1 : 1; const L = this.link = new Link(); ui.say(0, 'Scan this with your phone’s camera and open the link.'); return new Promise((ok, no) => {
-      const beat = n => { if (!L.open) return; L.send({ ping: performance.now() }); setTimeout(() => beat(n + 1), n < 12 ? 120 : 2500); }; pb.onCentre = () => { this.mode = 'phone'; this.hook(true); ok(true); }; pb.onBadHold = w => ui.say(2, w === 'down' ? 'Point the top of the phone at the floor.' : 'Turn the screen towards the laptop.');
-      L.onState = s => { if (L !== this.link) return; if (s === 'open') { ui.stop?.(); ui.say(2, 'Connected. Hold it like a bat: top of the phone at the floor, screen facing the laptop. Tap Ready on the phone and stand still.'); beat(0); } else if (this.mode === 'phone') ui.lost?.(); else { ui.fail('The connection dropped. Try again.'); no(new Error('dropped')); } }; L.onData = m => { if (m instanceof ArrayBuffer) return pb.packet(new Float32Array(m)); if (m.pong != null) return pb.sync(m.pong / 1000, performance.now() / 1000, m.t); if (m.tap) { pb.quiet = 0; pb.wantCentre = true; this.onTap?.(); L.send({ say: 'Stand still', more: 'Top of the phone at the floor, screen facing the laptop.' }); } };
-      L.offer().then(code => { if (L !== this.link) return; drawCode(ui.qr, new URL('../../phone.html', import.meta.url).href + '#' + code); ui.ready?.(); }).catch(() => { ui.fail('This browser can’t make a direct connection.'); no(new Error('offer')); }); this.answer = async c => { try { await L.accept(c); return true; } catch { return false; } };
+    this.stop(); const pb = this.pb = new PhoneBat(); pb.side = this.S.hand === 'left' ? -1 : 1; ui.say(0, 'Getting a code'); const page = new URL('../../phone.html', import.meta.url).href; return new Promise((ok, no) => {
+      const wire = L => {
+      const beat = n => { if (n === 0) pb.gap = Infinity; if (!L.open) return; L.send({ ping: performance.now() }); setTimeout(() => beat(n + 1), n < 12 ? 120 : 2500); }; pb.onCentre = () => { const first = this.mode !== 'phone'; this.mode = 'phone'; if (first) this.hook(true); L.send({ say: 'Swing!', more: 'If the bat on screen points the wrong way, hold “Set straight” and stand still.', mode: 'bat', buzz: 60 }); this.tell(this.g.phase); ok(true); }; pb.onBadHold = w => ui.say(2, w === 'down' ? 'Point the top of the phone at the floor.' : 'Turn the screen towards the laptop.');
+      L.onState = s => { if (L !== this.link) return; if (s === 'found') return ui.say(1, 'Phone found. Connecting'); if (s === 'open') { beat(0); if (this.mode === 'phone') { this.tell(this.g.phase); return ui.back?.(); } ui.stop?.(); pb.quiet = 0; pb.wantCentre = true; ui.say(2, 'Connected. Hold it like a bat: top of the phone at the floor, screen facing the laptop. Stand still for a moment.'); } else if (this.mode === 'phone') ui.lost?.(); else if (L.one) ui.say(1, 'That did not connect. Tap Connect on the phone again.'); else { ui.fail('The connection dropped. Try again.'); no(new Error('dropped')); } }; L.onData = m => { if (m instanceof ArrayBuffer) { const F = new Float32Array(m); pb.packet(F); if (this.mode === 'phone') this.sense(F); return; } if (m.pong != null) return pb.sync(m.pong / 1000, performance.now() / 1000, m.t); if (m.go) return this.g.call(); if (m.back) return this.g.back(); if (m.throw != null) { this.g.inp.throwTo = m.throw; return; } if (m.ball) { if (this.g.aim) this.g.aim.type = m.ball; return ui.types?.(); } if (m.pause) return ui.pause?.(); if (m.tap) { pb.quiet = 0; pb.wantCentre = true; this.onTap?.(); L.send({ say: 'Stand still', more: 'Top of the phone at the floor, screen facing the laptop.' }); } };
+      };
+      const two = () => { const L = this.link = new Link(); wire(L); ui.say(0, 'Scan this with your phone’s camera and open the link.'); L.offer().then(code => { if (L !== this.link) return; drawCode(ui.qr, page + '#' + code); ui.ready?.(); }).catch(() => { ui.fail('This browser can’t make a direct connection.'); no(new Error('offer')); }); }, H = this.link = new Host(); H.one = true; wire(H);
+      H.listen().then(() => { if (H !== this.link) return H.close(); window.__room = H.room; drawCode(ui.qr, page + '#r=' + H.room); ui.say(0, 'Scan this with your phone’s camera, open the link and tap Connect.'); }).catch(() => { H.close(); if (H === this.link) two(); }); this.answer = async c => { try { await this.link.accept(c); return true; } catch { return false; } };
     });
+  }
+  // the phone's screen follows the game
+  tell(p) {
+    if (this.mode !== 'phone' || !this.link?.open) return; const g = this.g, S = m => { const k = JSON.stringify(m); if (k !== this.told) { this.told = k; this.link.send(m); } };
+    if (p === 'aim' && g.userBowls) S({ mode: 'bowl', say: 'Bowl', more: 'Point the phone at the pitch to aim. Then swing your arm over your head.', types: Object.entries(TYPES).map(([k, t]) => [k, t.name]), type: g.aim?.type });
+    else if (p === 'live' && g.userBats) S({ mode: 'run', say: 'Run?', more: 'Tap Run, or shake the phone.' }); else if (p === 'live' && g.userBowls) S({ mode: 'field', say: 'Catch it', more: 'Shake the phone as the ball arrives. Then throw.' });
+    else if (['ball', 'set', 'run', 'fly'].includes(p)) S(g.userBats ? { mode: 'bat', say: 'Get ready', more: 'Swing when the ball reaches you.' } : { mode: 'wait', say: 'Bowling', more: '' });
+  }
+  // every reading: pointing to aim, the arm coming over to bowl, shaking to run or to catch
+  sense(F) {
+    const g = this.g, s = this.pb.now, t = sec(), up = this.phoneUp ||= { up: 0, peak: 0, n: 0, last: 0 }; if (!g.m || g.paused || !s) return;
+    if (g.phase === 'aim' && g.userBowls) {
+      if (s.d[1] > .5) { up.up = t; up.peak = Math.max(up.peak * .9, s.w); } else if (up.up && t - up.up < .6) { up.peak = Math.max(up.peak, s.w); if (s.d[1] < .05 && s.w > 4.5) { const pace = clamp(.34 + (up.peak - 5) / 17, .36, 1); up.up = up.peak = 0; g.deliver(pace, true); this.link.send({ hit: .5 }); return; } }
+      if (s.w < 1.6 && s.flat > .45 && s.d[2] < -.2 && s.d[1] < .35) { const k = .12, a = g.aim, x = clamp(s.phi * this.pb.side / 24, -1, 1) * 1.1 * -g.side, e = Math.asin(clamp(s.d[1], -1, 1)) * 57.3, z = clamp(-7.2 + (e + 48) / 42 * 6.2, -7.2, -1); a.x += (x - a.x) * k; a.z += (z - a.z) * k; }
+    } else if (g.phase === 'live') {
+      const jolt = F[8] || 0; if (jolt > 7 && t - up.last > .13 && g.pt > .5) { up.n = t - up.last < .6 ? up.n + 1 : 1; up.last = t; if (g.userBats && up.n >= 3) { up.n = 0; g.call(); } } if (g.userBowls && jolt > 11) g.inp.grab = g.time;
+    } else up.n = 0;
   }
   async scan(video) { await loadReader(); const st = video.srcObject = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } } }); await video.play(); this.scanning = true; const look = async () => { if (!this.scanning) return st.getTracks().forEach(t => t.stop()); if (video.videoWidth) { const c = readCode(video, video.videoWidth, video.videoHeight); if (c && await this.answer(c)) { this.scanning = false; st.getTracks().forEach(t => t.stop()); return; } } setTimeout(look, 90); }; look(); }
   stop() { this.scanning = false; this.hook(false); this.mode = null; this.tr?.close(); this.tr = null; if (this.link) { const l = this.link; this.link = null; l.close?.(); } this.pb = null; }

@@ -15,11 +15,7 @@ export async function loadProps() {
     PROPS[k] = { box: e.box, parts: e.g.map(([m, off, cnt]) => { const g = new THREE.BufferGeometry(); for (const a in at) g.setAttribute(a, at[a]); g.setIndex(new THREE.BufferAttribute(new Uint16Array(b, o + off, cnt), 1)); return { m, g, tris: cnt / 3 }; }) };
   }
 }
-export const PIECES = {};
-export async function loadPieces() {
-  const b = await unzip('art/people.gz'), [D, o] = open(b);
-  for (const k in D) { const [nv, ni, p, n, u, i, w, t] = D[k]; PIECES[k] = { nv, ni, p: new Int16Array(b, o + p, nv * 3), n: new Int8Array(b, o + n, nv * 4), u: new Uint16Array(b, o + u, nv * 2), i: new Uint8Array(b, o + i, nv * 4), w: new Uint8Array(b, o + w, nv * 4), t: new Uint16Array(b, o + t, ni) }; }
-}
+export { loadParts as loadPieces } from '../../js/parts.js';
 
 /* ---------- surfaces ---------- */
 const loader = new THREE.TextureLoader(), cache = {};

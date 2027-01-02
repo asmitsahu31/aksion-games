@@ -32,7 +32,11 @@ Switch between the first three in the menu or on the pause screen. When you step
 
 ### How the phone connects
 
-There is no server. The laptop shows a QR code with its connection details, the phone opens `phone.html` from it and shows a QR code back, and the laptop camera reads that. The two then talk directly over a WebRTC data channel (`js/link.js`). A public STUN server is asked for each device's network address; no video or motion data goes to it. Both devices should be on the same Wi-Fi. `js/phonebat.js` turns the sensor readings into the bat, the moment of impact and the stroke.
+The laptop shows one QR code. Scan it with the phone, tap Connect and hold still for a moment: the phone is now the bat. This works in both games (Shadow Innings: Phone bat. Gully Cricket: Use phone as bat).
+
+The QR code opens `phone.html` with a one-time room name. The free public PeerJS service passes the two connection notes (`js/relay.js`), then phone and laptop talk over a WebRTC data channel (`js/link.js`), directly where the network allows it and through a PeerJS relay where it does not. Only motion readings and button taps are sent, never video. If that service cannot be reached, the older way still works: the phone shows a QR code back and the laptop camera reads it. `js/phonebat.js` turns the sensor readings into the bat, the moment of impact and the stroke.
+
+In Gully Cricket the phone also bowls (point to aim, swing your arm over) and runs or catches (shake it or use the buttons).
 
 Hold the phone tightly, use a wrist strap, and keep clear space around you.
 
@@ -100,4 +104,5 @@ Prop the phone at chest height, stand about 2 to 2.5 m back (3 m for two players
 
 ## Credits
 
+- Player bodies, faces, skin, hair and clothes are built from the MakeHuman assets (CC0, makehumancommunity.org), then fitted to the game's own skeleton (`js/parts.js`, `art/people.gz`).
 QR codes: qrcode-generator by Kazuhiko Arase (MIT) and jsQR (Apache 2.0, licence in `lib/qr`). Commentary voices were made with Kokoro (Apache 2.0). Three.js (MIT). MediaPipe Tasks Vision 0.10.21 and Pose Landmarker Lite and Full (Apache 2.0, licence in `lib/mediapipe/LICENSE`). Teko and Mukta fonts (SIL OFL). Characters, stadium and sounds are made in code.

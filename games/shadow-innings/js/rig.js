@@ -1,7 +1,7 @@
 // The skeleton: turns a pose (points in space) into bone positions and rotations. No drawing here.
 import * as THREE from '../lib/three.module.min.js';
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
-const UP = V(0, 1, 0), X = V(), Y = V(), Z = V(), M4 = new THREE.Matrix4(), T1 = V(), T2 = V();
+const FQ = new THREE.Quaternion(), FX = V(1, 0, 0), UP = V(0, 1, 0), X = V(), Y = V(), Z = V(), M4 = new THREE.Matrix4(), T1 = V(), T2 = V();
 export const BONES = ['hips', 'torso', 'head', 'armL', 'armR', 'foreL', 'foreR', 'handL', 'handR', 'thighL', 'thighR', 'shinL', 'shinR', 'footL', 'footR'];
 
 // Put a bone with its base at a, pointing at b; its -z side faces 'front'.
@@ -39,10 +39,12 @@ export function solve(P, bones, side = 1) {
     const [el, h] = ik(sh, m(P.hands[i]), .28, .27, pole);
     aim(bones['arm' + K], sh, el, f); aim(bones['fore' + K], el, h, f);
     bones['hand' + K].position.copy(h); bones['hand' + K].quaternion.copy(bones['fore' + K].quaternion); grips.push(h);
-    const hip = V().copy(pel).addScaledVector(hr, sg * .095).addScaledVector(UP, -.03), fy = P.footYaw ? P.footYaw[i] : P.hipYaw ?? P.yaw, ff = face(fy), foot = m(P.feet[i]);
+    const hip = V().copy(pel).addScaledVector(hr, sg * .095).addScaledVector(UP, -.03), fy = P.footYaw ? P.footYaw[i] : P.hipYaw ?? P.yaw, ff = face(fy), foot = m(P.feet[i]), back = P.gait ? V().subVectors(pel, foot).dot(ff) : 0, fp = P.footPitch ? P.footPitch[i] : P.gait ? (back > 0 ? Math.min(1, foot.y * 3.2 + Math.max(0, back - .1) * 2.2) : -Math.min(.35, -back * .9)) : 0;
+    // a raised heel turns on the ball of the foot, a striding foot lands on its heel
+    if (fp > 0) { const c = Math.cos(fp), n = Math.sin(fp); foot.addScaledVector(ff, .125 - .125 * c + .07 * n); foot.y += Math.max(0, .125 * n + .07 * (c - 1) - (P.gait ? foot.y * .5 : 0)); }
     const [kn, an] = ik(hip, V(foot.x, foot.y + .09, foot.z), .43, .43, V().copy(hf).multiplyScalar(.6).add(ff));
     aim(bones['thigh' + K], hip, kn, ff); aim(bones['shin' + K], kn, an, ff);
-    bones['foot' + K].position.copy(an); bones['foot' + K].quaternion.setFromAxisAngle(UP, Math.atan2(-ff.x, -ff.z));
+    bones['foot' + K].position.copy(an); bones['foot' + K].quaternion.setFromAxisAngle(UP, Math.atan2(-ff.x, -ff.z)); if (fp) bones['foot' + K].quaternion.multiply(FQ.setFromAxisAngle(FX, -fp));
   }
   return grips;
 }

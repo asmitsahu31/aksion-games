@@ -30,9 +30,9 @@ const loft = [...drive.slice(0, 5).map(k => ({ ...k, lean: [k.lean[0] - .03, k.l
   S(.32, { pel: [.06, .86, -.27], lean: [.04, .48, .0], yaw: 18, h: [.02, 1.78, -.36], b: [-.42, .1, .9], fl: [.08, 0, -.66], fr: [.05, .08, .16], hy: 0, hp: -.3, el: [.7, .2, -.2], er: [.7, -.2, -.2] })];
 const pull = [
   S(-.3, { pel: [-.02, .87, .06], lean: [.08, .475, -.03], yaw: 80, h: [.14, 1.34, .14], b: [.2, .92, .34], fl: [-.02, .04, -.24], fr: [.08, 0, .4], hy: 6, hp: 0, el: [.4, -.2, -.7], er: [.6, -.5, .5] }),
-  S(-.13, { pel: [-.03, .88, .1], lean: [.07, .475, -.05], yaw: 62, h: [.26, 1.32, -.02], b: [.72, .35, .6], fl: [-.18, 0, -.3], fr: [.08, 0, .4], hy: 2, hp: .1, el: [.5, .1, -.7], er: [.5, -.7, .3] }),
-  S(0, { pel: [-.04, .88, .1], lean: [.05, .475, -.07], yaw: 30, b: [.78, -.1, -.62], fl: [-.22, 0, -.32], fr: [.08, .01, .4], hy: 0, hp: .15, el: [.4, .2, -.8], er: [.5, -.8, .0] }),
-  S(.08, { pel: [-.05, .88, .08], lean: [.03, .475, -.06], yaw: 2, h: [-.04, 1.33, -.48], b: [-.72, .04, -.69], fl: [-.22, 0, -.32], fr: [.08, .03, .38], hy: -20, hp: .05, el: [-.1, .3, -.8], er: [.5, -.6, -.3] }),
+  S(-.13, { pel: [-.03, .88, .1], lean: [.07, .475, -.05], yaw: 62, h: [.26, 1.32, -.02], b: [.72, .35, .6], fl: [-.18, 0, -.3], fr: [.08, 0, .4], hy: 2, hp: .1, el: [.35, -.45, -.8], er: [.5, -.7, .3] }),
+  S(0, { pel: [-.04, .88, .1], lean: [.05, .475, -.07], yaw: 30, b: [.78, -.1, -.62], fl: [-.22, 0, -.32], fr: [.08, .01, .4], hy: 0, hp: .15, el: [.15, -.75, -.6], er: [.5, -.8, .0] }),
+  S(.08, { pel: [-.05, .88, .08], lean: [.03, .475, -.06], yaw: 2, h: [-.04, 1.33, -.48], b: [-.72, .04, -.69], fl: [-.22, 0, -.32], fr: [.08, .03, .38], hy: -20, hp: .05, el: [-.2, -.35, -.85], er: [.5, -.6, -.3] }),
   S(.17, { pel: [-.05, .89, .06], lean: [.01, .475, -.04], yaw: -28, h: [-.24, 1.44, -.3], b: [-.92, .3, .25], fl: [-.22, 0, -.32], fr: [.06, .06, .34], hy: -50, hp: 0, el: [-.5, .1, -.6], er: [.3, -.3, -.7] }),
   S(.34, { pel: [-.05, .9, .04], lean: [.0, .475, -.02], yaw: -56, h: [-.3, 1.56, -.06], b: [-.12, .3, .95], fl: [-.22, 0, -.32], fr: [.02, .09, .26], hy: -72, hp: -.05, el: [-.7, .0, -.2], er: [.0, .1, -1] }),
 ];
@@ -197,7 +197,9 @@ const blockback = [back[0], S(-.12, { ...back[1], h: [.2, 1.12, -.14], b: [.1, -
 const PLAN = { punch: back, helicopter, whip, slog, slogsweep, paddle, glance, insideout, kneedrive, charge, latecut, smash, shortarm, oneleg, ramp, revscoop, switchhit,  straight: drive, cover: drive, square: drive, on: drive, loft, flick, pull, hook: pull, cut, uppercut: cut, sweep, reverse, scoop, defend, back };
 const lift = { hook: .3, uppercut: .34 };                // the same stroke played higher
 
-const STANCE = { pel: [-.03, .8, 0], lean: [.17, .445, -.075], yaw: 78, h: [.26, .84, -.13], b: [.06, -.99, .1], fl: [.03, 0, -.27], fr: [0, 0, .25], hy: 4, hp: .06, el: [.22, -.75, -.6], er: [.2, -.8, .5] };
+const STANCE = { pel: [-.03, .8, 0], lean: [.17, .445, -.075], yaw: 78, h: [.26, .84, -.13], b: [.06, -.99, .1], fl: [.03, 0, -.27], fr: [0, 0, .25], hy: 4, hp: .06, el: [.3, -.5, -.75], er: [.2, -.8, .5] };
+// letting the bat down after the stroke, eyes still on the ball
+const EASE = { pel: [-.01, .88, -.06], lean: [.1, .47, -.06], yaw: 52, h: [.2, 1.04, -.34], b: [-.1, -.62, -.78], fl: [.05, 0, -.36], fr: [0, 0, .22], hy: 0, hp: .04, el: [.3, -.6, -.6], er: [.4, -.8, .2] };
 const VEC = ['pel', 'lean', 'h', 'b', 'fl', 'fr', 'el', 'er'], NUM = ['yaw', 'hy', 'hp', 'sw'];
 
 // smooth curve through the stages, for numbers and points alike
@@ -206,26 +208,40 @@ function curve(K, name, t) {
   const one = f => { const A = f(a), B = f(b), m0 = z ? (B - f(z)) / (b.t - z.t) * d : 0, m1 = c ? (f(c) - A) / (c.t - a.t) * d : 0; return (2 * u3 - 3 * u2 + 1) * A + (u3 - 2 * u2 + u) * m0 + (3 * u2 - 2 * u3) * B + (u3 - u2) * m1; };
   return name === 'sw' ? ((t > (a.t + b.t) / 2 ? b : a).sw || 0) : typeof a[name] === 'number' ? one(k => k[name]) : [0, 1, 2].map(j => one(k => k[name][j]));
 }
-const pack = o => ({ pel: V(BX + o.pel[0], o.pel[1], o.pel[2]), chest: V(BX + o.pel[0] + o.lean[0], o.pel[1] + o.lean[1], o.pel[2] + o.lean[2]), yaw: o.yaw * rad, hipYaw: (o.yaw * .55 + 34) * rad, headYaw: o.hy * rad, headPitch: -o.hp, tilt: 0, swap: o.sw || 0, h: V(BX + o.h[0], o.h[1], o.h[2]), bat: V(...o.b).normalize(), open: 0, fl: V(BX + o.fl[0], o.fl[1], o.fl[2]), fr: V(BX + o.fr[0], o.fr[1], o.fr[2]), e0: V(...o.el), e1: V(...o.er), face: V(o.face?.[0] ?? .1, 0, o.face?.[2] ?? -1) });
-export const stance = () => pack(STANCE);
+const pack = o => ({ pel: V(BX + o.pel[0], o.pel[1], o.pel[2]), chest: V(BX + o.pel[0] + o.lean[0], o.pel[1] + o.lean[1], o.pel[2] + o.lean[2]), yaw: o.yaw * rad, hipYaw: ((o.lead ?? o.yaw) * .55 + 34) * rad, headYaw: o.hy * rad, headPitch: -o.hp, tilt: o.tilt || 0, swap: o.sw || 0, fy0: (o.fy?.[0] ?? 40) * rad, fy1: (o.fy?.[1] ?? 80) * rad, fp0: o.fp?.[0] || 0, fp1: o.fp?.[1] || 0, h: V(BX + o.h[0], o.h[1], o.h[2]), bat: V(...o.b).normalize(), open: 0, fl: V(BX + o.fl[0], o.fl[1], o.fl[2]), fr: V(BX + o.fr[0], o.fr[1], o.fr[2]), e0: V(...o.el), e1: V(...o.er), face: V(o.face?.[0] ?? .1, 0, o.face?.[2] ?? -1) });
+export const stance = () => pack({ ...STANCE, tilt: -.05 });
+export const easing = () => pack({ ...EASE, fy: [35, 70] });
 export const finishOf = (id, deep) => plan(id, deep).at(-1).t;
 export const plan = (id, deep) => (deep && id === 'defend' ? blockback : deep && (id === 'straight' || id === 'cover' || id === 'on' || id === 'square') ? back : PLAN[id] || drive);
 
+// What a trained body adds by itself: hips that start the swing before the shoulders, a dipping front shoulder,
+// a back heel that comes off the ground, and feet that point where the ball goes. tilt above 0 drops the back shoulder.
+const DIP = { drive: [[-.3, -.1], [-.14, -.13], [-.05, .02], [0, .1], [.08, .2], [.18, .16], [.34, .02]], flick: [[-.3, -.1], [-.14, -.1], [0, .08], [.1, .14], [.34, 0]], pull: [[-.3, -.06], [-.12, .0], [0, .1], [.1, .02], [.34, -.1]], cut: [[-.3, -.08], [-.12, -.12], [0, -.15], [.1, -.1], [.34, .02]], sweep: [[-.3, -.05], [-.1, .04], [0, .12], [.12, .05], [.34, -.06]], other: [[-.3, -.06], [0, .05], [.34, 0]] };
+const line = (a, t) => { if (t <= a[0][0]) return a[0][1]; for (let i = 1; i < a.length; i++) if (t <= a[i][0]) { const u = (t - a[i - 1][0]) / (a[i][0] - a[i - 1][0]), k = u * u * (3 - 2 * u); return a[i - 1][1] + (a[i][1] - a[i - 1][1]) * k; } return a[a.length - 1][1]; };
+function body(o, K, family, deep, az, t) {
+  const left = o.sw || 0, kneel = o.pel[1] < .66, e = clamp((t + .02) / .2, 0, 1), up = e * e * (3 - 2 * e); o.lead = curve(K, 'yaw', t + .05 * clamp((t + .22) / .1, 0, 1));
+  o.tilt = left ? 0 : line(DIP[family] || DIP.other, t); const front = ['drive', 'flick', 'whirl'].includes(family) && !deep;
+  o.fy = left ? [95, 20] : kneel ? [18, 30] : [family === 'cut' ? 62 : family === 'pull' ? 20 : clamp(38 + az * .25, 15, 60), family === 'cut' ? 96 : family === 'pull' ? 78 - 48 * up : front ? 82 - 36 * up : 80 - 14 * up];
+  const step = clamp(o.fl[1] * 5, 0, .3), rise = front ? .1 + .62 * up : family === 'pull' ? .55 * up : deep && family === 'drive' ? .12 * up : 0; o.fp = left ? [.3 * up, 0] : kneel ? [0, 1.05] : [-step, rise]; if (rise > .05 && !left && !kneel) o.fr = [o.fr[0], o.fr[1] * .2, o.fr[2]]; return o;
+}
 // The stroke at time t. at: where the ball is met; az: which way it goes; deep: played off the back foot.
 export function stroke({ id, az = 0, at, deep, power = .7, missed }, t) {
   let K; const n = plan(id, deep), i0 = n.findIndex(k => k.t === 0), up = lift[id] || 0, turn = SHOTS[id].family === 'drive' ? clamp(az, -45, 75) * rad : clamp(az - SHOTS[id].az, -16, 16) * rad;
-  const ball = at || V(BX + .4, .7, -.75), d = V(...n[i0].b).normalize(), hit = [ball.x + (missed ? .16 : 0) - d.x * .56 - BX, ball.y - d.y * .56, ball.z - d.z * .56];
+  const ball = at || V(BX + .4, .7, -.75), d = V(...n[i0].b).normalize(), reach = .56 - clamp((ball.y - .5) * .35, 0, .14) * Math.max(0, -d.y), hit = [ball.x + (missed ? .16 : 0) - d.x * reach - BX, ball.y - d.y * reach, ball.z - d.z * reach];   // a higher ball is met higher up the blade
   const bent = clamp((.75 - ball.y) * .16, -.06, .1);
   K = n.map(k => { if (k.t === 0) return { ...k, h: hit }; if (!up || k.t < 0) return k; return { ...k, h: [k.h[0], k.h[1] + up * .7, k.h[2]] }; });
   const o = {}; for (const v of VEC) o[v] = curve(K, v, t); for (const v of NUM) o[v] = curve(K, v, t);
   if (SHOTS[id].family === 'drive') { o.pel[1] -= bent * clamp((t + .3) / .3, 0, 1); }
+  if (SHOTS[id].family === 'cut') {                       // a ball close to the body: step away to make room for the arms
+    const c = n[i0], room = clamp(.36 - (hit[0] - c.pel[0] - c.lean[0]), 0, .36) * clamp((t + .32) / .22, 0, 1) * clamp((1.1 - t) / .5, 0, 1); o.pel[0] -= room; o.fl[0] -= room * .8; o.fr[0] -= room * .8;
+  }
   if (t > 0 && turn) {                                    // after contact everything follows the ball's direction
     const w = clamp(t / .1, 0, 1), c = Math.cos(turn * w), s = Math.sin(turn * w), r = (p, ox = 0, oz = 0) => { const x = p[0] - ox, z = p[2] - oz; return [ox + x * c - z * s, p[1], oz + z * c + x * s]; };
     o.h = r(o.h, .1, -.2); o.b = r(o.b); o.yaw += turn / rad * .4 * w;
   }
   if (t > 0) o.h[1] += (power - .7) * .16 * clamp(t / .2, 0, 1);
   o.hy += clamp(az, -90, 70) * .45 * clamp((t + .02) / .25, 0, 1) * (SHOTS[id].family === 'drive' ? 1 : 0); const fz = SHOTS[id].family === 'drive' ? turn : 0; o.face = [Math.sin(fz) + .05, 0, -Math.cos(fz)];
-  return pack(o);
+  return pack(body(o, K, SHOTS[id].family, deep, az, t));
 }
 
 // Which proper stroke a swing means for this ball. The player gives the direction; the ball gives the footwork.

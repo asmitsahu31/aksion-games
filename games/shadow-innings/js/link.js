@@ -1,6 +1,6 @@
 // A direct link between the laptop and the phone (WebRTC data channel) with no server in between.
 // Each side squeezes its connection details into a QR code small enough to scan from a screen.
-const ICE = [{ urls: 'stun:stun.l.google.com:19302' }];
+const ICE = [{ urls: 'stun:stun.l.google.com:19302' }], FULL = [...ICE, { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' }];   // the second set also helps when the phone is on mobile data
 const b64 = u8 => btoa(String.fromCharCode(...u8)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), un64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 
 // SDP -> bytes: [version, name length, name, password length, password, 32 fingerprint bytes, then addresses]
@@ -20,20 +20,23 @@ export function unpack(code, type) {
   const c = []; while (i < d.length) { const h = d[i++], k = h & 3, n = [4, 16, 16][k], b = [...d.slice(i, i + n)]; i += n; const port = d[i] << 8 | d[i + 1]; i += 2; const x = b.map(v => v.toString(16).padStart(2, '0')).join(''); const ip = k === 0 ? b.join('.') : k === 1 ? x.match(/.{4}/g).join(':') : `${x.slice(0, 8)}-${x.slice(8, 12)}-${x.slice(12, 16)}-${x.slice(16, 20)}-${x.slice(20)}.local`; c.push(`a=candidate:${c.length + 1} 1 udp ${h >> 2 ? 1677729535 - c.length : 2122260223 - c.length} ${ip} ${port} typ ${h >> 2 ? 'srflx raddr 0.0.0.0 rport 0' : 'host'}`); }
   return { type, sdp: ['v=0', 'o=- 4611731400430051336 2 IN IP4 127.0.0.1', 's=-', 't=0 0', 'a=group:BUNDLE 0', 'm=application 9 UDP/DTLS/SCTP webrtc-datachannel', 'c=IN IP4 0.0.0.0', 'a=ice-ufrag:' + u, 'a=ice-pwd:' + p, 'a=fingerprint:sha-256 ' + f, 'a=setup:' + (type === 'offer' ? 'actpass' : 'active'), 'a=mid:0', 'a=sctp-port:5000', 'a=max-message-size:262144', ...c, ''].join('\r\n') };
 }
-const gathered = pc => new Promise(ok => { if (pc.iceGatheringState === 'complete') return ok(); const t = setTimeout(ok, 2600); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); ok(); } }); });
+const gathered = (pc, ms = 2600) => new Promise(ok => { if (pc.iceGatheringState === 'complete') return ok(); const t = setTimeout(ok, ms); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); ok(); } }); });
 
 // Both ends. onData(ArrayBuffer | object), onState('open' | 'closed')
 export class Link {
-  constructor() { this.pc = new RTCPeerConnection({ iceServers: ICE }); this.open = false; this.pc.addEventListener('connectionstatechange', () => { const s = this.pc.connectionState; if (s === 'failed' || s === 'closed') this.down(s); }); }
+  constructor(full) { this.pc = new RTCPeerConnection({ iceServers: full ? FULL : ICE }); this.open = false; this.pc.addEventListener('connectionstatechange', () => { const s = this.pc.connectionState; if (s === 'failed' || s === 'closed') this.down(s); }); }
   wire(ch, fast) {
     ch.binaryType = 'arraybuffer'; if (fast) this.fast = ch; else this.sure = ch;
     ch.onmessage = e => this.onData?.(typeof e.data === 'string' ? JSON.parse(e.data) : e.data); ch.onclose = () => this.down('closed');
     ch.onopen = () => { if (this.fast?.readyState === 'open' && this.sure?.readyState === 'open' && !this.open) { this.open = true; this.onState?.('open'); } };
   }
   down(why) { if (this.dead) return; this.dead = true; this.open = false; this.onState?.('closed', why); }
-  async offer() { this.wire(this.pc.createDataChannel('s'), false); this.wire(this.pc.createDataChannel('f', { ordered: false, maxRetransmits: 0 }), true); await this.pc.setLocalDescription(await this.pc.createOffer()); await gathered(this.pc); return pack(this.pc.localDescription.sdp); }
+  async offer() { this.channels(); await this.pc.setLocalDescription(await this.pc.createOffer()); await gathered(this.pc); return pack(this.pc.localDescription.sdp); }
   async accept(code) { await this.pc.setRemoteDescription(unpack(code, 'answer')); }
   async answer(code) { this.pc.ondatachannel = e => this.wire(e.channel, e.channel.label === 'f'); await this.pc.setRemoteDescription(unpack(code, 'offer')); await this.pc.setLocalDescription(await this.pc.createAnswer()); await gathered(this.pc); return pack(this.pc.localDescription.sdp); }
+  channels() { this.wire(this.pc.createDataChannel('s'), false); this.wire(this.pc.createDataChannel('f', { ordered: false, maxRetransmits: 0 }), true); }
+  async offerFull() { this.channels(); await this.pc.setLocalDescription(await this.pc.createOffer()); await gathered(this.pc, 1500); return this.pc.localDescription.sdp; }
+  async answerFull(sdp) { this.pc.ondatachannel = e => this.wire(e.channel, e.channel.label === 'f'); await this.pc.setRemoteDescription({ type: 'offer', sdp }); await this.pc.setLocalDescription(await this.pc.createAnswer()); await gathered(this.pc, 1500); return this.pc.localDescription.sdp; }
   send(o) { if (this.sure?.readyState === 'open') this.sure.send(JSON.stringify(o)); }
   sendFast(buf) { const f = this.fast; if (f?.readyState === 'open' && f.bufferedAmount < 2000) f.send(buf); }
   close() { this.dead = true; this.open = false; this.pc.close(); }
