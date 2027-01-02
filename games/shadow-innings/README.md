@@ -36,6 +36,8 @@ The laptop shows one QR code. Scan it with the phone, tap Connect and hold still
 
 The QR code opens `phone.html` with a one-time room name. The free public PeerJS service passes the two connection notes (`js/relay.js`), then phone and laptop talk over a WebRTC data channel (`js/link.js`), directly where the network allows it and through a PeerJS relay where it does not. Only motion readings and button taps are sent, never video. If that service cannot be reached, the older way still works: the phone shows a QR code back and the laptop camera reads it. `js/phonebat.js` turns the sensor readings into the bat, the moment of impact and the stroke.
 
+If it will not connect, open `check.html` on the laptop: it tests the pairing service from your network.
+
 In Gully Cricket the phone also bowls (point to aim, swing your arm over) and runs or catches (shake it or use the buttons).
 
 Hold the phone tightly, use a wrist strap, and keep clear space around you.
