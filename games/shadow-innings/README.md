@@ -4,6 +4,22 @@ A 3D cricket game you play with your camera. Stand back, hold a real bat or an i
 
 Play: https://asmitsahu31.github.io/aksion-games/games/shadow-innings/
 
+## Gully Cricket
+
+A second game mode on its own page (`gully/`): street cricket with batting, bowling, fielding and running on ten different streets.
+
+Play: https://asmitsahu31.github.io/aksion-games/games/shadow-innings/gully/
+
+- **Controls**: keyboard and mouse, touch joystick and buttons, gamepad, the camera (swing to bat, bring your arm over to bowl) or a phone as the bat. Keys and touch buttons can be changed.
+- **Ten streets**: colony, old city, market, village, school, rooftop, construction site, dense gully, festival and modern city, each with its own boundaries, obstacles, people, sounds, five times of day and five kinds of weather.
+- **Gully rules**: one tip one hand, wall catch, roof out or six, last man bats on, one for the wall, broken windows, and arguments settled by stone, paper, scissors.
+- **Matches**: 1 v 1 to 5 v 5, 1 to 10 overs, against the computer on three levels, two players on one device, practice, ten challenges and an eight-team cup.
+- **Player and gear**: face, hair, clothes, name and number, ten bats, five balls, five wickets, coins, levels, awards and daily jobs, saved in the browser.
+
+The ball is simulated 240 times a second with drag, spin (Magnus force), swing, friction and bounce (`gully/js/physics.js`), and it collides with every wall, car and stall. Models were made in Blender with Python scripts and are packed in `gully/art/`. Streets are described in `gully/js/maps.js`, the match engine is `gully/js/game.js` and the rules are in `gully/js/match.js`.
+
+Limits: there is no online play, because that needs a server. Reflections on wet roads are mirror images of the scene (not screen-space reflections), and light shafts and soft focus are screen effects. All of these can be switched off in Settings. The Hindi voices are computer-made.
+
 ## Four ways to play
 
 - **Pro shots** (the default): swing and time it. Your direction and speed choose the stroke, and the batsman plays it complete, from backlift to finish (`js/pro.js`). A red line in the camera picture shows where the bat goes for each ball and keeps time with it. The stroke starts with your downswing, so there is no wait. Reverse sweep: start with your hands on the leg side and swing across.

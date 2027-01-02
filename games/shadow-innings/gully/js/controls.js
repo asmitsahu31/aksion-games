@@ -1,0 +1,62 @@
+// Keys, mouse, touch and gamepad. Every key and every touch button can be moved.
+import { S, save } from './save.js';
+import { clamp, TYPES } from './physics.js';
+import { sfx } from './sound.js';
+export const ACTIONS = { up: ['Forward', 'KeyW'], down: ['Back', 'KeyS'], left: ['Left', 'KeyA'], right: ['Right', 'KeyD'], hit: ['Ground shot', 'KeyJ'], loft: ['Lofted shot', 'KeyK'], trick: ['Trick shot', 'KeyL'], block: ['Block', 'KeyI'], go: ['Run, bowl, catch or dive', 'Space'], back: ['Send the runner back', 'KeyX'], throwK: ['Throw to the keeper', 'KeyQ'], throwB: ['Throw to the bowler', 'KeyE'], view: ['Change camera', 'KeyC'], replay: ['Replay', 'KeyR'], pause: ['Pause', 'Escape'] };
+// the second player's keys, for two people on one keyboard
+export const TWO = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', hit: 'Numpad1', loft: 'Numpad2', trick: 'Numpad3', block: 'Numpad5', go: 'Enter', back: 'Backspace', throwK: 'Comma', throwB: 'Period' };
+const ALT = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+export const keyName = c => c.replace(/^Key|^Digit/, '').replace('Arrow', '').replace('Numpad', 'Num ').replace('Escape', 'Esc');
+export const keyOf = a => (S.keys || {})[a] || ACTIONS[a][1];
+// which stroke a direction and a button mean for this ball. x: + towards the off side, y: + towards the bowler
+export function shotFor(x, y, kind, d) {
+  const high = d && ['short', 'bouncer'].includes(d.length), top = d?.length === 'bouncer', side = Math.abs(x) > .35 ? Math.sign(x) : 0, fwd = y > .5, bk = y < -.5; if (kind === 'block') return 'defend';
+  if (kind === 'hit') return side > 0 ? (bk ? 'latecut' : high ? 'cut' : fwd ? 'cover' : 'cover') : side < 0 ? (bk ? 'glance' : high ? 'pull' : 'flick') : bk ? 'paddle' : 'straight';
+  if (kind === 'loft') return side > 0 ? (bk ? 'uppercut' : high ? 'uppercut' : 'insideout') : side < 0 ? (high ? (top ? 'hook' : 'pull') : bk ? 'whip' : 'slog') : bk ? (high ? 'ramp' : 'scoop') : fwd ? 'charge' : high ? 'smash' : 'loft';
+  return side > 0 ? (bk ? 'revscoop' : fwd ? 'kneedrive' : d?.length === 'good' ? 'switchhit' : 'reverse') : side < 0 ? (high ? 'oneleg' : bk ? 'paddle' : fwd ? 'slogsweep' : 'sweep') : fwd || high ? (high ? 'shortarm' : 'helicopter') : bk ? 'scoop' : 'helicopter';
+}
+const $ = q => document.querySelector(q);
+export class Controls {
+  constructor(game, api) {
+    this.g = game; this.api = api; this.down = new Set(); this.touch = matchMedia('(pointer:coarse)').matches; this.st = { x: 0, y: 0 }; this.pads = {};
+    addEventListener('keydown', e => this.key(e, true)); addEventListener('keyup', e => this.key(e, false)); addEventListener('blur', () => { this.down.clear(); });
+    const gl = $('#gl'); gl.addEventListener('pointerdown', e => this.pd(e)); addEventListener('pointermove', e => this.pm(e)); addEventListener('pointerup', e => this.pu(e)); addEventListener('pointercancel', () => { this.drag = null; game.charging = false; }); this.touchPad();
+  }
+  get two() { return this.api.two(); }                     // two people on this keyboard
+  // whose turn it is to use which keys
+  act(code) { for (const a in ACTIONS) if (keyOf(a) === code) return [a, 0]; if (this.two) for (const a in TWO) if (TWO[a] === code) return [a, 1]; return ALT[code] ? [ALT[code], 0] : null; }
+  team(p) { const g = this.g; return !this.two || !g.m ? true : p === this.playerOf(g.m.I.bat) ? 'bat' : 'bowl'; }
+  playerOf(team) { return team; }
+  key(e, dn) {
+    if (e.target.matches?.('input[type=text]')) return; if (this.api.capture) { if (dn) { e.preventDefault(); this.api.capture(e.code); } return; } const m = this.act(e.code), g = this.g; if (!m) { if (dn && /^Digit\d$/.test(e.code) && g.phase === 'aim') this.type(+e.code.slice(5) - 1); return; } const [a, p] = m; if (g.m) e.preventDefault(); if (['up', 'down', 'left', 'right'].includes(a)) { dn ? this.down.add(a + p) : this.down.delete(a + p); return; } if (e.repeat) return; if (a === 'pause') { if (dn) this.api.pause(); return; } if (!g.m || g.paused) return; if (dn && a === 'view') return this.api.view(); if (dn && a === 'replay') return this.api.replay(); this.press(a, dn, p);
+  }
+  type(i) { const k = Object.keys(TYPES)[i]; if (k && this.g.aim) { this.g.aim.type = k; this.api.types(); sfx.ui(); } }
+  dir(p) { const d = this.down, k = p === 1 ? 1 : 0, x = (d.has('right' + k) ? 1 : 0) - (d.has('left' + k) ? 1 : 0), y = (d.has('up' + k) ? 1 : 0) - (d.has('down' + k) ? 1 : 0); return k === 0 && !x && !y ? this.st : { x, y }; }
+  press(a, dn, p = 0) {
+    const g = this.g, who = this.team(p), bat = g.userBats && who !== 'bowl', bowl = g.userBowls && !g.o?.practice && who !== 'bat'; if (g.replay) { if (dn) g.replay.done(); return; }
+    if (bat && dn && ['hit', 'loft', 'trick', 'block'].includes(a)) { if (g.phase === 'fly') { const d = this.dir(p); g.swing({ id: shotFor(d.x * g.side, d.y, a, g.d && g.seen()), power: a === 'block' ? .1 : a === 'hit' ? .72 : .94 }); } return; }
+    if (bowl && a === 'go' && g.phase === 'aim') { if (dn) { g.charging = true; g.meter = 0; } else if (g.charging) { g.charging = false; g.deliver(clamp(g.meter / 1, 0, 1)); } return; }
+    if (!dn) return; if (bat && g.phase === 'live') { if (a === 'go') g.call(); if (a === 'back') g.back(); } if (bowl && g.phase === 'live') { if (a === 'go') g.inp.grab = g.time; if (a === 'throwK') g.inp.throwTo = 0; if (a === 'throwB') g.inp.throwTo = 1; }
+  }
+  // every frame: movement goes to whoever is acting
+  poll() {
+    const g = this.g, i = g.inp; let d; if (this.two && g.m) { const bowling = g.phase === 'aim' || (g.phase === 'live' && g.userBowls); d = this.dir((bowling ? g.m.I.bowl : g.m.I.bat) === 1 ? 1 : 0); } else { d = this.dir(0); } i.x = d.x; i.y = d.y; const gp = navigator.getGamepads?.()[0] || [...(navigator.getGamepads?.() || [])].find(Boolean); if (gp) this.gamepad(gp, i);
+  }
+  gamepad(p, i) { const dz = v => (Math.abs(v) > .22 ? v : 0), x = dz(p.axes[0] || 0) + (p.buttons[15]?.pressed ? 1 : 0) - (p.buttons[14]?.pressed ? 1 : 0), y = -dz(p.axes[1] || 0) + (p.buttons[12]?.pressed ? 1 : 0) - (p.buttons[13]?.pressed ? 1 : 0); if (x || y) { i.x = clamp(x, -1, 1); i.y = clamp(y, -1, 1); this.st = { x: i.x, y: i.y }; this.gpUsed = true; } else if (this.gpUsed) this.st = { x: 0, y: 0 }; const M = { 0: this.g.userBats && this.g.phase === 'fly' ? 'hit' : 'go', 1: 'loft', 2: 'trick', 3: 'block', 4: 'throwK', 5: 'throwB', 6: 'back', 9: 'pause', 8: 'view' }; for (const b in M) { const d = !!p.buttons[b]?.pressed; if (d !== !!this.pads[b]) { this.pads[b] = d; if (M[b] === 'pause') d && this.api.pause(); else if (M[b] === 'view') d && this.api.view(); else if (this.g.m && !this.g.paused) this.press(M[b], d); } } }
+  /* mouse and swipes */
+  pd(e) { const g = this.g; if (!g.m || g.paused) return; if (g.replay) return g.replay.done(); this.drag = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId, a: g.phase }; if (g.phase === 'aim' && e.pointerType === 'mouse') { g.charging = true; g.meter = 0; } else if (g.phase === 'live') { if (g.userBats) g.call(); else g.inp.grab = g.time; } }
+  pm(e) { const g = this.g; if (g.phase === 'aim' && !g.paused && g.m) { if (e.pointerType === 'mouse' && !g.charging && e.target.id === 'gl') { const s = g.side * (g.camSide || 1); g.aim.x = clamp(g.aim.x + e.movementX * .0042 * s, -1.1, 1.1); g.aim.z = clamp(g.aim.z + e.movementY * .016 * (g.camSide || 1), -7.4, -.8); } else if (this.drag && e.pointerType !== 'mouse' && e.pointerId === this.drag.id) { const s = g.side * (g.camSide || 1); g.aim.x = clamp(g.aim.x + (e.clientX - this.drag.x) * .006 * s, -1.1, 1.1); g.aim.z = clamp(g.aim.z + (e.clientY - this.drag.y) * .024 * (g.camSide || 1), -7.4, -.8); this.drag.x = e.clientX; this.drag.y = e.clientY; } return; } this.swipe(e, false); }
+  pu(e) { const g = this.g; if (g.charging && e.pointerType === 'mouse') { g.charging = false; g.deliver(clamp(g.meter, 0, 1)); this.drag = null; return; } this.swipe(e, true); this.drag = null; }
+  swipe(e, end) { const q = this.drag, g = this.g; if (!q || q.id !== e.pointerId || g.phase !== 'fly' || !g.userBats || g.act) return; const dx = (e.clientX - q.x) * g.side, dy = q.y - e.clientY, L = Math.hypot(dx, dy), u = Math.min(innerWidth, innerHeight); if (!end && L < u * .2) return; this.drag = null; if (L < u * .035) return g.swing({ id: 'defend', power: .1 }); const sp = L / Math.max(30, performance.now() - q.t) / u * 1000, a = Math.atan2(dx, dy); g.swing({ id: shotFor(Math.sin(a) * 1.2, Math.cos(a) < -.75 ? -1 : Math.cos(a) > .97 ? .6 : 0, sp > 2.1 * (1 / (S.sens || 1)) ? 'loft' : 'hit', g.seen()), power: clamp(.45 + sp / 6, .5, 1) }); }
+  /* buttons on the glass */
+  touchPad() {
+    const pad = $('#pad'), st = $('#stick'), nub = st.firstElementChild; const mk = (id, t, xl) => { const b = document.createElement('button'); b.className = 'tb tap' + (xl ? ' xl' : ''); b.id = 't' + id; b.textContent = t; pad.append(b); return b; }; this.B = { hit: mk('hit', 'Hit', true), loft: mk('loft', 'Loft'), trick: mk('trick', 'Trick'), block: mk('block', 'Block'), go: mk('go', 'Run', true), back: mk('back', 'Back'), throwK: mk('throwK', 'Keeper'), throwB: mk('throwB', 'Bowler') };
+    st.addEventListener('pointerdown', e => { if (this.editing) return this.move(e, 'stick', st); st.setPointerCapture(e.pointerId); this.sid = e.pointerId; mv(e); }); const mv = e => { if (e.pointerId !== this.sid) return; const r = st.getBoundingClientRect(), x = (e.clientX - r.left - r.width / 2) / (r.width * .38), y = -(e.clientY - r.top - r.height / 2) / (r.height * .38), l = Math.max(1, Math.hypot(x, y)); this.st = { x: x / l, y: y / l }; nub.style.transform = `translate(${x / l * r.width * .3}px,${-y / l * r.height * .3}px)`; }; st.addEventListener('pointermove', mv); const up = e => { if (e.pointerId !== this.sid) return; this.sid = null; this.st = { x: 0, y: 0 }; nub.style.transform = ''; }; st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
+    for (const a in this.B) { const b = this.B[a]; b.addEventListener('pointerdown', e => { e.preventDefault(); if (this.editing) return this.move(e, a, b); b.setPointerCapture(e.pointerId); b.classList.add('dn'); this.press(a, true); }); const u = () => { if (!b.classList.contains('dn')) return; b.classList.remove('dn'); this.press(a, false); }; b.addEventListener('pointerup', u); b.addEventListener('pointercancel', u); } this.layout();
+  }
+  layout() { const D = { stick: [18, 20, 'l'], hit: [20, 96, 'r'], loft: [126, 62, 'r'], trick: [128, 152, 'r'], block: [30, 208, 'r'], go: [20, 40, 'r'], back: [136, 30, 'r'], throwK: [30, 156, 'r'], throwB: [122, 130, 'r'] }, T = S.touch || {}; for (const k in D) { const e = k === 'stick' ? $('#stick') : this.B[k], [x, y, s] = T[k] || D[k]; e.style.left = s === 'l' ? `calc(${x}px + var(--l))` : 'auto'; e.style.right = s === 'r' ? `calc(${x}px + var(--r))` : 'auto'; e.style.bottom = `calc(${y}px + var(--b))`; } }
+  move(e, k, el) { const r = el.getBoundingClientRect(), ox = e.clientX - r.left, oy = e.clientY - r.top, mv = q => { const x = clamp(q.clientX - ox, 0, innerWidth - r.width), y = clamp(q.clientY - oy, 0, innerHeight - r.height), s = x + r.width / 2 < innerWidth / 2 ? 'l' : 'r'; (S.touch ||= {})[k] = [Math.round(s === 'l' ? x : innerWidth - x - r.width), Math.round(innerHeight - y - r.height), s]; this.layout(); }, up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); save(); }; addEventListener('pointermove', mv); addEventListener('pointerup', up); }
+  edit(on) { this.editing = on; $('#pad').classList.toggle('edit', on); this.show(); }
+  // only the buttons that mean something now
+  show() { const g = this.g, pad = $('#pad'), on = this.editing || (this.touch && g.m && !g.paused && !g.replay && this.api.device()); pad.hidden = !on; if (!on) return; const P = g.phase, b = g.userBats, w = g.userBowls && !g.o?.practice, V = this.editing ? null : { hit: b && P !== 'live', loft: b && P !== 'live', trick: b && P !== 'live', block: b && P !== 'live', go: (b && P === 'live') || w, back: b && P === 'live', throwK: w && P === 'live', throwB: w && P === 'live' }; for (const k in this.B) { const h = V && !V[k]; if (this.B[k].hidden !== !!h) this.B[k].hidden = !!h; } const t = b && P === 'live' ? 'Run' : P === 'aim' ? 'Bowl' : 'Dive'; if (this.B.go.textContent !== t) this.B.go.textContent = t; }
+}

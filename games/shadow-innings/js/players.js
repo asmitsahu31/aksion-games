@@ -5,7 +5,7 @@ export const mix = (a, b, t) => a + (b - a) * t;
 export const smooth = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
 
 /* ---------- body meshes (art/*.bin, made with a sculpting script) ---------- */
-const bodies = {};
+export const bodies = {};
 export async function loadBodies(onStep) {
   await Promise.all(['batter', 'fielder', 'keeper', 'bowler'].map(async n => {
     const r = await fetch(new URL('../art/' + n + '.bin', import.meta.url)); if (!r.ok) throw new Error('Could not load ' + n);
@@ -27,10 +27,11 @@ let inverses; const bindInverses = () => { if (!inverses) { const f = frames(); 
 const SKIN = ['#8d5a3b', '#a9704a', '#6f452c', '#c08a62'];
 export function kitMaterial(kit, name, number, tone = 0, low) {
   const S = low ? 512 : 1024, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'); g.scale(S / 1024, S / 1024);
-  [SKIN[tone % 4], kit.shirt, kit.pants, '#eceae2', kit.dark, kit.pad || '#f3f0e6', '#b9c0c8', '#17120f'].forEach((f, i) => { g.fillStyle = f; g.fillRect(i * 128, 896, 128, 128); });
+  [kit.skin || SKIN[tone % 4], kit.shirt, kit.pants, kit.shoe || '#eceae2', kit.hat || kit.dark, kit.pad || '#f3f0e6', kit.wire || '#b9c0c8', kit.hair || '#17120f'].forEach((f, i) => { g.fillStyle = f; g.fillRect(i * 128, 896, 128, 128); });
   for (const back of [0, 1]) {                           // metres: x across, y up from the ground
     g.save(); g.beginPath(); g.rect(back * 512, 0, 512, 890); g.clip(); g.translate(back ? 768 : 256, 1024 * (1 - .135) + .76 * 1199.6); g.scale(614.4, -1199.6);
     const R = (f, x, y, w, h) => { g.fillStyle = f; g.fillRect(x, y, w, h); };
+    if (kit.print) { kit.print(g, R, back, kit, name, number); g.restore(); continue; }                 // street clothes draw their own
     R(kit.shirt, -.5, .7, 1, 1); const gr = g.createLinearGradient(0, .8, 0, 1.15); gr.addColorStop(0, kit.dark); gr.addColorStop(1, kit.dark + '00'); g.fillStyle = gr; g.fillRect(-.5, .7, 1, .5);
     for (let j = 0; j < 15; j++) { const y = .76 + j * .032, k = Math.max(0, 1 - j / 15); g.globalAlpha = .34 * k; g.strokeStyle = j % 3 ? kit.dark : kit.trim; g.lineWidth = .004 + .011 * k; g.beginPath(); g.moveTo(-.3, y + .11); g.lineTo(0, y); g.lineTo(.3, y + .11); g.stroke(); }
     g.globalAlpha = .05; for (let i = -20; i < 21; i++) for (let j = 0; j < 46; j++) R((i + j) % 2 ? '#000' : '#fff', i * .013, .76 + j * .0145, .006, .007); g.globalAlpha = 1;
@@ -47,7 +48,7 @@ export function kitMaterial(kit, name, number, tone = 0, low) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   const m = new THREE.MeshStandardMaterial({ map: t, vertexColors: true, roughness: .8, metalness: 0 });
   // One material, many stuffs: skin with a face, cloth that creases, a glossy helmet, a steel grille and leather pads.
-  const hair = new THREE.Color(tone % 4 === 3 ? '#2a1a10' : '#120c08'), beard = [.75, .25, .9, .45][tone % 4], rich = !!kitMaterial.faces, face = !low || rich; m.customProgramCacheKey = () => 'kit' + face + rich;
+  const hair = new THREE.Color(kit.hair || (tone % 4 === 3 ? '#2a1a10' : '#120c08')), beard = kit.beard ?? [.75, .25, .9, .45][tone % 4], rich = !!kitMaterial.faces, face = !low || rich; m.customProgramCacheKey = () => 'kit' + face + rich + !!kit.saree;
   m.onBeforeCompile = s => {
     s.uniforms.uHair = { value: hair }; s.uniforms.uBeard = { value: beard };
     s.vertexShader = 'varying vec3 vObj;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj=position;if(uv.y>.125&&abs(position.x)<.22){float k=smoothstep(1.04,.82,position.y);transformed.xz+=normalize(position.xz+1e-4)*k*.02;}');
@@ -58,7 +59,7 @@ export function kitMaterial(kit, name, number, tone = 0, low) {
       vec3 bumpy(vec3 N,vec3 vp,float h,float k){vec3 a=dFdx(vp),b=dFdy(vp),r1=cross(b,N),r2=cross(N,a);float d=dot(a,r1);vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2)*k;return normalize(abs(d)*N-g);}
       ` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
       float cell=vMapUv.y<.125?floor(vMapUv.x*8.):1.,isSkin=float(cell<.5),isCloth=float(cell>.5&&cell<2.5),isHat=float(cell>3.5&&cell<4.5),isPad=float(cell>4.5&&cell<5.5),isWire=float(cell>5.5&&cell<6.5),near=smoothstep(11.,4.,length(vViewPosition));
-      if(cell>1.5&&cell<2.5&&vObj.y>.80)discard;                     // the shirt hangs over the trousers
+      ${kit.saree ? '' : 'if(cell>1.5&&cell<2.5&&vObj.y>.80)discard;'}                     // the shirt hangs over the trousers
       ${face ? `if(isSkin>.5&&vObj.y>1.47){
         vec3 q=vObj-vec3(0.,1.62,-.03);vec2 f=vec2(abs(q.x),q.y);float front=smoothstep(-.035,-.06,q.z);
         vec3 k=diffuseColor.rgb;k*=1.-.16*ov(f,vec2(.03,-.004),vec2(.024,.019),.5)*front;k=mix(k,k*vec3(1.16,.82,.74),ov(f,vec2(.04,-.035),vec2(.026,.02),.9)*front*.5);
