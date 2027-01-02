@@ -19,13 +19,47 @@ export const SHOTS = {
   flick:      { name: 'Flick',          az: -74,  elev: 4, family: 'flick' },
   pull:       { name: 'Pull shot',      az: -88,  elev: 20, family: 'pull' },
   hook:       { name: 'Hook shot',      az: -118, elev: 36, family: 'pull' },
-  cut:        { name: 'Cut shot',       az: 98,   elev: 1,  family: 'cut' },
+  cut:        { name: 'Square cut',       az: 98,   elev: 1,  family: 'cut' },
   uppercut:   { name: 'Upper cut',      az: 140,  elev: 38, family: 'cut' },
   sweep:      { name: 'Sweep',          az: -108, elev: 14, family: 'sweep' },
   reverse:    { name: 'Reverse sweep',  az: 108,  elev: 12, family: 'reverse' },
   scoop:      { name: 'Scoop',          az: -168, elev: 44, family: 'scoop' },
   defend:     { name: 'Defensive block',az: 0,    elev: 1,  family: 'defend' },
+  punch:      { name: 'Back-foot punch',az: 46,   elev: 0,  family: 'drive' },
 };
+// The signature strokes. len, line: the balls they are played to; like: the swings that set them off; st: the batting styles that love them.
+export const LEG = ['flick', 'on', 'pull', 'hook', 'sweep', 'loft', 'straight', 'scoop'], OFF = ['cover', 'square', 'cut', 'uppercut', 'reverse', 'loft', 'straight', 'scoop'], UP = ['scoop', 'loft', 'uppercut', 'hook', 'straight', 'cut', 'cover', 'on'];
+const F = ['full', 'good'], Y = ['yorker', 'full'], H = ['short', 'bouncer'], L = ['middle', 'leg'], O = ['off', 'middle'];
+const more = (id, name, az, elev, family, len, line, like, st, how) => { SHOTS[id] = { name, az, elev, family, sig: { len, line, like, st }, how }; };
+more('helicopter', 'Helicopter shot', -34, 35, 'whirl', Y, L, LEG, 'finisher', 'Dig it out from under your feet, then whip the bat round above your head.');
+more('whip', 'Wristy whip', -84, 31, 'flick', F, L, LEG, 'finisher artist', 'Low swing, then roll your wrists and lift it over the leg side.');
+more('slog', 'Slog over midwicket', -54, 35, 'pull', F, L, LEG, 'finisher power', 'Clear your front leg and swing hard up and across to the leg side.');
+more('slogsweep', 'Slog sweep', -68, 37, 'sweep', F, L, [...LEG, 'reverse', 'uppercut'], 'power', 'Go down on one knee and swing up and over the leg side.');
+more('paddle', 'Paddle sweep', -152, 4, 'sweep', F, L, LEG, 'around artist', 'Go low and just help the ball round behind you on the leg side.');
+more('glance', 'Leg glance', -128, 1, 'flick', F, ['leg'], LEG, 'classic artist', 'Close the face and let the ball slide off your pads, very fine.');
+more('insideout', 'Inside-out drive', 46, 33, 'drive', F, O, OFF, 'classic artist', 'Step to the leg side and lift the ball over the covers.');
+more('kneedrive', 'Kneeling cover drive', 54, 1, 'drive', Y, ['off'], OFF, 'classic artist', 'Big stride, back knee down, and push your hands through the covers.');
+more('charge', 'Down the track', -6, 36, 'drive', F, O, ['loft', 'straight', 'on', 'cover'], 'power', 'Step towards the bowler and swing it straight back over his head.');
+more('latecut', 'Late cut', 140, 0, 'cut', ['good', 'short'], ['off'], OFF, 'classic artist', 'Let the ball come past you, then tap down on it to third man.');
+more('smash', 'Flat-bat smash', -8, 27, 'pull', ['short', 'good'], O, ['loft', 'straight', 'on', 'pull', 'hook', 'cover', 'cut'], 'finisher power', 'Flat bat at chest height, slapped straight back past the bowler.');
+more('shortarm', 'Short-arm pull', -62, 25, 'pull', ['short'], L, LEG, 'finisher', 'Keep your elbows bent and punch it over midwicket.');
+more('oneleg', 'One-leg pull', -106, 27, 'pull', H, L, [...LEG, 'uppercut'], 'power artist', 'Swivel on your back foot, lift the front knee and pull it round.');
+more('ramp', 'Ramp shot', 174, 40, 'scoop', ['short', 'bouncer'], O, UP, 'around', 'Hold the bat out flat and lift the ball over the keeper.');
+more('revscoop', 'Reverse scoop', 152, 42, 'reverse', F, O, OFF, 'around', 'Go low, turn the bat over and flick it up over third man.');
+more('switchhit', 'Switch hit', 80, 33, 'switch', F, ['middle', 'leg', 'off'], ['reverse', 'cut', 'uppercut', 'square', 'cover', 'loft', 'scoop'], 'around power', 'Jump round to bat the other way, then slog it over the off side.');
+SHOTS.scoop.sig = { len: F, line: L, like: UP, st: 'around' }; SHOTS.sweep.sig = { len: F, line: ['leg', 'middle'], like: ['sweep', 'pull', 'hook', 'flick', 'on', 'loft', 'scoop'], st: 'classic artist' }; SHOTS.reverse.sig = { len: F, line: O, like: ['reverse', 'cut', 'uppercut', 'square', 'scoop'], st: 'around artist' };
+// How you like to bat. Each style is its own mix of strokes: swing the same way and a different batter answers.
+export const STYLES = {
+  all: { name: 'Every shot', note: 'A mix of everything, ball by ball.', make: {} },
+  classic: { name: 'Textbook', note: 'Drives, cuts, glances and the kneeling cover drive.', make: { flick: 'glance' } },
+  finisher: { name: 'Finisher', note: 'Helicopter shots, flat-bat smashes and short-arm pulls.', make: { loft: 'helicopter', flick: 'whip', pull: 'shortarm' } },
+  around: { name: '360 degrees', note: 'Ramps, scoops, paddles and the switch hit.', make: { uppercut: 'ramp', square: 'switchhit' } },
+  power: { name: 'Power hitter', note: 'Slog sweeps, charges down the track and one-leg pulls.', make: { loft: 'charge', flick: 'slogsweep', pull: 'oneleg', straight: 'loft' } },
+  artist: { name: 'Wristy', note: 'Whips, late cuts, inside-out drives and paddles.', make: { loft: 'insideout', flick: 'whip', cut: 'latecut', pull: 'oneleg' } },
+};
+export const suits = (id, D) => { const g = SHOTS[id].sig; return !g || (g.len.includes(D.length) && g.line.includes(D.line)); };
+export const TOUCH = ['ramp', 'scoop', 'revscoop', 'glance', 'paddle', 'latecut'];        // the ball's own pace does the work
+export const signatures = Object.keys(SHOTS).filter(k => SHOTS[k].sig);
 
 export function classify(pts, crouch) {
   let path = 0, hx = 0, peak = 0, ip = 0, ib = 0, minX = 9, maxX = -9;
@@ -170,6 +204,9 @@ export class StrokeReader {
     const e = r[r.length - 1]; let m = 0; for (const p of r) m = Math.max(m, p.v);
     return e.y < -0.55 && Math.abs(e.x) < 0.7 && m > 0.6 && m < DEFEND_MAX;
   }
+
+  // For strokes that only touch the ball (ramp, glance, late cut): any real movement of the hands as it arrives is enough.
+  stirred(now) { const r = this.trail.filter(p => now - p.t < 0.5); return r.length > 3 && Math.max(...r.map(p => p.v)) > 0.9; }
 
   // What the current movement looks like so far (used to hold the ball for a late swing).
   get swinging() { return !!(this.seg && !this.seg.sent && this.speed > 2 && classify(this.seg.pts, this.seg.crouch).id !== 'backlift'); }

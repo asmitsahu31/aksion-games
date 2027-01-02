@@ -1,6 +1,8 @@
 import * as THREE from '../lib/three.module.min.js';
-import { SHOTS, clamp, shape } from './strokes.js';
+import { SHOTS, STYLES, TOUCH, clamp, shape } from './strokes.js';
 import { MOVES, along } from './moves.js';
+import { Recorder } from './record.js';
+import { Studio } from './studio.js';
 import { Tracker } from './tracker.js';
 import { PhoneBat } from './phonebat.js';
 import { Link } from './link.js';
@@ -20,7 +22,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('shadow-innings.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('shadow-innings.' + k, JSON.stringify(v)); } catch {} } };
 const show = (q, v) => { $(q).hidden = !v; };
 const coarse = matchMedia('(pointer:coarse)').matches;
-const cfg = { players: '1', hand0: 'right', hand1: 'right', n0: '', n1: '', mode: 'nets', overs: 2, level: 'easy', voice: 'on', running: 'jog', track: 'auto', gfx: 'auto', ball: 'white', spot: '#d8331a', spotOn: 'on', ringOn: 'on', time: 'night', ballSize: 'big', hold: 'air', copy: 'pro', lineOn: 'on', kit0: DEFAULT_KIT[0], kit1: DEFAULT_KIT[1], ...store.get('cfg2', {}) }; if (!cfg.v5) { cfg.v5 = 1; cfg.copy = 'pro'; }          // new in this version: Pro shots is offered first, once
+const cfg = { players: '1', hand0: 'right', hand1: 'right', n0: '', n1: '', mode: 'nets', overs: 2, level: 'easy', voice: 'on', running: 'jog', track: 'auto', gfx: 'auto', ball: 'white', spot: '#d8331a', spotOn: 'on', ringOn: 'on', time: 'night', ballSize: 'big', hold: 'air', copy: 'pro', lineOn: 'on', style: 'all', kit0: DEFAULT_KIT[0], kit1: DEFAULT_KIT[1], ...store.get('cfg2', {}) }; if (!cfg.v5) { cfg.v5 = 1; cfg.copy = 'pro'; }          // new in this version: Pro shots is offered first, once
 if (cfg.mode === 'over' || cfg.mode === 'chase') { cfg.overs = cfg.mode === 'over' ? 1 : 3; cfg.mode = 'match'; }          // names from the first version
 const boot = p => { $('#boot i').style.width = p * 100 + '%'; };
 
@@ -104,9 +106,11 @@ tracker.bodies.forEach((b, i) => {
 });
 
 // Swipes and keys: play the example hand path so the batsman moves the same way.
+const LIKE = { square: 'cut', on: 'flick', uppercut: 'cut', punch: 'cover' }, FAM = { whirl: 'loft', flick: 'flick', pull: 'pull', cut: 'cut', sweep: 'sweep', reverse: 'reverse', switch: 'reverse', scoop: 'scoop', drive: 'cover' };
+const move = id => MOVES.find(k => k.id === id) || MOVES.find(k => k.id === (LIKE[id] || FAM[SHOTS[id].family]));
 function demoStroke(id, power = .8) {
-  const m = MOVES.find(k => k.id === (id === 'square' ? 'cut' : id === 'on' ? 'flick' : id === 'uppercut' ? 'cut' : id)) || MOVES[0];
-  demo = { m, t: .5 }; takeStroke({ id, az: SHOTS[id].az + M.rnd(-8, 8), power, peak: 4 + power * 9, trail: m.pts.map(p => ({ x: p[1], y: p[2] })) }, secs());
+  if (complete() && D && ph === 'fly') { const s = choose({ id, az: SHOTS[id].az }, { ...D, style: 'all' }); if (s.id === D.cue && (SHOTS[D.cue].sig || D.only)) id = D.cue; }      // the shot you were asked for, if you swiped its way
+  const m = move(id); demo = { m, t: .5 }; takeStroke({ id, az: SHOTS[id].az + M.rnd(-8, 8), power, peak: 4 + power * 9, trail: m.pts.map(p => ({ x: p[1], y: p[2] })) }, secs());
 }
 let drag = null;
 $('#gl').addEventListener('pointerdown', e => { if (state === 'play' && !useCam) drag = { x: e.clientX, y: e.clientY, t: secs(), id: e.pointerId }; });
@@ -122,6 +126,7 @@ addEventListener('pointermove', e => swipeEnd(e, false)); addEventListener('poin
 const KEYS = { KeyW: 'straight', KeyE: 'cover', KeyD: 'cut', KeyA: 'pull', KeyQ: 'flick', KeyS: 'sweep', KeyX: 'scoop', KeyF: 'reverse', KeyR: 'uppercut', KeyZ: 'hook', Space: 'loft', KeyC: 'defend' };
 addEventListener('keydown', e => {
   if (e.target.classList?.contains('nm')) return;
+  if (studio.on) { if (e.code === 'Escape') studio.close(); return; }
   if (e.code === 'Escape' && state === 'play') return pause(!paused);
   if (state === 'play' && !paused && KEYS[e.code] && !e.repeat) { e.preventDefault(); demoStroke(KEYS[e.code], .85); }
 });
@@ -151,10 +156,11 @@ function ends() {                                        // put both batters whe
   men.forEach(p => { p.home = { x: p.def.x * side, z: p.def.z }; });
 }
 function newInnings() {
+  if (studio.on) studio.close(); drillTag(); pend = null;
   const m = M.innings(cfg.mode, cfg.overs, cfg.level);
   G = { mode: cfg.mode, runs: 0, wkts: 0, balls: 0, on: 0, next: null, log: [], clean: 0, target: m.target, max: m.balls, maxW: m.wickets, P: [0, 1].map(() => ({ runs: 0, balls: 0, fours: 0, sixes: 0 })) };
   tracker.bodies.forEach((b, i) => { b.reader.reset(); b.reader.learned = store.get('learned.' + i, null); }); demo = null; lastTrail = null; T = null;
-  swings = []; report(); state = 'play'; paused = false; show('#pair', false); for (const q of ['#menu', '#setup', '#end', '#paused', '#err', '#guide', '#swap']) show(q, false);
+  swings = []; report(); state = 'play'; paused = false; show('#pair', false); for (const q of ['#menu', '#setup', '#end', '#paused', '#err', '#swap']) show(q, false);
   show('#hud', true); show('#pip', useCam); $('#pip').classList.toggle('big', pro()); $('#hud').classList.toggle('pro', pro() && useCam); $('#pn').textContent = two() ? 'Stay on your side' : 'Your swing'; nextBall(); sound(); wake();
   if (G.target) say(`Chase ${G.target} in ${cfg.overs} over${cfg.overs === 1 ? '' : 's'}`, 2.6); vox.call(two() ? 'welcome2' : 'welcome1', 3, .5);
 }
@@ -165,7 +171,7 @@ function placeField() {
   umpire.pos.set(-.25 * side, 0, -22.6); umpire.head2 = Math.PI; umpire.anim = 'stand'; bowler.pos.set(.62 * side, 0, -33); bowler.head2 = Math.PI; bowler.anim = 'stand';
 }
 function nextBall() {
-  D = M.bowl(cfg.level); if (pro() && useCam && (D.length === 'full' || D.length === 'good') && Math.random() < .24) D.cue = D.line === 'leg' ? 'sweep' : 'reverse'; line = null; ph = 'wait'; pt = 0; tau = 0; clock = []; hold = 0; act = null; wants = 0; struck = 0; tail.clear(); world.reset(); ends(); placeField(); paintTags(); score(); $('#hud').classList.toggle('lh', side < 0);
+  D = M.bowl(cfg.level, drill ? M.ballFor(drill) : {}); if (drill) { D.cue = drill; D.only = true; } else if (complete()) D.cue = M.cueFor(D, cfg.style); D.style = cfg.style; line = null; pend = null; ph = 'wait'; pt = 0; tau = 0; clock = []; hold = 0; act = null; wants = 0; struck = 0; tail.clear(); world.reset(); ends(); placeField(); paintTags(); score(); $('#hud').classList.toggle('lh', side < 0);
   ball.visible = spot.visible = false; for (const q of ['#cue', '#shot', '#runbar']) show(q, false);
   if (G.max - G.balls === 1) vox.call('lastball', 3, .3); else if (G.target && G.target - G.runs <= 6 && G.max - G.balls <= 4 && Math.random() < .5) vox.call('close', 1, .3);
 }
@@ -191,21 +197,32 @@ function takeStroke(c, tReal) {
   if (state !== 'play' || paused) return;
   const label = () => { lastTrail = { pts: c.trail, until: secs() + 2.6 }; $('#pn').textContent = SHOTS[c.id].name; sfx.whoosh(c.power); };
   if (ph !== 'fly' || act) { if ((ph === 'wait' && pt > 1) || ph === 'run') label(); return; }
+  if (useCam && !phone() && pro() && ['reverse', 'switchhit', 'revscoop'].includes(D.cue) && ['pull', 'hook', 'flick', 'sweep'].includes(c.id) && D.T - tau > .2) return;                       // taking the bat to the leg side first is how these strokes begin
   let err;
   if (hold && tReal > hold.t0) err = (tReal - hold.t0) * .8;
   else { let g = tau; for (let i = clock.length - 1; i >= 0; i--) if (clock[i][0] <= tReal) { g = clock[i][1]; break; } err = Math.min(0, g - D.T); }
   const lim = M.LEVELS[cfg.level].limit; label();
   if (err < -(lim + .12)) { if (tau > .15) say('Too early. Wait for the ball', .9); return; }
-  if (bats[G.on].proOn && !demo) { const s = choose(c, seenFrom()); c = { ...c, id: s.id, az: s.az, pro: true, deep: s.deep }; } else if (demo) c.deep = D.length === 'short' || D.length === 'bouncer';
+  if (bats[G.on].proOn && !demo) { const s = choose(c, seenFrom()); c = { ...c, id: s.id, az: s.az, pro: true, deep: s.deep }; } else if (demo) c.deep = !SHOTS[c.id].sig && (D.length === 'short' || D.length === 'bouncer');
+  if (useCam && TOUCH.includes(c.id)) err *= .5;           // ramps, glances and late cuts only have to be there when the ball arrives
   $('#pn').textContent = SHOTS[c.id].name; const j = M.judge(D, c, err, cfg.level), lead = Math.max(.07, D.T - tau);
   if (useCam && j.kind !== 'miss' && c.id !== 'defend') { if (phone()) { latP = clamp(latP + err * .1, 0, .12); store.set('latencyP', +latP.toFixed(3)); } else { latency = clamp(latency + err * .12, 0, .28); store.set('latency', +latency.toFixed(3)); } }
-  if (useCam && (c.pts || c.phone)) measure(c, err); if (c.phone) link?.send({ say: SHOTS[c.id].name, more: `${c.kph} km/h, ${swings.at(-1).time.toLowerCase()}`, speed: c.kph }); act = { c, j, err, lead }; const at = M.ballAt(D, D.T); sweep.clear();
+  if (useCam && (c.pts || c.phone)) { measure(c, err); keepSwing(c); } if (c.phone) link?.send({ say: SHOTS[c.id].name, more: `${c.kph} km/h, ${swings.at(-1).time.toLowerCase()}`, speed: c.kph }); act = { c, j, err, lead }; const at = M.ballAt(D, D.T); sweep.clear();
   if (bats[G.on].proOn) { const b = bats[G.on], at2 = M.ballAt(D, D.T), P = { id: c.id, az: c.az, deep: c.deep, power: c.power, missed: j.kind === 'miss', at: V(at2.x - slide, at2.y, at2.z) }; if (b.pro && (phone() || b.pro.t < .45)) b.adjust(P); else b.strike(P, demo ? clamp(lead, .1, .24) : Math.min(lead, .12)); }
   else if (useCam && !demo) bats[G.on].shape(SHOTS[c.id].family); else bats[G.on].play(c.id, c.az, lead, at, j.kind === 'miss', false); if (tau >= D.T - .07) { ph = 'meet'; pt = 0; }
 }
 
 // What the camera saw of this swing: speed, timing and direction. A torso is taken as half a metre and a bat as 72 cm from hands to toe.
-let swings = [];
+let swings = [], drill = null, startDrill = null, pend = null; const clips = [], rec = tracker.rec = new Recorder();
+// The camera pictures (or the phone's readings) around this swing are kept for "Watch my batting": the last six.
+function keepSwing(c) {
+  const w = swings.at(-1), at = M.ballAt(D, D.T), hit = c.phone ? c.tHit : c.tHit; if (c.id === 'defend') return;
+  pend = { until: secs() + .42, hit, id: c.id, az: c.az, deep: c.deep, name: SHOTS[c.id].name, kph: w.kph, bat: w.bat, ms: w.ms, early: w.early, time: w.time, side, who: who(G.on), two: two(), D: { ...D }, at: { x: at.x - slide, y: at.y, z: at.z }, was: c.phone };
+}
+function clipSwing() {
+  const p = pend, a = p.hit - .8, b = p.hit + .5; pend = null; p.frames = rec.cut(a, b).map(f => ({ t: f.t - p.hit, cv: f.cv, P: f.P?.[p.who] || null })); if (p.was) p.phone = pb.hist.filter(q => q.t > a && q.t < b).map(q => ({ t: q.t - p.hit, d: q.d, n: q.n }));
+  if (!p.was && p.frames.filter(f => f.P).length < 8) return rec.give(p); clips.unshift(p); while (clips.length > 6) rec.give(clips.pop()); show('#pw', true); show('#wb', true); show('#wb2', true);
+}
 function measure(c, err) {
   let hand = 0, tip = c.phone ? c.kph / 3.6 : 0; for (const p of c.pts || []) { const v = (p.v || 0) * .5; hand = Math.max(hand, v); if (p.spin != null) tip = Math.max(tip, v + Math.min(38, Math.abs(p.spin)) * .72); }
   const az = Math.round(Math.abs(c.az)), w = { name: SHOTS[c.id].name, bat: tip > 0, kph: Math.round((tip || hand) * 3.6), ms: Math.round(Math.abs(err) * 100) * 10, early: err < 0, side: az < 8 ? 'Straight' : az > 150 ? 'Behind' : `${az}° ${c.az > 0 ? 'off' : 'leg'} side` };
@@ -315,10 +332,11 @@ function finish() {
 function step(dt) {
   pt += dt; if ((ph === 'hit' || ph === 'past' || ph === 'dead') && pt > .9) bats[G.on].shape(null); const real = secs(), rd = reader();
   if (useCam && tracker.batMode === 'on') { batLost = body(who(G.on)).real < .25 ? batLost + dt : 0; if (batLost > 9 && !G.told) { G.told = 1; say('I can’t follow your bat. Pause and scan it again', 3.5); } }
-  pb.side = side; if (D) pb.hint = ['cut', 'uppercut', 'square'].includes(D.cue) || (D.line === 'off' && D.length !== 'full') ? 'cut' : 'pull';
+  pb.side = side; if (D) pb.hint = D.cue === 'square' || SHOTS[D.cue].family === 'cut' || (D.line === 'off' && D.length !== 'full') ? 'cut' : 'pull';
   if (ph === 'wait' && !G.balls) for (const b of tracker.bodies) b.spots = 0;                   // until the first ball, wherever you stand is your spot
   if (!act || !act.fl) { const to = ph === 'swap' ? 0 : place(); slide += (to - slide) * (1 - Math.exp(-dt * 14)); bats[G.on].g.position.x = slide * side; }
   { const b = bats[G.on]; b.proOn = complete(); b.ready = b.proOn && ((ph === 'run' && pt > 1.45) || (ph === 'fly' && !act)) ? .45 + .4 * clamp(ph === 'fly' ? tau / D.T : 0, 0, 1) : 0; if (b.proOn && D && !b.plan) b.plan = choose({ id: D.cue, az: SHOTS[D.cue].az }, D); }
+  if (pend && secs() > pend.until) clipSwing();
   if (ph === 'wait') {
     const B = tracker.active(), lost = phone() ? (pb.age > 1 ? 0 : -1) : useCam ? B.findIndex(b => real * 1000 - b.seen > 600) : -1, calm = rd.speed < 1.8 || !useCam; wants = lost < 0 && calm ? wants + dt : 0;
     if (lost >= 0 && pt > 1) { $('#msg').textContent = phone() ? (link?.open ? 'Waiting for the phone. Is its screen on?' : 'Phone connection lost. Pause, then connect it again') : two() ? `${names(lost)}, step back into view` : 'Step back so I can see your hands'; show('#msg', true); msgT = .3; }
@@ -327,7 +345,7 @@ function step(dt) {
   else if (ph === 'run') {
     const RUN = 1.7, u = pt - RUN; bowler.pos.z = mix(-33, -18.9, Math.min(1, pt / RUN)); bowler.head2 = Math.PI;
     if (u < -.34) bowler.anim = 'run'; else { bowler.anim = 'bowl'; bowler.u = u; }
-    if (u >= 0) { ph = 'fly'; tau = 0; pt = 0; ball.visible = true; tail.clear(); if (cfg.level === 'easy') { $('#cue').innerHTML = `<small>${D.name}, ${{ off: 'off side', middle: 'on the stumps', leg: 'leg side' }[D.line]}</small>${SHOTS[D.cue].name}`; show('#cue', true); } }
+    if (u >= 0) { ph = 'fly'; tau = 0; pt = 0; ball.visible = true; tail.clear(); if (cfg.level === 'easy' || drill || (complete() && SHOTS[D.cue].sig)) { $('#cue').innerHTML = `<small>${D.name}, ${{ off: 'off side', middle: 'on the stumps', leg: 'leg side' }[D.line]}</small>${SHOTS[D.cue].name}`; show('#cue', true); } }
   } else if (ph === 'fly') {
     bowler.u = pt; const slow = M.LEVELS[cfg.level].slow, x = D.T - tau, moving = useCam && (rd.swinging || rd.speed > 2.4 || (struck && real - struck < .45)); let rate = 1;
     if (!act) {
@@ -336,6 +354,7 @@ function step(dt) {
       else if (x < .26) rate = slow + (1 - slow) * x / .26;
     }
     if (rate === 9) {
+      if (useCam && pro() && TOUCH.includes(D.cue) && rd.stirred(real)) { takeStroke({ id: D.cue, az: SHOTS[D.cue].az, power: .45, trail: rd.trail.slice() }, hold.t0); if (act) return; }
       if (useCam && rd.blocking(real)) { takeStroke({ id: 'defend', az: 0, power: .1, trail: rd.trail.slice() }, hold.t0); if (act) return; }
       act = null; ph = 'past'; pt = 0; return;
     }
@@ -367,6 +386,7 @@ const camP = V(2, 2.4, 6), camL = V(0, 1, -8), wantP = V(), wantL = V(), fire = 
 const sinceHit = () => pt + (ph === 'dead' ? 9 : 0);
 function camera(dt, t) {
   const tall = cam.aspect < 1, s = side, R = act?.R, live = act?.fl && (ph === 'hit' || ph === 'roll' || ph === 'dead'); let k = 5, f = tall ? 60 : 44;
+  if (studio?.on) return studio.camera(cam, (p, l, f, k) => { const e = 1 - Math.exp(-dt * k); camP.lerp(p, e); camL.lerp(l, e); fov += (f - fov) * e; cam.position.copy(camP); cam.lookAt(camL); if (Math.abs(cam.fov - fov) > .01) { cam.fov = fov; cam.updateProjectionMatrix(); } });
   if (state === 'kit') { const d = tall ? 4.3 : 2.7, h = Math.tan(20 * Math.PI / 180) * d; f = 40; const w = $('#kpan').getBoundingClientRect(), dx = tall ? 0 : -h * cam.aspect * (w.width / innerWidth), dy = tall ? -h * (w.height / innerHeight) : 0; wantP.set(dx, 1.22 + dy, -6 + d); wantL.set(dx, 1.2 + dy, -8); k = 7; }
   else if (state === 'menu' || state === 'setup' || state === 'scan' || state === 'train') { const a = t * .06; wantP.set(tall ? .5 : 1.4 + Math.sin(a) * .5, 1.75 + Math.sin(a * 1.7) * .15, tall ? 3.9 : 3.5); wantL.set(tall ? -.35 : -1.5, tall ? .25 : 1.05, -2.2); }
   else if (live && R?.can && sinceHit() > .55) {         // both batters running, with the ball beyond them
@@ -453,7 +473,8 @@ function frame(n) {
   const raw = (n - last) / 1000; last = n; const dt = Math.min(.05, Math.max(.001, raw)), t = n / 1000;
   // Too slow for this device: contact shading and soft focus go first (sooner with the camera on, so tracking keeps its speed), then pixels, then the glow.
   ft += (raw * 1000 - ft) * .04; if (ft > (useCam && glow?.fine ? 21 : 27) && state === 'play') { if (++slowF > 70) { slowF = 0; ft = 18; if (glow?.fine) glow.fine = false; else if (ratio > 1) ratio = Math.max(1, ratio - .3); else if (glow) glow = null; else ratio = Math.max(.75, ratio - .15); resize(); } } else slowF = 0;
-  if (!paused || state === 'kit') {
+  if (studio?.on) { studio.step(dt); camera(dt, t); world.update(dt, t); }
+  else if (!paused || state === 'kit') {
     if (state === 'play') step(dt);
     const s = G?.on ?? 0;
     if (demo) { demo.t += dt * 1.15; const p = along(demo.m, demo.t), q = along(demo.m, demo.t - .03); Object.assign(hands[s], REST, { x: p[0], y: p[1], crouch: demo.m.crouch || 0, fx: (p[0] - q[0]) * 6 + p[0], fy: p[1] < -.55 ? -1 : .8 }); if (demo.t > 1.1) { demo = null; Object.assign(hands[s], REST); } }
@@ -463,8 +484,8 @@ function frame(n) {
     if (msgT > 0 && (msgT -= dt) <= 0) show('#msg', false); if (capT > 0 && (capT -= dt) <= 0) show('#cap', false);
   }
   if (state === 'setup') setupStep(dt); if (state === 'scan') scanStep(dt); if (state === 'train') trainStep(dt);
-  if (state === 'end' && useCam) { armsUp = tracker.active().some(b => b.state.armsUp) ? armsUp + dt : 0; if (armsUp > 1) newInnings(); }
-  drawVideo(t); if (!window.__si?.blind) { if (glow) { glow.soft += ((state === 'play' && ph !== 'hit' && ph !== 'roll' && ph !== 'dead' ? .85 : state === 'play' ? .25 : .8) - glow.soft) * Math.min(1, dt * 4); glow.render(scene, cam); } else renderer.render(scene, cam); }
+  if (state === 'end' && useCam && !studio?.on) { armsUp = tracker.active().some(b => b.state.armsUp) ? armsUp + dt : 0; if (armsUp > 1) newInnings(); }
+  drawVideo(t); if (!window.__si?.blind) { if (glow) { glow.soft += ((state === 'play' && ph !== 'hit' && ph !== 'roll' && ph !== 'dead' ? .85 : state === 'play' ? .25 : .8) - glow.soft) * Math.min(1, dt * 4); glow.render(scene, cam); } else renderer.render(scene, cam); if (studio?.rec) studio.after(renderer.domElement); }
 }
 
 /* ---------- camera setup ---------- */
@@ -561,14 +582,14 @@ function trainStep(dt) {
 }
 
 /* ---------- buttons ---------- */
-const RADIO = ['players', 'hand0', 'hand1', 'mode', 'level', 'voice', 'running', 'track', 'gfx', 'ballSize', 'hold', 'copy', 'spotOn', 'ringOn', 'time', 'lineOn'], radio = n => $(`input[name=${n}]:checked`).value;
+const RADIO = ['players', 'hand0', 'hand1', 'mode', 'level', 'voice', 'running', 'track', 'gfx', 'ballSize', 'hold', 'copy', 'spotOn', 'ringOn', 'time', 'lineOn', 'style'], radio = n => $(`input[name=${n}]:checked`).value;
 let worn = JSON.stringify([cfg.players, cfg.n0, cfg.n1]);
 function readForm() { for (const n of RADIO) cfg[n] = radio(n); cfg.n0 = $('#n0').value.trim(); cfg.n1 = $('#n1').value.trim(); store.set('cfg2', cfg); const w = JSON.stringify([cfg.players, cfg.n0, cfg.n1]); if (w !== worn) { worn = w; bats.forEach((b, i) => { b.mesh.material = shirt(i); }); } }
 for (const n of RADIO) { const i = $(`input[name=${n}][value="${cfg[n]}"]`); if (i) i.checked = true; } $('#n0').value = cfg.n0; $('#n1').value = cfg.n1;
 function form() {
   const d = radio('players') === '2', m = radio('mode') === 'match', w = M.innings('match', cfg.overs, 'easy').wickets; show('#h1', d); $('#p2').classList.toggle('solo', !d);
   $('#twohint').textContent = d ? 'Stand side by side: player 1 on the left of the screen, player 2 on the right.' : 'You play both batters. They swap ends when the strike changes.';
-  $('#play').textContent = radio('copy') === 'phone' ? 'Connect phone and bat' : 'Turn on camera and bat'; show('#batset', radio('copy') !== 'phone');
+  $('#styleh').textContent = STYLES[radio('style')].note; show('#style', radio('copy') === 'pro' || radio('copy') === 'phone'); $('#play').textContent = radio('copy') === 'phone' ? 'Connect phone and bat' : 'Turn on camera and bat'; show('#batset', radio('copy') !== 'phone');
   $('#copyh').textContent = { phone: 'Hold your phone like a bat. Its motion sensors give the exact angle, speed and face of the bat. You need a laptop for the game and a phone, both on the same Wi-Fi.', pro: 'Swing and time it. Your direction and speed choose the shot, and the batsman plays it like a professional. Follow the red line in the camera picture.', swing: 'Your bat and hands are followed all the time. The game moves the feet and body.', full: 'The batsman copies your arms, legs and body. Stand 2 to 3 m back so your feet show.' }[radio('copy')] + (d || radio('copy') === 'full' ? '' : ' Runs are taken for you.');
   $('#holdh').textContent = radio('hold') === 'real' ? (d ? 'Hold your bats up once and they appear in the game. Stand well apart: one swing at a time, away from people and the phone.' : 'Hold it up once and it appears in the game, then moves as you move it. Swing in open space, away from people and the phone.') : 'Hold your hands together as if gripping a bat.';
   const mine = cfg.kit0.photo && models().some(Boolean); show('#mybat', radio('hold') === 'real' && !!mine); if (mine && radio('hold') === 'real') $('#mypic').replaceChildren(batThumb({ ...cfg.kit0, bat: 'mine' }, 30, 92)); if (radio('hold') === 'real' && mine) $('#holdh').textContent = 'Swing in open space, away from people and the phone.';
@@ -609,20 +630,33 @@ function drawKit() {
 let typing; $('#ktext').addEventListener('input', e => { clearTimeout(typing); cfg['kit' + kitWho] = { ...kitOf(), text: e.target.value.trim().slice(0, 9) }; typing = setTimeout(drawKit, 220); });
 on('#kitb', openKit); on('#kitp', openKit); on('#setb', openSet); on('#setp', openSet); on('#setx', closeSet); on('#again2', () => { rescan = true; startCamera(newInnings); }); on('#skip', skipScan); on('#kdone', closeKit); on('#kflip', () => { kitBack = !kitBack; $('#kflip').textContent = kitBack ? 'See the front' : 'See the back'; });
 document.querySelectorAll('#menu input[type=radio], #set input[type=radio], #kit input[type=radio]').forEach(i => i.addEventListener('change', () => { if (i.closest('#menu')) form(); else apply(); if (i.name === 'gfx') { readForm(); location.reload(); } }));
-function home() { show('#pair', false); slide = 0; state = 'menu'; paused = false; G = null; act = null; T = null; ph = 'idle'; tracker.close(); useCam = false; ball.visible = spot.visible = false; tail.clear(); world.reset(); vox.stopVoice(); ends(); placeField(); for (const q of ['#hud', '#end', '#paused', '#err', '#setup', '#guide', '#swap', '#kit', '#set']) show(q, false); show('#menu', true); form(); }
-function pause(v) { if (state !== 'play') return; paused = v; show('#paused', v); if (v) { copyText(); show('#copyb', useCam && !phone()); if (phone()) link?.send({ say: 'Paused', more: '', button: 'Carry on' }); vox.stopVoice(); } else { last = performance.now(); if (ph === 'fly' || ph === 'run') nextBall(); } }
-on('#play', () => (radio('copy') === 'phone' ? startPhone() : startCamera(newInnings))); on('#retry', () => startCamera(then || newInnings)); on('#teach', () => startCamera(startTraining)); for (const q of ['#back', '#xb', '#quit', '#leave']) on(q, home);
-const swipe = () => { readForm(); tracker.close(); useCam = false; show('#err', false); newInnings(); say('Swipe the way you want to hit', 2.6); }; on('#swipe', swipe); on('#xs', swipe);
+function home() { drill = null; drillTag(); rec.clear(); show('#pair', false); slide = 0; state = 'menu'; paused = false; G = null; act = null; T = null; ph = 'idle'; tracker.close(); useCam = false; ball.visible = spot.visible = false; tail.clear(); world.reset(); vox.stopVoice(); ends(); placeField(); for (const q of ['#hud', '#end', '#paused', '#err', '#setup', '#swap', '#kit', '#set']) show(q, false); show('#menu', true); form(); }
+function pause(v) { if (state !== 'play') return; if (!v && studio.on) studio.close(); paused = v; show('#paused', v); if (v) { copyText(); show('#copyb', useCam && !phone()); if (phone()) link?.send({ say: 'Paused', more: '', button: 'Carry on' }); vox.stopVoice(); } else { last = performance.now(); if (ph === 'fly' || ph === 'run') nextBall(); } }
+on('#play', () => { drill = startDrill; startDrill = null; return radio('copy') === 'phone' ? startPhone() : startCamera(newInnings); }); on('#retry', () => startCamera(then || newInnings)); on('#teach', () => startCamera(startTraining)); for (const q of ['#back', '#xb', '#quit', '#leave']) on(q, home);
+const swipe = () => { drill = startDrill; startDrill = null; readForm(); tracker.close(); useCam = false; show('#err', false); newInnings(); say('Swipe the way you want to hit', 2.6); }; on('#swipe', swipe); on('#xs', swipe);
 on('#again', () => newInnings()); on('#pause', () => pause(true)); on('#resume', () => pause(false)); 
 let muted = store.get('mute', false); const snd = () => { mute(muted); $('#snd .w').style.display = muted ? 'none' : ''; $('#snd').setAttribute('aria-label', muted ? 'Sound is off' : 'Sound is on'); }; snd(); on('#snd', () => { muted = !muted; store.set('mute', muted); snd(); });
-on('#how', () => guide(true)); on('#how2', () => guide(true)); on('#gclose', () => guide(false));
+on('#how', () => openLab('shots')); on('#how2', () => openLab('shots', drill || D?.cue)); on('#wb', () => openLab('review')); on('#wb2', () => openLab('review')); on('#pw', () => { pause(true); openLab('review'); });
 function picture(m) {
   const f = radio('hand0') === 'left' && !two() ? -1 : 1, X = x => 70 + x * f * 34, Y = y => 40 - y * 34, c = m.crouch ? 10 : 0, a = m.id === 'defend' || m.id === 'scoop' ? 0 : .5, e = m.pts.at(-1)[0]; let d = '';
   for (let i = 0; i <= 24; i++) { const p = along(m, a + (e - a) * i / 24); d += (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + (Y(p[1]) + c).toFixed(1); }
   const p = along(m, e), q = along(m, e - .16), g = Math.atan2(Y(p[1]) - Y(q[1]), X(p[0]) - X(q[0])) * 57.3, s = along(m, a);
   return `<svg viewBox="0 0 140 112" aria-hidden="true"><g fill="none" stroke="#a9b8ab" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><circle cx="70" cy="${20 + c}" r="8" fill="#a9b8ab" stroke="none"/><path d="M58 ${40 + c}H82M70 ${42 + c}V${72 + c}M66 ${74 + c}L${c ? 50 : 60} ${c ? 92 : 90}L${c ? 56 : 58} 108M74 ${74 + c}L${c ? 90 : 80} ${c ? 92 : 90}L${c ? 84 : 82} 108"/></g><path d="${d}" fill="none" stroke="#e03a1a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${X(s[0])}" cy="${Y(s[1]) + c}" r="5" fill="#13261e"/><path d="M-9 -8L6 0L-9 8Z" fill="#e03a1a" transform="translate(${X(p[0])} ${Y(p[1]) + c}) rotate(${g})"/></svg>`;
 }
-function guide(v) { show('#guide', v); if (v) $('#moves').innerHTML = MOVES.map(m => `<div>${picture(m)}<b>${SHOTS[m.id].name}</b>${m.how}</div>`).join(''); }
+// the shot library and the replay of your own swings
+const HOW = { square: 'Swing down, then push your hands out square to the off side.', on: 'Swing down and through, a little to the leg side.', uppercut: 'Same as the cut, but reach up and swing above your shoulders.', punch: 'Stay back and push the short ball through the covers with a straight bat.' };
+const pathOf = id => { const m = MOVES.find(k => k.id === id); if (m) return m; const d = M.bowl('easy', M.ballFor(id)), a = M.ballAt(d, d.T), L = swingLine(id, d, V(a.x, a.y, a.z), 24); return { id, crouch: ['sweep', 'reverse'].includes(SHOTS[id].family) || id === 'kneedrive' ? .45 : 0, pts: [[0, ...L[0].h], [.5, ...L[0].h], ...L.slice(1).map(p => [.5 + p.t + .28, clamp(p.h[0], -1.3, 1.3), clamp(p.h[1], -1.1, .95)])] }; };
+let labFrom = '', hid = []; const studio = new Studio({
+  scene, clips, ball, shirt: () => shirt(G ? who(G.on) : 0), kit: () => cfg['kit' + (G ? who(G.on) : 0)], side: () => (cfg['hand' + (G ? who(G.on) : 0)] === 'left' ? -1 : 1), how: id => MOVES.find(k => k.id === id)?.how || SHOTS[id].how || HOW[id], picture: id => picture(pathOf(id)),
+  hide(v) { if (v) { hid = [...bats.map(b => b.g), keeper.g, ball, spot, ring].map(o => [o, o.visible]); hid.forEach(([o]) => { o.visible = false; }); } else hid.forEach(([o, was]) => { o.visible = was; }); },
+  canPractise: () => (state === 'menu' ? 'menu' : state === 'play' && G.mode === 'nets' ? 'nets' : false),
+  practise(id, swipes) {
+    const home = state === 'menu'; studio.close(); if (useCam || (home && !swipes)) if (!pro()) { $('input[name=copy][value=pro]').checked = true; cfg.copy = 'pro'; }
+    if (home) { $('input[name=mode][value=nets]').checked = true; form(); startDrill = id; if (swipes) swipe(); else $('#play').click(); } else { drill = id; bats.forEach(b => { b.shape(null); b.pro = null; }); pause(false); copyText(); $('#pip').classList.toggle('big', pro()); $('#hud').classList.toggle('pro', pro() && useCam); if (ph === 'wait') nextBall(); } drillTag();
+  },
+  close() { cam.clearViewOffset(); show('#hud', state === 'play' || state === 'end'); show(labFrom, true); } });
+function openLab(what, id) { labFrom = state === 'play' ? '#paused' : state === 'end' ? '#end' : '#menu'; show(labFrom, false); show('#hud', false); studio.open(what, SHOTS[id] ? id : undefined); }
+function drillTag() { show('#drill', !!drill); if (drill) $('#drill').textContent = `Practising: ${SHOTS[drill].name}. Stop`; } on('#drill', () => { drill = null; drillTag(); if (ph === 'wait') nextBall(); });
 // full screen, where the browser allows it
 const FS = document.documentElement, canFS = !!(FS.requestFullscreen || FS.webkitRequestFullscreen) && (document.fullscreenEnabled ?? document.webkitFullscreenEnabled ?? false), isFS = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
 const goFS = v => { try { const r = v ? (FS.requestFullscreen ? FS.requestFullscreen({ navigationUI: 'hide' }) : FS.webkitRequestFullscreen()) : (document.exitFullscreen || document.webkitExitFullscreen).call(document); r?.catch?.(() => {}); } catch {} };
@@ -634,5 +668,5 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { if 
 form(); ball.visible = spot.visible = false; D = M.bowl('easy');
 // test hook: run the game by hand, dt seconds at a time
 const run = (time, dt = 1 / 60) => { fake ??= last / 1000; for (let e = fake + time - 1e-6; fake < e;) { fake += dt; frame(fake * 1000); } };
-window.__si = { pb, get link() { return link; }, get slide() { return slide; }, cfg, world, renderer, men, run, now: secs, set fakeCam(v) { useCam = v; tracker.people = two() ? 2 : 1; tracker.bodies.forEach(b => { b.seen = 1e15; }); }, get s() { return { state, ph, pt, tau, T: D?.T, G, D, act, latency, useCam, ft, ratio, glow: !!glow, lesson: T, tr: { fps: tracker.fps, ms: tracker.ms, work: tracker.work, del: tracker.delegate, q: tracker.quality, st: tracker.bodies.map(b => ({ ...b.state, jog: b.jog })) } }; }, tracker, bats, demoStroke, M, hands, takeStroke, cam, vox };
+window.__si = { pb, studio, clips, rec, openLab, newInnings, get drill() { return drill; }, set drill(v) { drill = v; drillTag(); },  get link() { return link; }, get slide() { return slide; }, cfg, world, renderer, men, run, now: secs, set fakeCam(v) { useCam = v; tracker.people = two() ? 2 : 1; tracker.bodies.forEach(b => { b.seen = 1e15; }); }, get s() { return { state, ph, pt, tau, T: D?.T, G, D, act, latency, useCam, ft, ratio, glow: !!glow, lesson: T, tr: { fps: tracker.fps, ms: tracker.ms, work: tracker.work, del: tracker.delegate, q: tracker.quality, st: tracker.bodies.map(b => ({ ...b.state, jog: b.jog })) } }; }, tracker, bats, demoStroke, M, hands, takeStroke, cam, vox };
 requestAnimationFrame(frame); boot(1); setTimeout(() => { $('#boot').style.opacity = 0; setTimeout(() => $('#boot').remove(), 450); }, 120);

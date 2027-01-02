@@ -48,7 +48,7 @@ Two people stand side by side in front of one camera: player 1 on the left of th
 
 ## How it works
 
-1. The browser opens the front camera or webcam. Video is processed on the device and is never recorded or sent.
+1. The browser opens the front camera or webcam. Video is processed on the device and never sent. Only the last six swings are held in memory, for the replay.
 2. MediaPipe Pose Landmarker finds up to two bodies in each frame, in a worker (`js/tracker.js`). Each player has their own smoothing, scale and stance. Laptops use the precise model and phones the fast one, and slow devices switch to the fast one by themselves.
 3. `js/strokes.js` follows the hands, measured in torso lengths, and names the stroke from its path, height, speed and knee bend. "Teach my shots" records two examples of eight shots per player and compares swings with those too.
 4. `js/match.js` compares the bottom of the swing with the ball's arrival, then works out timing, direction, fielding and runs. The game learns the camera's delay as you play.
@@ -57,7 +57,22 @@ Two people stand side by side in front of one camera: player 1 on the left of th
 
 ## Shots
 
-Straight, cover, square, on and lofted drives, flick, pull, hook, cut, upper cut, sweep, reverse sweep, scoop and block. Right- and left-handed.
+31 strokes, right- and left-handed (`js/strokes.js` has the list, `js/pro.js` the animation):
+
+- **Drives**: straight, cover, square, on, back-foot punch, kneeling cover drive, inside-out drive
+- **Leg side**: flick, leg glance, pull, hook, short-arm pull, one-leg pull, sweep, paddle sweep
+- **Off side**: square cut, late cut, upper cut, reverse sweep, switch hit
+- **Big hits**: lofted drive, down the track, helicopter shot, wristy whip, slog over midwicket, slog sweep, flat-bat smash
+- **Behind the keeper**: scoop, ramp, reverse scoop
+- **Defence**: block, off the front or back foot
+
+"See the shots" shows each one in slow motion from three sides, and "Practise this shot" bowls only balls that suit it.
+
+In Pro shots, Phone bat and swipes, the game asks for a stroke that suits each ball. Swing roughly that way and the batsman plays it. **Batting style** (Every shot, Textbook, Finisher, 360 degrees, Power hitter, Wristy) decides which signature strokes come up. The styles are general and are not based on any real player.
+
+## Watch my batting
+
+The last six swings can be replayed from the pause screen, the end screen or "Watch my swing" under the small picture. Your swing plays in slow motion next to the same stroke played properly, with both bat paths drawn, scores for timing, path, backlift, follow-through, head and speed, and two things to work on (`js/record.js`, `js/studio.js`). The scores are estimates. The pictures stay in the tab's memory and are gone when it closes, unless you save a swing as a video.
 
 ## Without a camera
 

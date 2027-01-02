@@ -185,7 +185,7 @@ export class Tracker {
     const s = Math.min(1, (this.people > 1 ? 540 : 480) / Math.min(vw, vh)), w = Math.round(vw * s), h = Math.round(vh * s);
     if (this.cv.width !== w || this.cv.height !== h) { this.cv.width = w; this.cv.height = h; }
     this.cx.drawImage(this.video, 0, 0, w, h);
-    this.busy = true; const t = this.fresh; this.fresh = 0;
+    this.busy = true; const t = this.fresh; this.fresh = 0; this.rec?.shot(this.cv, t / 1000);
     createImageBitmap(this.cv).then(b => this.worker.postMessage({ type: 'frame', t, bitmap: b }, [b])).catch(() => { this.busy = false; });
   }
 
@@ -199,7 +199,7 @@ export class Tracker {
       if (who[i]) { b.update(who[i], t, a, m.bats?.[m.people.indexOf(who[i])], m.world?.[m.people.indexOf(who[i])]); if (b.state.ok) b.seen = now; } else if (now - b.seen > 400) { b.state = { ok: false }; b.lm = null; b.jog *= 0.8; }
       if (who[i]) this.onPose?.(b, i);
     });
-    this.count = who.filter(Boolean).length;
+    this.rec?.pose(B, t, a); this.count = who.filter(Boolean).length;
     // The precise model is too slow for this device: fall back to the fast one.
     if (this.quality === 'precise' && !this.locked) { this.slow = this.work > 52 ? this.slow + 1 : 0; if (this.slow > 45) { this.slow = -1e9; this.loadModel('fast').catch(() => {}); } }
     this.send();

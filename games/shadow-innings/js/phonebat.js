@@ -24,7 +24,7 @@ export class PhoneBat {
     const H = this.hist, p = H[H.length - 1]; if (p && s.t <= p.t) return; if (p && s.t - p.t > .4) { H.length = 0; this.sw = null; }
     const a = H[H.length - 2] || H[H.length - 1]; if (a) { const dt = Math.max(.004, s.t - a.t); s.v = s.d.map((x, i) => (x - a.d[i]) / dt); } else s.v = [0, 0, 0];
     s.w = len(s.v); s.flat = Math.hypot(s.d[0], s.d[2]); s.phi = Math.atan2(s.d[0], -s.d[2]) * deg; const q = H[H.length - 1]; s.turn = q && s.flat > .5 && q.flat > .5 ? wrap(s.phi - q.phi) : 0; if (Math.abs(s.turn) > 70) s.turn = 0;
-    H.push(s); while (H.length > 90) H.shift(); this.now = s; this.speed = s.w * .34; this.trail.push({ x: s.d[0], y: s.d[1], t: s.t, v: s.w }); if (this.trail.length > 40) this.trail.shift();
+    H.push(s); while (H.length > 150) H.shift(); this.now = s; this.speed = s.w * .34; this.trail.push({ x: s.d[0], y: s.d[1], t: s.t, v: s.w }); if (this.trail.length > 40) this.trail.shift();
     // sensors drift slowly: while you stand still with the bat down, ease the pitch back to where you face
     if (s.w < .6 && s.d[1] < -.6 && Math.hypot(s.n[0], s.n[2]) > .5) { const e = Math.atan2(s.n[0], -s.n[2]); if (Math.abs(e) < .45) this.heading += e * this.side * .004; }
     if (this.sw) this.track(s, q); else this.start(s);
@@ -55,11 +55,12 @@ export class PhoneBat {
     else if (g.up) {                                       // where the face points and where the bat travels decide the direction
       const f = Math.hypot(h.n[0], h.n[2]) > .4 ? Math.atan2(h.n[0], -h.n[2]) * deg : 0, p = Math.atan2(h.v[0], -h.v[2]) * deg, z = e.flat > .45 ? wrap(e.phi) : p, near = (x, k) => (Math.abs(x) < 110 ? x * k : 0); c.az = clamp(near(f, .4) + near(p, .2) + near(z, .45), -72, 78); const a = c.az;
       c.id = e.d[1] > .3 && g.peak > 19 && Math.abs(a) < 45 ? 'loft' : a > 58 ? 'square' : a > 18 ? 'cover' : a > -18 ? 'straight' : a > -38 ? 'on' : 'flick';
-    } else { c.id = g.turn > 0 ? 'reverse' : wrap(e.phi) < 6 || e.flat < .4 ? 'pull' : 'cut'; c.az = SHOTS[c.id].az + clamp((g.peak - 13) * 1.2, -10, 10) * Math.sign(SHOTS[c.id].az); }
+    } else { c.id = g.turn > 0 ? 'reverse' : (this.hint === 'cut' ? wrap(e.phi) < -62 && e.flat > .4 : wrap(e.phi) < 6 || e.flat < .4) ? 'pull' : 'cut'; c.az = SHOTS[c.id].az + clamp((g.peak - 13) * 1.2, -10, 10) * Math.sign(SHOTS[c.id].az); }
     this.onStroke?.(c);
   }
   // Bat down, a gentle push: a block.
   blocking(t) { const r = this.hist.filter(q => t - q.t < .45); return r.length > 3 && r[r.length - 1].d[1] < -.6 && Math.max(...r.map(q => q.w)) < 4.2; }
+  stirred(t) { const r = this.hist.filter(q => t - q.t < .5); return r.length > 3 && Math.max(...r.map(q => q.w)) > 2; }
   get swinging() { return !!(this.sw && !this.sw.hit); }
 
   // The bat right now: the newest reading turned on by how fast it is moving, so it never trails behind.

@@ -1,6 +1,6 @@
 // Cricket rules and ball flight. No drawing here, so it can be tested on its own.
 // World, in metres: batter's crease z = 0, bowler's end z = -20, x + = off side (right-hander).
-import { SHOTS, clamp } from './strokes.js';
+import { SHOTS, signatures, suits, clamp } from './strokes.js';
 
 export const HIT_Z = -0.55, STUMPS_Z = 1.2, ROPE = 62, CENTRE_Z = -10, BALL_R = 0.036;
 const G = 9.81;
@@ -37,6 +37,15 @@ const CUE = {
   bouncer: { off: 'uppercut', middle: 'hook', leg: 'hook' },
 };
 
+// The stroke to ask for. half the time a textbook one, otherwise a signature stroke of the chosen batting style.
+export function cueFor(d, style = 'all') {
+  const own = signatures.filter(k => suits(k, d) && (style === 'all' || SHOTS[k].sig.st.includes(style)));
+  return own.length && Math.random() < (style === 'classic' ? .4 : .6) ? pick(own) : CUE[d.length][d.line];
+}
+// A ball that suits the stroke you want to practise.
+const TO = { straight: ['full', 'middle'], cover: ['full', 'off'], square: ['full', 'off'], on: ['full', 'leg'], loft: ['full', 'middle'], flick: ['full', 'leg'], pull: ['short', 'middle'], hook: ['bouncer', 'middle'], cut: ['short', 'off'], uppercut: ['bouncer', 'off'], defend: ['good', 'middle'], punch: ['short', 'off'] };
+export const ballFor = id => { const g = SHOTS[id].sig; return g ? { length: pick(g.len), line: pick(g.line) } : { length: TO[id][0], line: TO[id][1] }; };
+
 export function bowl(level, force = {}) {
   const L = LEVELS[level], length = force.length || pick(L.lengths), line = force.line || pick(['off', 'off', 'middle', 'middle', 'leg']);
   const kph = rnd(...L.kph), v = kph / 3.6, len = LENGTH[length];
@@ -72,10 +81,10 @@ export function judge(d, stroke, err, level) {
   const word = a <= L.perfect ? 'Perfect' : err < 0 ? 'Early' : 'Late';
   if (stroke.id === 'defend') return { kind: a < 0.45 ? 'block' : 'miss', word: a < 0.45 ? 'Solid' : word, q: 0.8 };
   const tq = clamp(1 - (a - L.perfect) / (L.limit - L.perfect), 0, 1);
-  let suit = stroke.pro ? Math.max(0.88, SUIT[d.length][stroke.id] ?? 0.88) : SUIT[d.length][stroke.id] ?? 0.5;   // Pro shots: the right shot is chosen for you, timing decides the rest
+  const asked = stroke.id === d.cue, fits = suits(stroke.id, d) ? .95 : .4, own = asked ? 1 : SUIT[d.length][stroke.id] ?? (SHOTS[stroke.id].sig ? fits : .6); let suit = stroke.pro ? Math.max(0.88, own) : own;   // Pro shots: the right shot is chosen for you, timing decides the rest
   const side = Math.sign(SHOTS[stroke.id].az);
-  if (!stroke.pro && d.line === 'leg' && side > 0) suit *= 0.62;
-  if (!stroke.pro && d.line === 'off' && side < 0 && !['on', 'loft'].includes(stroke.id)) suit *= 0.86;
+  if (!stroke.pro && !asked && d.line === 'leg' && side > 0) suit *= 0.62;
+  if (!stroke.pro && !asked && d.line === 'off' && side < 0 && !['on', 'loft'].includes(stroke.id)) suit *= 0.86;
   if (a > L.limit) return { kind: 'miss', word, q: 0, suit };
   const q = clamp(tq * (0.3 + 0.7 * suit), 0, 1);
   if (suit < 0.2 && Math.random() < 0.75) return { kind: 'miss', word, q: 0, suit };
