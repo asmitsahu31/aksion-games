@@ -3,7 +3,7 @@
 import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {WebSocketServer} from 'ws';
 import {Room,newCode} from '../js/core/room.js';
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),PORT=+process.env.PORT||8787;
-const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.webp':'image/webp','.woff2':'font/woff2','.bin':'application/octet-stream','.json':'application/json','.txt':'text/plain; charset=utf-8','.png':'image/png','.svg':'image/svg+xml'};
+const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.webp':'image/webp','.woff2':'font/woff2','.bin':'application/octet-stream','.json':'application/json','.txt':'text/plain; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'};
 const rooms=new Map();
 const srv=http.createServer((q,s)=>{const u=decodeURIComponent((q.url||'/').split('?')[0]);if(u==='/health'){s.writeHead(200,{'content-type':'application/json','access-control-allow-origin':'*'});return s.end(JSON.stringify({ok:true,rooms:rooms.size,players:[...rooms.values()].reduce((a,r)=>a+r.size,0)}))}
   const f=path.normalize(path.join(ROOT,u==='/'?'index.html':u));if(!f.startsWith(ROOT+path.sep)||f.includes(path.sep+'server'+path.sep)||f.includes('node_modules')){s.writeHead(403);return s.end()}fs.readFile(f,(e,d)=>{if(e){s.writeHead(404);return s.end('Not found')}s.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream','cache-control':'no-cache'});s.end(d)})});

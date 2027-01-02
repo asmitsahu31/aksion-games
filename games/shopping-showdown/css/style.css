@@ -128,3 +128,5 @@ body:has(.quiz) #toasts{top:auto;bottom:16px;left:25%;width:min(420px,46vw)}
 body.touch .tr [data-h=camera]{display:none}
 @media (max-width:820px) and (orientation:portrait){.tm{left:calc(12px + var(--sl));transform:none}@keyframes beat{50%{transform:scale(1.06)}}.obj{top:calc(70px + var(--st));max-width:calc(100vw - 142px)}#map{top:calc(70px + var(--st))}.gd{top:calc(214px + var(--st))}.pr{max-width:90vw}}
 @media (max-height:520px) and (orientation:landscape){body.touch .bt{bottom:calc(146px + var(--sb))}.qa .hint{display:none}.qa .meta{font-size:15px}.qa{gap:5px}.keys button{min-height:37px}.lcd{min-height:38px;font-size:27px}}
+.fs .in,.fs .out{display:grid}.fs .out,.isfs .fs .in{display:none}.isfs .fs .out{display:grid}.mfs{position:absolute;z-index:2;top:calc(14px + var(--st));right:calc(14px + var(--sr));width:52px;height:52px}
+@media (max-width:820px) and (orientation:portrait){.tr .fs{position:absolute;right:0;top:170px}}

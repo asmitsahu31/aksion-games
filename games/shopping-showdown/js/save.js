@@ -6,7 +6,7 @@ import {DEFAULT_LOOK,BASES} from './world/people.js';
 import {TROLLEYS,SKINS} from './world/trolley.js';
 import {EVENTS,liveEvents} from './world/seasons.js';
 const KEY='shopping-showdown-v1';
-export const KEYS={forward:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD',run:'ShiftLeft',interact:'KeyE',pick:'KeyF',drop:'KeyG',camera:'KeyC',bag:'Tab',cart:'KeyQ',pause:'Escape'};
+export const KEYS={forward:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD',run:'ShiftLeft',interact:'KeyE',pick:'KeyF',drop:'KeyG',camera:'KeyC',bag:'Tab',cart:'KeyQ',full:'KeyV',pause:'Escape'};
 const fresh=()=>({v:1,id:uid(),name:'Shopper',look:{...DEFAULT_LOOK},presets:[],coins:300,xp:0,own:{trolley:['standard','basket','small'],skin:['none'],hat:[0,1],glasses:[0,1],bag:[0,1],watch:[0,1],phones:[0],title:['New in town'],anim:['cheer_01'],trophy:['classic'],decor:['plant','bench'],base:[],tint:[]},trolley:'standard',skin:'none',title:'New in town',anim:'cheer_01',trophy:'classic',
   stats:{games:0,wins:0,losses:0,guesses:0,diffSum:0,exact:0,bestStreak:0,fastest:null,high:0,modes:{},stores:{},picked:0,distance:0,quizRight:0,quizTotal:0,scanned:0,spent:0,boxes:0,tourWins:0,online:0},matches:[],tours:[],ach:{},cards:{},boxes:{welcome:1},stores:[],daily:null,weekly:null,lastBox:'',event:{},board:{},career:0,
   set:{preset:null,quality:null,scale:1,res:0,shadow:null,refl:null,bloom:null,ao:null,dynamic:true,target:60,master:.9,sfx:.9,music:.45,voice:1,sens:1,invert:false,dist:2.7,fov:65,view:'third',keys:{...KEYS},big:false,motion:false,colour:false,captions:true,hour:'live',weather:'auto',left:false,full:false}});

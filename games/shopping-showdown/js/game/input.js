@@ -1,9 +1,10 @@
 // Keyboard, mouse, gamepad and touch input. Keys are configurable in Settings.
 import {P} from '../save.js';
 export const I={mx:0,my:0,lx:0,ly:0,run:false,down:new Set(),on:{},touch:false,enabled:false,wheel:0};
-const fire=(a,e)=>{if(I.on[a]&&(I.enabled||a==='pause'))I.on[a](e)};
+const any=a=>a==='pause'||a==='full';
+const fire=(a,e)=>{if(I.on[a]&&(I.enabled||any(a)))I.on[a](e)};
 export function initInput(canvas,pad){const typing=e=>/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName);
-  addEventListener('keydown',e=>{if(typing(e))return;const K=P.set.keys;for(const a in K)if(K[a]===e.code){if(e.code==='Tab'&&!I.enabled)continue;if(!e.repeat){I.down.add(a);if(!['forward','back','left','right','run'].includes(a)){if(I.enabled||a==='pause'){e.preventDefault();fire(a,e)}}}if(I.enabled)e.preventDefault()}});
+  addEventListener('keydown',e=>{if(typing(e))return;const K=P.set.keys;for(const a in K)if(K[a]===e.code){if(e.code==='Tab'&&!I.enabled)continue;if(!e.repeat){I.down.add(a);if(!['forward','back','left','right','run'].includes(a)){if(I.enabled||any(a)){e.preventDefault();fire(a,e)}}}if(I.enabled)e.preventDefault()}});
   addEventListener('keyup',e=>{const K=P.set.keys;for(const a in K)if(K[a]===e.code)I.down.delete(a)});addEventListener('blur',()=>{I.down.clear();I.mx=I.my=0});
   let drag=null,moved=0;canvas.addEventListener('pointerdown',e=>{if(!I.enabled||e.pointerType==='touch')return;if(document.pointerLockElement===canvas){fire(e.button===2?'pick':'interact',e);return}drag=[e.clientX,e.clientY];moved=0});
   addEventListener('pointermove',e=>{if(!I.enabled||e.pointerType==='touch')return;const s=.0024*P.set.sens;if(document.pointerLockElement===canvas){I.lx-=e.movementX*s;I.ly-=e.movementY*s*(P.set.invert?-1:1)}else if(drag){const dx=e.clientX-drag[0],dy=e.clientY-drag[1];moved+=Math.abs(dx)+Math.abs(dy);I.lx-=dx*s*1.6;I.ly-=dy*s*1.6*(P.set.invert?-1:1);drag=[e.clientX,e.clientY]}});

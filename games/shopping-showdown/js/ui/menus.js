@@ -17,12 +17,13 @@ import {settingsScreen} from './settings.js';
 import {storeList} from './editor.js';
 import {onlineHome} from './online.js';
 import {sfx} from '../audio.js';
+import {fsBtn} from './fullscreen.js';
 const home=()=>M.nav.home();
 const flush=()=>{for(const n of drain())toast(n.t,n.s)};
 const fmt=s=>s>=60?`${Math.floor(s/60)} min${s%60?` ${s%60} s`:''}`:s+' s';
 // ---- main menu -----------------------------------------------------------------
 export function mainMenu(){stop();const ev=liveEvents()[0],e=EVENTS[ev];const nb=Object.values(P.boxes).reduce((a,b)=>a+b,0)+(canDaily()?1:0);const t=(a,l,c='',s='')=>`<button class="tag ${c}" data-a="${a}"><span>${l}${s?`<small>${s}</small>`:''}</span></button>`;
-  screen(`<div class="menu"><nav class="mcol" aria-label="Main menu"><div class="logo"><h1>SHOPPING<b>SHOWDOWN</b></h1><span class="stick2">THE PRICE MASTER</span></div><div class="who"><b>${esc(P.name)}</b><span class="chip">${rankName()}</span><span class="chip g">${P.coins.toLocaleString('en-IN')} coins</span></div>
+  screen(`<div class="menu">${fsBtn('hb mfs')}<nav class="mcol" aria-label="Main menu"><div class="logo"><h1>SHOPPING<b>SHOWDOWN</b></h1><span class="stick2">THE PRICE MASTER</span></div><div class="who"><b>${esc(P.name)}</b><span class="chip">${rankName()}</span><span class="chip g">${P.coins.toLocaleString('en-IN')} coins</span></div>
   <div class="tags"><button class="tag xl gold" data-a="solo">${ICO.cart}<span>SOLO MODE<small>Explore, memorise and guess on your own</small></span></button><button class="tag xl red" data-a="multi">${ICO.people}<span>MULTIPLAYER<small>One device, or online with a room code</small></span></button></div>
   ${e?`<div class="evt" style="background:${e.c[0]};color:${e.c[1]==='#ffffff'?'#fff':e.c[1]}"><div><b>${e.name}</b>${e.goal[0]}: ${P.event[ev]?.p||0} of ${e.goal[2]}</div><button class="btn g s" data-a="events">See event</button></div>`:''}
   <p class="sec">Play</p><div class="tags two">${t('practice','Practice mode')}${t('mall','Mega mall')}${t('tournament','Tournament mode')}${t('spectate','Spectator mode')}${t('discount','Discount detective')}${t('blind','Blind shopping')}${t('audio','Audio memory')}${t('pressure','Shopping under pressure')}${t('checkout','Checkout simulator')}${t('shops','Shop collection')}</div>

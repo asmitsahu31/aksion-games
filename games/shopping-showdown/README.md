@@ -43,6 +43,7 @@ node --test tests/core.test.mjs
 | Drop or put back | G | Arrow button |
 | Push or park the trolley | Q | Trolley button |
 | First or third person | C | Camera button |
+| Full screen | V | Corner button, top right |
 | Bag, pause | Tab, Esc | Top right |
 
 Keys can be changed in Settings. Gamepads work.
