@@ -1,4 +1,5 @@
 // One scan is enough: a tiny post box on the free PeerJS server passes the two connection notes between laptop and phone.
+// The service only carries real offers and answers in the PeerJS format, so the phone sends its offer first and the laptop answers.
 // Nothing else goes through it. Once they have found each other, phone and laptop talk directly (link.js).
 import { Link } from './link.js';
 const q = new URLSearchParams(location.search), local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), BOX = local && q.get('box') ? `ws://${q.get('box')}/peerjs` : 'wss://0.peerjs.com/peerjs';
@@ -7,9 +8,11 @@ export const newRoom = () => 'shinbat-' + rnd(14);
 class Box {
   constructor(id) { this.id = id; this.dead = false; }
   open(ms = 6000) {
-    return new Promise((ok, no) => { const t = setTimeout(() => { no(new Error('slow')); this.ws?.close(); }, ms), w = this.ws = new WebSocket(`${BOX}?key=peerjs&id=${this.id}&token=${rnd(10)}&version=1.5.4`); w.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; } if (m.type === 'OPEN') { clearTimeout(t); this.beat = setInterval(() => { if (w.readyState === 1) w.send('{"type":"HEARTBEAT"}'); }, 5000); ok(this); } else if (m.type === 'ID-TAKEN' || m.type === 'ERROR') { clearTimeout(t); no(new Error(m.type)); } else if (m.type === 'EXPIRE') this.onNobody?.(); else if (m.payload) this.onNote?.(m.src, m.payload); }; w.onerror = () => { clearTimeout(t); no(new Error('box')); }; w.onclose = () => { clearInterval(this.beat); if (!this.dead) { this.dead = true; this.onClose?.(); } }; });
+    return new Promise((ok, no) => { const t = setTimeout(() => { no(new Error('slow')); this.ws?.close(); }, ms), w = this.ws = new WebSocket(`${BOX}?key=peerjs&id=${this.id}&token=${rnd(10)}&version=1.5.4`); w.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; } if (m.type === 'OPEN') { clearTimeout(t); this.beat = setInterval(() => { if (w.readyState === 1) w.send('{"type":"HEARTBEAT"}'); }, 5000); ok(this); } else if (m.type === 'ID-TAKEN' || m.type === 'ERROR') { clearTimeout(t); no(new Error(m.type)); } else if (m.type === 'EXPIRE') this.onNobody?.(); else if (m.type === 'LEAVE') this.onLeave?.(m.src); else if (m.payload?.sdp?.sdp) this.onNote?.(m.src, m.payload); }; w.onerror = () => { clearTimeout(t); no(new Error('box')); }; w.onclose = () => { clearInterval(this.beat); if (!this.dead) { this.dead = true; this.onClose?.(); } }; });
   }
-  send(to, note) { if (this.ws?.readyState === 1) this.ws.send(JSON.stringify({ type: 'OFFER', dst: to, payload: note })); }
+  post(type, to, payload) { if (this.ws?.readyState === 1) this.ws.send(JSON.stringify(payload ? { type, dst: to, payload } : { type, dst: to })); }
+  offer(to, id, sdp) { this.post('OFFER', to, { sdp: { type: 'offer', sdp }, type: 'data', connectionId: id, label: id, reliable: true, serialization: 'raw', browser: 'chrome' }); }
+  answer(to, id, sdp) { this.post('ANSWER', to, { sdp: { type: 'answer', sdp }, type: 'data', connectionId: id, browser: 'chrome' }); }
   close() { this.dead = true; clearInterval(this.beat); this.ws?.close(); }
 }
 // Laptop side. Keeps the same code alive, so a phone that drops out can come straight back.
@@ -21,8 +24,9 @@ export class Host {
   }
   async again() { if (this.off) return; try { await this.listen(); } catch { setTimeout(() => this.again(), 6000); } }
   async note(src, m) {
-    if (m.hi) { if (this.open && this.phone !== src) return this.box.send(src, { busy: 1 }); const old = this.link, L = this.link = new Link(true); this.phone = src; if (old) { old.onState = null; old.close(); } L.onData = d => this.onData?.(d); L.onState = s => { if (L === this.link) this.onState?.(s); }; this.onState?.('found'); try { this.box.send(src, { sdp: await L.offerFull() }); } catch { this.onState?.('failed'); } }
-    else if (m.sdp && src === this.phone) { try { await this.link.pc.setRemoteDescription({ type: 'answer', sdp: m.sdp }); } catch { this.onState?.('failed'); } }
+    if (m.sdp.type !== 'offer') return; if (this.open && this.phone !== src) return this.box.post('LEAVE', src);
+    const old = this.link, L = this.link = new Link(true); this.phone = src; if (old) { old.onState = null; old.close(); } L.onData = d => this.onData?.(d); L.onState = s => { if (L === this.link) this.onState?.(s); }; this.onState?.('found');
+    try { this.box.answer(src, m.connectionId, await L.answerFull(m.sdp.sdp)); } catch { this.onState?.('failed'); }
   }
   send(o) { this.link?.send(o); }
   close() { this.off = true; this.box?.close(); const L = this.link; this.link = null; if (L) { L.onState = null; L.close(); } }
@@ -31,11 +35,13 @@ export class Host {
 export class Guest {
   constructor(room) { this.room = room; this.me = 'shinphone-' + rnd(14); this.link = null; }
   get open() { return !!this.link?.open; }
-  async join() { if (this.box && !this.box.dead) return this.hi(); const b = this.box = new Box(this.me); b.onNote = (s, m) => { if (s === this.room) this.note(m); }; b.onNobody = () => this.onState?.('nobody'); await b.open(); this.hi(); }
-  hi() { this.box.send(this.room, { hi: 1 }); clearTimeout(this.wait); this.wait = setTimeout(() => { if (!this.open && !this.off) this.onState?.('slow'); }, 9000); }
-  async note(m) {
-    if (m.busy) return this.onState?.('busy'); if (!m.sdp) return; const old = this.link, L = this.link = new Link(true); if (old) { old.onState = null; old.close(); } L.onData = d => this.onData?.(d); L.onState = s => { if (L === this.link) { if (s === 'open') clearTimeout(this.wait); this.onState?.(s); } };
-    try { this.box.send(this.room, { sdp: await L.answerFull(m.sdp) }); } catch { this.onState?.('slow'); }
+  async join() {
+    if (!this.box || this.box.dead) { const b = this.box = new Box(this.me); b.onNote = (s, m) => { if (s === this.room) this.note(m); }; b.onNobody = () => { if (!this.open) this.onState?.('nobody'); }; b.onLeave = s => { if (s === this.room && !this.open) { clearTimeout(this.wait); this.onState?.('busy'); } }; await b.open(); }
+    const old = this.link, L = this.link = new Link(true), id = this.id = 'dc_' + rnd(11); if (old) { old.onState = null; old.close(); }
+    L.onData = d => this.onData?.(d); L.onState = s => { if (L === this.link) { if (s === 'open') clearTimeout(this.wait); this.onState?.(s); } };
+    clearTimeout(this.wait); this.wait = setTimeout(() => { if (!this.open && !this.off && L === this.link) this.onState?.('slow'); }, 11000);
+    const sdp = await L.offerFull(); if (L === this.link) this.box.offer(this.room, id, sdp);
   }
+  async note(m) { if (m.sdp.type !== 'answer' || m.connectionId !== this.id) return; try { await this.link.pc.setRemoteDescription(m.sdp); } catch { this.onState?.('slow'); } }
   send(o) { this.link?.send(o); } sendFast(b) { this.link?.sendFast(b); }
 }

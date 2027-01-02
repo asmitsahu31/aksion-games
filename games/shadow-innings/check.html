@@ -8,14 +8,14 @@ import { Host, Guest } from './js/relay.js';
 const $ = i => document.getElementById(i), t0 = performance.now(), s = () => ((performance.now() - t0) / 1000).toFixed(1) + ' s';
 // every step is written down, so a failure says where it stopped
 const P = window.RTCPeerConnection; let sides = 0, notes = [], log = x => { notes.push(x + ' ' + s()); $('d').textContent = notes.join(', '); };
-if (P) window.RTCPeerConnection = function (c) { const k = ++sides % 2 ? 'laptop' : 'phone', seen = {}; let r; try { r = new P(c); } catch (e) { log(`${k} cannot make a direct link: ${e.message}`); throw e; } r.addEventListener('icecandidate', e => { const t = e.candidate?.type; if (t && !seen[t]) { seen[t] = 1; log(`${k} address ${t}`); } }); r.addEventListener('icecandidateerror', e => { if (!seen[e.errorCode]) { seen[e.errorCode] = 1; log(`${k} address error ${e.errorCode}`); } }); r.addEventListener('iceconnectionstatechange', () => log(`${k} ${r.iceConnectionState}`)); r.addEventListener('signalingstatechange', () => log(`${k} note ${r.signalingState}`)); return r; };
+if (P) window.RTCPeerConnection = function (c) { const k = ++sides % 2 ? 'phone' : 'laptop', seen = {}; let r; try { r = new P(c); } catch (e) { log(`${k} cannot make a direct link: ${e.message}`); throw e; } r.addEventListener('icecandidate', e => { const t = e.candidate?.type; if (t && !seen[t]) { seen[t] = 1; log(`${k} address ${t}`); } }); r.addEventListener('icecandidateerror', e => { if (!seen[e.errorCode]) { seen[e.errorCode] = 1; log(`${k} address error ${e.errorCode}`); } }); r.addEventListener('iceconnectionstatechange', () => log(`${k} ${r.iceConnectionState}`)); r.addEventListener('signalingstatechange', () => log(`${k} note ${r.signalingState}`)); return r; };
 else log('this browser has no WebRTC');
-const h = new Host(); let n = 0, done = false; const heard = h.note.bind(h); h.note = (src, m) => { log('laptop heard ' + Object.keys(m)); return heard(src, m); };
+const h = new Host(); let n = 0, done = false; const heard = h.note.bind(h); h.note = (src, m) => { log('laptop heard ' + m.sdp.type); return heard(src, m); };
 const stop = setTimeout(() => { if (!done) $('c').textContent = 'Not connected after 20 s. This network may block the phone bat. Try the same Wi-Fi or a phone hotspot.'; }, 20000);
 h.onData = () => { if (++n === 50) { done = true; clearTimeout(stop); $('c').textContent = `Working. 50 messages received after ${s()}.`; h.close(); } };
 try {
   await h.listen(); $('a').textContent = `Pairing service found after ${s()}.`;
-  const g = new Guest(h.room); const got = g.note.bind(g); g.note = m => { log('phone heard ' + Object.keys(m)); return got(m); }; g.onState = x => { if (x === 'open') { $('b').textContent = `Phone and laptop sides connected after ${s()}.`; for (let i = 0; i < 50; i++) g.send({ i }); } else if (!done) $('b').textContent = 'State: ' + x; };
+  const g = new Guest(h.room); const got = g.note.bind(g); g.note = m => { log('phone heard ' + m.sdp.type); return got(m); }; g.onState = x => { if (x === 'open') { $('b').textContent = `Phone and laptop sides connected after ${s()}.`; for (let i = 0; i < 50; i++) g.send({ i }); } else if (!done) $('b').textContent = 'State: ' + x; };
   await g.join();
 } catch { clearTimeout(stop); $('a').textContent = 'The pairing service cannot be reached from this network. The game will use the two-code way instead.'; }
 </script></body></html>
